@@ -67,7 +67,7 @@ export default function ContactFormAboutUs({ temat }) {
                 <input
                   className="cf-input-property-card pl-2 py-1 md:w-[49%] w-full"
                   onChange={(e) => {
-                    setDataForm({ ...dataForm, Name: e.target.value });
+                    setDataForm((current) => ({ ...current, Name: e.target.value }));
                   }}
                   type="text"
                   name="name"
@@ -78,7 +78,7 @@ export default function ContactFormAboutUs({ temat }) {
                 <input
                   className="cf-input-property-card pl-2 py-1 md:w-[49%] w-full"
                   onChange={(e) => {
-                    setDataForm({ ...dataForm, Phone: e.target.value });
+                    setDataForm((current) => ({ ...current, Phone: e.target.value }));
                   }}
                   type="number"
                   name="phone"

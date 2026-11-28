@@ -81,7 +81,7 @@ export default function ContactForm({ propertyId, propertyRef }) {
         <input
           className="cf-input-property-card pl-2 py-1"
           onChange={(e) => {
-            setDataForm({ ...dataForm, Name: e.target.value });
+            setDataForm((current) => ({ ...current, Name: e.target.value }));
           }}
           type="text"
           name="name"
@@ -92,7 +92,7 @@ export default function ContactForm({ propertyId, propertyRef }) {
         <input
           className="cf-input-property-card pl-2 py-1"
           onChange={(e) => {
-            setDataForm({ ...dataForm, Phone: e.target.value });
+            setDataForm((current) => ({ ...current, Phone: e.target.value }));
           }}
           type="number"
           name="phone"
@@ -102,7 +102,7 @@ export default function ContactForm({ propertyId, propertyRef }) {
         <input
           className="cf-input-property-card pl-2 py-1"
           onChange={(e) => {
-            setDataForm({ ...dataForm, Email: e.target.value });
+            setDataForm((current) => ({ ...current, Email: e.target.value }));
           }}
           type="email"
           name="mail"
@@ -113,7 +113,7 @@ export default function ContactForm({ propertyId, propertyRef }) {
         <textarea
           className="cf-input-property-card pl-2 pt-1 h-[140px]"
           onChange={(e) => {
-            setDataForm({ ...dataForm, Message: e.target.value });
+            setDataForm((current) => ({ ...current, Message: e.target.value }));
           }}
           type="text"
           name="massage"

@@ -24,6 +24,16 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Dane bierzemy też prosto z pól formularza – autouzupełnianie przeglądarki nie zawsze trafia do stanu.
+    const formData = new FormData(e.currentTarget);
+    const fromForm = (key) => String(formData.get(key) || "").trim();
+    const payloadForm = {
+      Name: fromForm("name") || dataForm.Name,
+      Phone: fromForm("phone") || dataForm.Phone,
+      Email: fromForm("email") || dataForm.Email,
+      Message: fromForm("message") || dataForm.Message,
+    };
+    const website = fromForm("website");
 
     if (!consents.privacy) {
       alert(
@@ -48,7 +58,8 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
         },
         body: JSON.stringify({
           Ref: reference,
-          dataForm,
+          dataForm: payloadForm,
+          website,
           consents,
           source: router.asPath,
           timestamp: new Date().toISOString(),
@@ -159,6 +170,15 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
           </div>
 
           <div data-contact-fields className="grid gap-4 md:grid-cols-2">
+            {/* Pułapka na boty: pole niewidoczne dla ludzi. */}
+            <input
+              aria-hidden="true"
+              autoComplete="off"
+              name="website"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, opacity: 0 }}
+              tabIndex={-1}
+              type="text"
+            />
             <input
               className={inputClass}
               type="text"
@@ -166,9 +186,11 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
               aria-label={isEn ? "Full name" : "Imię i nazwisko"}
               autoComplete="name"
               required
-              onChange={(e) =>
-                setDataForm({ ...dataForm, Name: e.target.value })
-              }
+              name="name"
+              onChange={(e) => {
+                const value = e.target.value;
+                setDataForm((current) => ({ ...current, Name: value }));
+              }}
             />
 
             <input
@@ -178,9 +200,11 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
               aria-label={isEn ? "Phone number" : "Numer telefonu"}
               autoComplete="tel"
               required
-              onChange={(e) =>
-                setDataForm({ ...dataForm, Phone: e.target.value })
-              }
+              name="phone"
+              onChange={(e) => {
+                const value = e.target.value;
+                setDataForm((current) => ({ ...current, Phone: value }));
+              }}
             />
 
             <input
@@ -190,9 +214,11 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
               aria-label={isEn ? "Email address" : "Adres email"}
               autoComplete="email"
               required
-              onChange={(e) =>
-                setDataForm({ ...dataForm, Email: e.target.value })
-              }
+              name="email"
+              onChange={(e) => {
+                const value = e.target.value;
+                setDataForm((current) => ({ ...current, Email: value }));
+              }}
             />
 
             <textarea
@@ -203,9 +229,11 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
                   : "Opisz budżet, kraj, termin i cel zakupu"
               }
               aria-label={isEn ? "Your purchase plans" : "Twoje plany zakupu"}
-              onChange={(e) =>
-                setDataForm({ ...dataForm, Message: e.target.value })
-              }
+              name="message"
+              onChange={(e) => {
+                const value = e.target.value;
+                setDataForm((current) => ({ ...current, Message: value }));
+              }}
             />
           </div>
 

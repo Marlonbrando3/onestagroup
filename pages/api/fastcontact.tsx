@@ -1,4 +1,7 @@
+import { rejectEmptyContact } from "@/lib/formGuard";
+
 export default async function (req: any, res: any) {
+  if (rejectEmptyContact(req, res, { name: req.body?.Name, phone: req.body?.Phone, email: undefined, honeypot: req.body?.website })) return;
   let nodemailer = require("nodemailer");
 
   const endEmail = "marek.marszalek@onesta.com.pl";
