@@ -164,13 +164,19 @@ export function CrmFlagChips({
 export function CrmFlagPicker({
   flagIds,
   highPotential,
+  partnerRegistered,
+  partnerRegisteredAt,
   onChangeFlags,
   onToggleHighPotential,
+  onTogglePartnerRegistered,
 }: {
   flagIds: string[];
   highPotential: boolean;
+  partnerRegistered: boolean;
+  partnerRegisteredAt?: string | null;
   onChangeFlags: (flagIds: string[]) => void;
   onToggleHighPotential: (value: boolean) => void;
+  onTogglePartnerRegistered: (value: boolean) => void;
 }) {
   const { flags, userEmail, error, createFlag, deleteFlag } = useCrmFlags();
   const [isOpen, setIsOpen] = useState(false);
@@ -223,6 +229,27 @@ export function CrmFlagPicker({
 
   return (
     <div className="crmFlagBar" ref={rootRef}>
+      <button
+        aria-pressed={partnerRegistered}
+        className={`crmPartnerToggle ${partnerRegistered ? "on" : ""}`}
+        title={
+          partnerRegistered
+            ? `Zarejestrowano u partnera${partnerRegisteredAt ? ` ${new Date(partnerRegisteredAt).toLocaleDateString("pl-PL")}` : ""} – kliknij, aby cofnąć`
+            : "Oznacz: klient zarejestrowany u partnera"
+        }
+        type="button"
+        onClick={() => onTogglePartnerRegistered(!partnerRegistered)}
+      >
+        <span className="crmPartnerBox" aria-hidden="true">
+          {partnerRegistered ? (
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          ) : null}
+        </span>
+        Zarejestrowano u partnera
+      </button>
+
       <button
         aria-pressed={highPotential}
         className={`crmPotentialToggle ${highPotential ? "on" : ""}`}
@@ -363,6 +390,44 @@ export function CrmFlagPicker({
         .crmFlagAdd:hover {
           border-color: #9aa3ae;
           color: #21232c;
+        }
+        .crmPartnerToggle {
+          align-items: center;
+          background: #ffffff;
+          border: 1px solid #d5d9df;
+          border-radius: 999px;
+          color: #4b5563;
+          cursor: pointer;
+          display: inline-flex;
+          font-size: 12px;
+          font-weight: 600;
+          gap: 7px;
+          height: 28px;
+          padding: 0 11px 0 8px;
+        }
+        .crmPartnerToggle:hover {
+          border-color: #9aa3ae;
+          color: #21232c;
+        }
+        .crmPartnerBox {
+          align-items: center;
+          border: 1.5px solid #9aa3ae;
+          border-radius: 4px;
+          color: #ffffff;
+          display: inline-flex;
+          height: 15px;
+          justify-content: center;
+          width: 15px;
+        }
+        .crmPartnerToggle.on {
+          background: #1f9d55;
+          border-color: #1f9d55;
+          color: #ffffff;
+        }
+        .crmPartnerToggle.on .crmPartnerBox {
+          background: #ffffff;
+          border-color: #ffffff;
+          color: #1f9d55;
         }
         .crmPotentialToggle.on {
           background: #e6f6ec;

@@ -104,5 +104,9 @@ grant all on table public.crm_flags to service_role;
 alter table public.crm_contacts add column if not exists flag_ids uuid[] not null default '{}';
 alter table public.crm_contacts add column if not exists high_potential boolean not null default false;
 insert into public.crm_flags (label, color, is_system)
-select v.label, v.color, true from (values ('Zarejestrowano klienta', '#1f9d55'), ('Niski budżet', '#d63b3b')) as v(label, color)
+select v.label, v.color, true from (values ('Niski budżet', '#d63b3b')) as v(label, color)
 where not exists (select 1 from public.crm_flags f where f.is_system and f.label = v.label);
+
+-- „Zarejestrowano u partnera” (01.12.2026): osobny przełącznik zamiast flagi (karta klienta + checkbox na kafelku w lejku).
+alter table public.crm_contacts add column if not exists partner_registered boolean not null default false;
+alter table public.crm_contacts add column if not exists partner_registered_at timestamptz;

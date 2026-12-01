@@ -24,6 +24,7 @@ type UpdateContactPayload = Partial<NewContactPayload> & {
   id: string;
   flagIds?: string[];
   highPotential?: boolean;
+  partnerRegistered?: boolean;
 };
 
 function normalizeCrmPhone(value: string) {
@@ -228,8 +229,9 @@ export function useCrmContacts(
       setError(result.error || "Nie udalo sie edytowac kontaktu.");
       return null;
     }
+    // Scal z dotychczasowym rekordem – odpowiedź PATCH nie zawiera pól liczonych (historia, aktywność w prezentacji).
     setContacts((current) =>
-      current.map((contact) => (contact.id === payload.id ? result.contact : contact)),
+      current.map((contact) => (contact.id === payload.id ? { ...contact, ...result.contact } : contact)),
     );
     return result.contact as CrmContact;
   }

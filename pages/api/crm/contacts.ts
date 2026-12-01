@@ -96,6 +96,8 @@ function mapContact(row: any) {
     createdAt: row.created_at,
     flagIds: Array.isArray(row.flag_ids) ? row.flag_ids : [],
     highPotential: Boolean(row.high_potential),
+    partnerRegistered: Boolean(row.partner_registered),
+    partnerRegisteredAt: row.partner_registered_at || null,
   };
 }
 
@@ -294,7 +296,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Same flagi / „wysoki potencjał” nie są kontaktem z klientem – nie przesuwamy daty ostatniego kontaktu.
-    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential"]);
+    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered"]);
     const isFlagOnly = Object.keys(req.body || {}).every((key) => flagOnlyKeys.has(key));
     const payload: Record<string, string | number | boolean | string[] | null> = isFlagOnly
       ? {}
@@ -308,6 +310,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (typeof req.body?.highPotential !== "undefined") {
       payload.high_potential = Boolean(req.body.highPotential);
+    }
+
+    if (typeof req.body?.partnerRegistered !== "undefined") {
+      payload.partner_registered = Boolean(req.body.partnerRegistered);
+      payload.partner_registered_at = req.body.partnerRegistered ? new Date().toISOString() : null;
     }
 
     if (typeof req.body?.name !== "undefined") {

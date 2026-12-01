@@ -741,6 +741,9 @@ export default function CRMContactCardPage() {
                   <CrmFlagPicker
                     flagIds={contact.flagIds || []}
                     highPotential={Boolean(contact.highPotential)}
+                    partnerRegistered={Boolean(contact.partnerRegistered)}
+                    partnerRegisteredAt={contact.partnerRegisteredAt}
+                    onTogglePartnerRegistered={(partnerRegistered) => updateContact({ id: contact.id, partnerRegistered })}
                     onChangeFlags={(flagIds) => updateContact({ id: contact.id, flagIds })}
                     onToggleHighPotential={(highPotential) => updateContact({ id: contact.id, highPotential })}
                   />

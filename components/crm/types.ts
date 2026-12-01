@@ -36,6 +36,8 @@ export type CrmContact = {
   presentationSeenAt?: string | null;
   flagIds?: string[];
   highPotential?: boolean;
+  partnerRegistered?: boolean;
+  partnerRegisteredAt?: string | null;
 };
 
 export type CrmFlag = {
