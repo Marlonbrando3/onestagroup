@@ -82,11 +82,22 @@ function LogoutIcon() {
   );
 }
 
+// Zapamiętany użytkownik CRM w tej karcie przeglądarki – przejście między zakładkami nie sprawdza logowania od nowa.
+// (Bezpieczeństwo bez zmian: każde zapytanie do API CRM serwer weryfikuje osobno po tokenie.)
+let crmAuthCache: { email: string; admin: boolean; superadmin: boolean } | null = null;
+
+function canOpenSection(active: CrmLayoutProps["active"], admin: boolean, superadmin: boolean) {
+  if ((active === "mailing" || active === "partners") && !admin) return false;
+  if ((active === "leadmanager" || active === "chat") && !superadmin) return false;
+  return true;
+}
+
 export default function CrmLayout({ active, children, fitScreen = false }: CrmLayoutProps) {
   const router = useRouter();
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isSuperadmin, setIsSuperadmin] = useState(false);
+  const cachedAllowed = crmAuthCache ? canOpenSection(active, crmAuthCache.admin, crmAuthCache.superadmin) : false;
+  const [isCheckingAuth, setIsCheckingAuth] = useState(!cachedAllowed);
+  const [isAdmin, setIsAdmin] = useState(crmAuthCache?.admin ?? false);
+  const [isSuperadmin, setIsSuperadmin] = useState(crmAuthCache?.superadmin ?? false);
   // Ekran sprawdzania dostępu: powitanie z logowania (jeśli przed chwilą) albo losowy żart „kto tam?”.
   const [authScreen, setAuthScreen] = useState<
     { kind: "login"; greeting: CrmGreeting; name: string } | { kind: "check"; message: CrmAuthMessage } | null
@@ -102,20 +113,27 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   }, []);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) {
+    let cancelled = false;
+    // Sesja zapisana w przeglądarce – odczyt natychmiastowy, bez pytania serwera logowania (token odświeża się sam).
+    supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
+      const user = data.session?.user;
+      if (!user) {
+        crmAuthCache = null;
         router.push(`/logincrm?redirect=${encodeURIComponent(router.asPath)}`);
         return;
       }
-      if (!canAccessCrm(data.user.email)) {
+      if (!canAccessCrm(user.email)) {
+        crmAuthCache = null;
         supabase.auth.signOut().finally(() => {
           router.push("/logincrm");
         });
         return;
       }
-      const admin = isCrmAdmin(data.user.email);
-      const superadmin = isCrmSuperadmin(data.user.email);
-      if (((active === "mailing" || active === "partners") && !admin) || ((active === "leadmanager" || active === "chat") && !superadmin)) {
+      const admin = isCrmAdmin(user.email);
+      const superadmin = isCrmSuperadmin(user.email);
+      crmAuthCache = { email: String(user.email || ""), admin, superadmin };
+      if (!canOpenSection(active, admin, superadmin)) {
         router.push("/crm");
         return;
       }
@@ -123,9 +141,21 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       setIsSuperadmin(superadmin);
       setIsCheckingAuth(false);
     });
+    // Wylogowanie (także w innej karcie) → od razu na ekran logowania.
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        crmAuthCache = null;
+        router.push("/logincrm");
+      }
+    });
+    return () => {
+      cancelled = true;
+      listener.subscription.unsubscribe();
+    };
   }, [active, router]);
 
   async function handleLogout() {
+    crmAuthCache = null;
     await supabase.auth.signOut();
     router.push("/logincrm");
   }

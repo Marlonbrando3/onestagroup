@@ -537,10 +537,11 @@ export default function CRMPipelinePage() {
     let ignore = false;
 
     async function loadCurrentUser() {
-      const { data } = await supabase.auth.getUser();
+      // Sesja z przeglądarki (natychmiast) – serwer i tak weryfikuje token przy każdym zapytaniu.
+      const { data } = await supabase.auth.getSession();
       if (ignore) return;
 
-      const email = normalizeCrmEmail(data.user?.email);
+      const email = normalizeCrmEmail(data.session?.user?.email);
       setCurrentUserEmail(email);
       setSelectedOwner(email);
       setSelectedPipelineId(defaultCrmPipeline.id);

@@ -31,19 +31,23 @@ function normalizeCrmPhone(value: string) {
   return value.replace(/[\s\u00a0]+/g, "");
 }
 
+// Ostatnio wczytane kontakty dla danego widoku (właściciel | lejek | kontakt) – powrót do lejka pokazuje je od razu,
+// a świeże dane dociągają się w tle.
+const contactsCache = new Map<string, CrmContact[]>();
+
 export function useCrmContacts(
   owner?: string | null,
   pipelineId?: string,
   contactId?: string,
   autoRefreshMs?: number,
 ) {
-  const [contacts, setContacts] = useState<CrmContact[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const currentKey = `${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`;
+  const [contacts, setContacts] = useState<CrmContact[]>(() => contactsCache.get(currentKey) || []);
+  const [isLoading, setIsLoading] = useState(() => !contactsCache.has(currentKey));
   const [error, setError] = useState<string | null>(null);
   // Dla jakiego zestawu (właściciel | lejek | kontakt) zakończyło się ostatnie wczytanie – lejek trzyma ekran ładowania,
   // aż dane pasują do bieżącego widoku (bez mignięcia pustego lejka między kolejnymi wczytaniami).
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
-  const currentKey = `${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(() => (contactsCache.has(currentKey) ? currentKey : null));
 
   const getAuthHeaders = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
@@ -64,7 +68,16 @@ export function useCrmContacts(
       return;
     }
 
-    setIsLoading(true);
+    const key = `${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`;
+    const cached = contactsCache.get(key);
+    if (cached) {
+      // Mamy dane z poprzedniego wejścia: pokaż je od razu, odśwież po cichu (bez ekranu ładowania).
+      setContacts(cached);
+      setLoadedKey(key);
+      setIsLoading(false);
+    } else {
+      setIsLoading(true);
+    }
     setError(null);
     const authHeaders = await getAuthHeaders();
     if (!authHeaders) {
@@ -94,14 +107,20 @@ export function useCrmContacts(
       setIsLoading(false);
       return;
     }
+    contactsCache.set(key, result.contacts || []);
     setContacts(result.contacts || []);
     setIsLoading(false);
-    setLoadedKey(`${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`);
+    setLoadedKey(key);
   }, [getAuthHeaders, owner, pipelineId, contactId]);
 
   useEffect(() => {
     loadContacts();
   }, [loadContacts]);
+
+  // Zmiany na bieżąco (etap, flagi, nowe/usunięte kontakty) trafiają też do pamięci podręcznej.
+  useEffect(() => {
+    if (loadedKey === currentKey && owner !== null) contactsCache.set(currentKey, contacts);
+  }, [contacts, loadedKey, currentKey, owner]);
 
   // Ciche odświeżanie (lejek): po powrocie do karty/aplikacji i co autoRefreshMs – nowe sygnały z prezentacji bez przeładowania.
   useEffect(() => {
