@@ -90,6 +90,24 @@ export function useCrmFlags() {
   return { flags, userEmail, error, createFlag, deleteFlag, reload: load };
 }
 
+// Zielona odznaka „Zarejestrowany” (w stylu konta zweryfikowanego) – po lewej od nazwiska.
+export function CrmRegisteredBadge({ size = 16, title = "Zarejestrowany u partnera" }: { size?: number; title?: string }) {
+  return (
+    <svg
+      aria-label={title}
+      role="img"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      style={{ flexShrink: 0, display: "inline-block", verticalAlign: "-0.15em" }}
+    >
+      <title>{title}</title>
+      <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#1f9d55" />
+      <path d="m8.5 12.2 2.4 2.4 4.6-4.9" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function FlagIcon({ size = 11 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -247,7 +265,7 @@ export function CrmFlagPicker({
             </svg>
           ) : null}
         </span>
-        Zarejestrowano u partnera
+        Zarejestrowany
       </button>
 
       <button

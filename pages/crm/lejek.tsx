@@ -25,7 +25,7 @@ import CrmActivityBell from "@/components/crm/CrmActivityBell";
 import CrmPushToggle from "@/components/crm/CrmPushToggle";
 import CrmAccountMenu from "@/components/crm/CrmAccountMenu";
 import { useRouter } from "next/router";
-import { CrmFlagChips, useCrmFlags } from "@/components/crm/CrmFlags";
+import { CrmFlagChips, CrmRegisteredBadge, useCrmFlags } from "@/components/crm/CrmFlags";
 import {
   DragEvent,
   FormEvent,
@@ -1566,30 +1566,7 @@ export default function CRMPipelinePage() {
                           tabIndex={0}
                         >
                           <div className="crmCardNameRow">
-                            <button
-                              aria-label={
-                                contact.partnerRegistered
-                                  ? `${contact.name}: zarejestrowano u partnera – kliknij, aby cofnąć`
-                                  : `${contact.name}: oznacz jako zarejestrowanego u partnera`
-                              }
-                              aria-pressed={Boolean(contact.partnerRegistered)}
-                              className={`crmPartnerCheck ${contact.partnerRegistered ? "on" : ""}`}
-                              draggable={false}
-                              title={contact.partnerRegistered ? "Zarejestrowano u partnera" : "Zarejestrowano u partnera?"}
-                              type="button"
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                updateContact({ id: contact.id, partnerRegistered: !contact.partnerRegistered });
-                              }}
-                              onKeyDown={(event) => event.stopPropagation()}
-                            >
-                              {contact.partnerRegistered ? (
-                                <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="m5 12.5 4.5 4.5L19 7.5" />
-                                </svg>
-                              ) : null}
-                            </button>
+                            {contact.partnerRegistered ? <CrmRegisteredBadge size={16} /> : null}
                             <strong>{contact.name}</strong>
                           </div>
                           {contact.lastPresentationEventAt &&
@@ -3499,7 +3476,7 @@ export default function CRMPipelinePage() {
         .crmCardNameRow {
           align-items: flex-start;
           display: flex;
-          gap: 7px;
+          gap: 5px;
           min-width: 0;
         }
 
@@ -3507,32 +3484,8 @@ export default function CRMPipelinePage() {
           min-width: 0;
         }
 
-        .crmPartnerCheck {
-          align-items: center;
-          background: #ffffff;
-          border: 1.5px solid #b4bac3;
-          border-radius: 4px;
-          color: #ffffff;
-          cursor: pointer;
-          display: inline-flex;
-          flex-shrink: 0;
-          height: 16px;
-          justify-content: center;
-          margin-top: 1.5px;
-          padding: 0;
-          transition:
-            background 0.15s ease,
-            border-color 0.15s ease;
-          width: 16px;
-        }
-
-        .crmPartnerCheck:hover {
-          border-color: #1f9d55;
-        }
-
-        .crmPartnerCheck.on {
-          background: #1f9d55;
-          border-color: #1f9d55;
+        .crmCardNameRow :global(svg) {
+          margin-top: 1px;
         }
 
         .crmPipelineCard strong {

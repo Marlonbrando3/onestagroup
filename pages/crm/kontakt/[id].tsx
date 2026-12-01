@@ -21,7 +21,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/router";
 import CrmConsentPanel from "@/components/crm/CrmConsentPanel";
 import CrmDataSharesPanel from "@/components/crm/CrmDataSharesPanel";
-import { CrmFlagPicker } from "@/components/crm/CrmFlags";
+import { CrmFlagPicker, CrmRegisteredBadge } from "@/components/crm/CrmFlags";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const today = new Date().toISOString().slice(0, 10);
@@ -734,7 +734,10 @@ export default function CRMContactCardPage() {
             <header className="crmDealHeader">
               <div className="crmDealTitleRow">
                 <div>
-                  <h1>{contact.name}</h1>
+                  <h1 className="crmDealName">
+                    {contact.partnerRegistered ? <CrmRegisteredBadge size={22} /> : null}
+                    {contact.name}
+                  </h1>
                   <span className="crmDealSub">
                     {contact.phone || contact.email || "Brak danych kontaktowych"}
                   </span>
@@ -1703,6 +1706,11 @@ export default function CRMContactCardPage() {
           font-weight: 600;
           line-height: 1.15;
           margin: 0;
+        }
+        .crmDealName {
+          align-items: center;
+          display: flex;
+          gap: 8px;
         }
         .crmDealSub {
           color: #747678;
