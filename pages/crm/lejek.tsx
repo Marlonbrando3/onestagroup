@@ -146,6 +146,9 @@ function getActivityPopupPosition(element: HTMLElement) {
   return { left, top };
 }
 
+// Ostatnio wczytane zadania lejka (właściciel | lejek) – powrót z karty klienta pokazuje je od razu, świeże dociągają się w tle.
+const pipelineActivitiesCache = new Map<string, CrmActivity[]>();
+
 export default function CRMPipelinePage() {
   const router = useRouter();
   const { flags: crmFlags } = useCrmFlags();
@@ -632,6 +635,14 @@ export default function CRMPipelinePage() {
     };
   }, [currentUserEmail, visibleOwner]);
 
+  // Zmiany zadań w lejku (dodanie, odhaczenie) trafiają też do pamięci podręcznej.
+  const activitiesKeyRef = useRef("");
+  useEffect(() => {
+    const key = `${visibleOwner}|${selectedPipelineId}`;
+    if (visibleOwner === null || isActivitiesLoading || activitiesKeyRef.current !== key) return;
+    pipelineActivitiesCache.set(key, activities);
+  }, [activities, isActivitiesLoading, visibleOwner, selectedPipelineId]);
+
   useEffect(() => {
     let ignore = false;
 
@@ -643,7 +654,16 @@ export default function CRMPipelinePage() {
       }
 
       setActivitiesError("");
-      setIsActivitiesLoading(true);
+      const cacheKey = `${visibleOwner}|${selectedPipelineId}`;
+      const cached = pipelineActivitiesCache.get(cacheKey);
+      if (cached) {
+        activitiesKeyRef.current = cacheKey;
+        setActivities(cached);
+        setIsActivitiesLoading(false);
+      } else {
+        activitiesKeyRef.current = "";
+        setIsActivitiesLoading(true);
+      }
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) {
@@ -669,6 +689,8 @@ export default function CRMPipelinePage() {
         setIsActivitiesLoading(false);
         return;
       }
+      pipelineActivitiesCache.set(cacheKey, result.activities || []);
+      activitiesKeyRef.current = cacheKey;
       setActivities(result.activities || []);
       setIsActivitiesLoading(false);
     }
