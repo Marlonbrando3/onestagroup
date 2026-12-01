@@ -721,11 +721,66 @@ export default function CRMContactCardPage() {
   return (
     <CrmLayout active="contacts">
       {isPageLoading ? (
-        <section className="crmContactLoader" aria-busy="true" aria-live="polite">
-          <div className="crmContactLoaderContent">
-            <span className="crmContactLoaderSpinner" aria-hidden="true" />
-            <strong>Ładowanie kontaktu</strong>
-            <small>Pobieramy dane klienta i historię komunikacji…</small>
+        <section className="crmSkeleton" aria-busy="true" aria-live="polite">
+          <span className="crmSkeletonSr">Ładowanie kontaktu…</span>
+          {/* Szkielet karty klienta: szare, mieniące się pola w układzie prawdziwej karty. */}
+          <header className="crmSkeletonHeader" aria-hidden="true">
+            <div className="crmSkeletonTitleRow">
+              <div className="crmSkeletonStack">
+                <span className="sk" style={{ width: 240, height: 24 }} />
+                <span className="sk" style={{ width: 130, height: 12 }} />
+                <div className="crmSkeletonChips">
+                  <span className="sk pill" style={{ width: 118 }} />
+                  <span className="sk pill" style={{ width: 132 }} />
+                  <span className="sk pill" style={{ width: 96 }} />
+                </div>
+              </div>
+              <div className="crmSkeletonRight">
+                <span className="sk circle" style={{ width: 32, height: 32 }} />
+                <span className="sk" style={{ width: 110, height: 14 }} />
+                <span className="sk" style={{ width: 90, height: 22 }} />
+              </div>
+            </div>
+            <div className="crmSkeletonStages">
+              {Array.from({ length: 8 }).map((_, index) => (
+                <span className="sk" key={index} style={{ height: 30 }} />
+              ))}
+            </div>
+          </header>
+          <div className="crmSkeletonGrid" aria-hidden="true">
+            <aside className="crmSkeletonSide">
+              {[5, 3, 4].map((rows, block) => (
+                <div className="crmSkeletonBlock" key={block}>
+                  <span className="sk" style={{ width: 120, height: 14, marginBottom: 6 }} />
+                  {Array.from({ length: rows }).map((_, row) => (
+                    <div className="crmSkeletonField" key={row}>
+                      <span className="sk" style={{ width: 70, height: 10 }} />
+                      <span className="sk" style={{ width: `${55 + ((row * 17 + block * 11) % 40)}%`, height: 13 }} />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </aside>
+            <div className="crmSkeletonMain">
+              <div className="crmSkeletonComposer">
+                <div className="crmSkeletonChips">
+                  <span className="sk" style={{ width: 92, height: 14 }} />
+                  <span className="sk" style={{ width: 76, height: 14 }} />
+                </div>
+                <span className="sk" style={{ width: "100%", height: 46 }} />
+              </div>
+              <span className="sk" style={{ width: 110, height: 14 }} />
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div className="crmSkeletonItem" key={index}>
+                  <span className="sk circle" style={{ width: 30, height: 30 }} />
+                  <div className="crmSkeletonStack grow">
+                    <span className="sk" style={{ width: `${45 + ((index * 23) % 35)}%`, height: 14 }} />
+                    <span className="sk" style={{ width: `${30 + ((index * 13) % 25)}%`, height: 11 }} />
+                    {index % 2 === 0 ? <span className="sk" style={{ width: "85%", height: 34 }} /> : null}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       ) : (
@@ -1617,41 +1672,135 @@ export default function CRMContactCardPage() {
       ) : null}
 
       <style jsx>{`
-        .crmContactLoader {
-          align-items: center;
-          background: #f4f6f8;
-          display: flex;
-          justify-content: center;
-          min-height: calc(100vh - 28px);
-          padding: 40px 20px;
-        }
-        .crmContactLoaderContent {
-          align-items: center;
+        .crmSkeleton {
+          background: #ffffff;
           display: flex;
           flex-direction: column;
-          gap: 8px;
-          text-align: center;
+          height: 100vh;
+          overflow: hidden;
         }
-        .crmContactLoaderContent strong {
-          color: #17202a;
-          font-size: 15px;
+        .crmSkeletonSr {
+          height: 1px;
+          overflow: hidden;
+          position: absolute;
+          width: 1px;
+          clip: rect(0 0 0 0);
         }
-        .crmContactLoaderContent small {
-          color: #667085;
-          font-size: 12px;
+        .sk {
+          animation: crmShimmer 1.4s ease-in-out infinite;
+          background: linear-gradient(90deg, #eef1f4 0%, #f7f8fa 40%, #e6eaee 60%, #eef1f4 100%);
+          background-size: 300% 100%;
+          border-radius: 6px;
+          display: block;
+          flex-shrink: 0;
         }
-        .crmContactLoaderSpinner {
-          animation: crmContactSpin 0.8s linear infinite;
-          border: 3px solid #cddbd8;
+        .sk.pill {
+          border-radius: 999px;
+          height: 28px;
+        }
+        .sk.circle {
           border-radius: 50%;
-          border-top-color: #216e63;
-          height: 42px;
-          margin-bottom: 5px;
-          width: 42px;
         }
-        @keyframes crmContactSpin {
-          to {
-            transform: rotate(360deg);
+        @keyframes crmShimmer {
+          0% {
+            background-position: 100% 0;
+          }
+          100% {
+            background-position: -100% 0;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sk {
+            animation: none;
+          }
+        }
+        .crmSkeletonHeader {
+          border-bottom: 1px solid #e3e6ea;
+          display: grid;
+          gap: 14px;
+          padding: 16px 20px 12px;
+        }
+        .crmSkeletonTitleRow {
+          align-items: flex-start;
+          display: flex;
+          gap: 16px;
+          justify-content: space-between;
+        }
+        .crmSkeletonStack {
+          display: grid;
+          gap: 8px;
+          min-width: 0;
+        }
+        .crmSkeletonStack.grow {
+          flex: 1;
+        }
+        .crmSkeletonChips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 2px;
+        }
+        .crmSkeletonRight {
+          align-items: center;
+          display: flex;
+          gap: 10px;
+        }
+        .crmSkeletonStages {
+          display: grid;
+          gap: 4px;
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+        .crmSkeletonGrid {
+          display: grid;
+          flex: 1 1 auto;
+          grid-template-columns: 340px minmax(0, 1fr);
+          min-height: 0;
+        }
+        .crmSkeletonSide {
+          border-right: 1px solid #e3e6ea;
+          display: grid;
+          align-content: start;
+          gap: 22px;
+          padding: 18px 20px;
+        }
+        .crmSkeletonBlock {
+          display: grid;
+          gap: 12px;
+        }
+        .crmSkeletonField {
+          display: grid;
+          gap: 5px;
+        }
+        .crmSkeletonMain {
+          background: #f7f8fa;
+          display: grid;
+          align-content: start;
+          gap: 16px;
+          padding: 18px 24px;
+        }
+        .crmSkeletonComposer {
+          background: #ffffff;
+          border: 1px solid #e3e6ea;
+          border-radius: 8px;
+          display: grid;
+          gap: 12px;
+          padding: 12px 14px;
+        }
+        .crmSkeletonItem {
+          align-items: flex-start;
+          display: flex;
+          gap: 12px;
+        }
+        @media (max-width: 1000px) {
+          .crmSkeletonGrid {
+            grid-template-columns: 1fr;
+          }
+          .crmSkeletonSide {
+            border-right: 0;
+            border-bottom: 1px solid #e3e6ea;
+          }
+          .crmSkeletonStages {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
           }
         }
         .crmContactNotFound {
