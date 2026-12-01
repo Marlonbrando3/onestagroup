@@ -2307,7 +2307,8 @@ export default function CRMPipelinePage() {
           height: 100vh;
           min-width: 0;
           overflow: hidden;
-          padding: 18px;
+          /* Mały dolny margines – kolumny lejka sięgają prawie do dołu ekranu, pod nimi tylko cienki pasek przewijania. */
+          padding: 18px 18px 4px;
         }
 
         .crmPipelineTopbar {
