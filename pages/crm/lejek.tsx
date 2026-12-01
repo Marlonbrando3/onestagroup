@@ -228,6 +228,9 @@ export default function CRMPipelinePage() {
   const [isDeletingPipeline, setIsDeletingPipeline] = useState(false);
   const [contactSearchQuery, setContactSearchQuery] = useState("");
   const [greeting, setGreeting] = useState<CrmGreeting | null>(null);
+  // Ostatnio zalogowana osoba na tym urządzeniu – żeby powitanie było widać od razu, zanim CRM sprawdzi sesję.
+  const [greetingEmail, setGreetingEmail] = useState("");
+  const greetingEmailRef = useRef("");
   const [isTopbarCollapsed, setIsTopbarCollapsed] = useState(false);
 
   useEffect(() => {
@@ -238,11 +241,36 @@ export default function CRMPipelinePage() {
     }
   }, []);
 
-  // Powitanie losujemy raz na wejście, gdy wiadomo, kto jest zalogowany (Karolina ma swoje specjalne)
+  // Powitanie losujemy od razu dla ostatnio zalogowanej osoby (z pamięci przeglądarki)…
+  useEffect(() => {
+    let cachedEmail = "";
+    try {
+      cachedEmail = window.localStorage.getItem("crmLastUserEmail") || "";
+    } catch {
+      cachedEmail = "";
+    }
+    if (cachedEmail && getCrmUser(cachedEmail) && !greetingEmailRef.current) {
+      greetingEmailRef.current = cachedEmail;
+      setGreetingEmail(cachedEmail);
+      setGreeting(pickCrmGreeting(cachedEmail));
+    }
+  }, []);
+
+  // …a gdy sesja potwierdzi użytkownika: zapamiętujemy go i losujemy ponownie tylko, jeśli to ktoś inny (Karolina ma swoje specjalne).
   useEffect(() => {
     if (!currentUserEmail) return;
-    setGreeting((current) => current || pickCrmGreeting(currentUserEmail));
+    try {
+      window.localStorage.setItem("crmLastUserEmail", currentUserEmail);
+    } catch {
+      // bez zapamiętywania
+    }
+    if (greetingEmailRef.current !== currentUserEmail) {
+      greetingEmailRef.current = currentUserEmail;
+      setGreetingEmail(currentUserEmail);
+      setGreeting(pickCrmGreeting(currentUserEmail));
+    }
   }, [currentUserEmail]);
+  const greetingUser = getCrmUser(currentUserEmail || greetingEmail);
 
   const [isDailyTasksOpen, setIsDailyTasksOpen] = useState(false);
   const [activitiesReloadKey, setActivitiesReloadKey] = useState(0);
@@ -1491,7 +1519,7 @@ export default function CRMPipelinePage() {
           </section>
         ) : !currentUserEmail || isContactsLoading ? (
           <div className="crmPipelineLoading" role="status" aria-live="polite">
-            {greeting && currentCrmUser ? (
+            {greeting && greetingUser ? (
               <div className="crmGreetingLoader">
                 <div className="crmGreetingOrbit" aria-hidden="true">
                   <span>🏡</span>
@@ -1504,7 +1532,7 @@ export default function CRMPipelinePage() {
                 </span>
                 <p className="crmGreetingText">
                   {greeting.before}
-                  <strong>{greeting.title || currentCrmUser.label.split(" ")[0]}</strong>
+                  <strong>{greeting.title || greetingUser.label.split(" ")[0]}</strong>
                   {greeting.after}
                 </p>
                 <p className="crmGreetingSub">
