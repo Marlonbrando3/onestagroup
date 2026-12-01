@@ -5,6 +5,8 @@ import { ReactNode, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { canAccessCrm, isCrmAdmin, isCrmSuperadmin } from "./users";
 import CrmAppHead from "./CrmAppHead";
+import CrmWelcomeScreen from "./CrmWelcomeScreen";
+import { CrmAuthMessage, CrmGreeting, peekLoginGreeting, pickCrmAuthMessage } from "./greetings";
 
 type CrmLayoutProps = {
   active: "contacts" | "add" | "pipeline" | "mailing" | "account" | "leadmanager" | "partners" | "chat";
@@ -85,6 +87,19 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSuperadmin, setIsSuperadmin] = useState(false);
+  // Ekran sprawdzania dostępu: powitanie z logowania (jeśli przed chwilą) albo losowy żart „kto tam?”.
+  const [authScreen, setAuthScreen] = useState<
+    { kind: "login"; greeting: CrmGreeting; name: string } | { kind: "check"; message: CrmAuthMessage } | null
+  >(null);
+
+  useEffect(() => {
+    const fromLogin = peekLoginGreeting();
+    setAuthScreen(
+      fromLogin
+        ? { kind: "login", greeting: fromLogin.greeting, name: fromLogin.name }
+        : { kind: "check", message: pickCrmAuthMessage() },
+    );
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -129,7 +144,23 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             </div>
           </div>
         </aside>
-        <section className="crmAuthCheck">Sprawdzanie dostepu...</section>
+        <section className="crmAuthCheck">
+          {authScreen?.kind === "login" ? (
+            <CrmWelcomeScreen
+              emoji={authScreen.greeting.emoji}
+              subtitle="Otwieram CRM"
+              title={
+                <>
+                  {authScreen.greeting.before}
+                  <strong>{authScreen.greeting.title || authScreen.name}</strong>
+                  {authScreen.greeting.after}
+                </>
+              }
+            />
+          ) : authScreen?.kind === "check" ? (
+            <CrmWelcomeScreen emoji={authScreen.message.emoji} subtitle="Sprawdzam dostęp do CRM" title={authScreen.message.text} />
+          ) : null}
+        </section>
         <style jsx>{`
           .crmShell {
             background: #f4f6f8;
@@ -186,6 +217,10 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           }
 
           .crmAuthCheck {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
             padding: 24px;
           }
         `}</style>

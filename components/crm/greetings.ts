@@ -63,3 +63,62 @@ export function pickCrmGreeting(email?: string): CrmGreeting {
   }
   return crmGreetings[next];
 }
+
+// Ekran „sprawdzam dostęp” – losowy, z przymrużeniem oka.
+export type CrmAuthMessage = { emoji: string; text: string };
+
+export const crmAuthMessages: CrmAuthMessage[] = [
+  { emoji: "🕵️", text: "Daj chwilę, sprawdzam, z kim mam do czynienia" },
+  { emoji: "🔐", text: "Sekundka, szukam Twojej przepustki" },
+  { emoji: "👀", text: "Hmm… czy my się znamy?" },
+  { emoji: "🛂", text: "Kontrola paszportowa, proszę się nie ruszać" },
+  { emoji: "🔎", text: "Sprawdzam, czy to na pewno Ty" },
+  { emoji: "🗝️", text: "Dobieram klucz do drzwi CRM-u" },
+  { emoji: "🚪", text: "Puk, puk… kto tam?" },
+  { emoji: "🧐", text: "Przyglądam się uważnie" },
+  { emoji: "🤝", text: "Chwilka, weryfikuję uścisk dłoni" },
+  { emoji: "☕", text: "Nalewam kawę i otwieram drzwi" },
+];
+
+export function pickCrmAuthMessage(): CrmAuthMessage {
+  return crmAuthMessages[Math.floor(Math.random() * crmAuthMessages.length)];
+}
+
+// Powitanie wylosowane na ekranie logowania – CRM pokazuje to samo dalej (sprawdzanie dostępu, lejek), bez przeskoku.
+const loginGreetingKey = "crmLoginGreeting";
+type StoredLoginGreeting = { email: string; name: string; greeting: CrmGreeting; at: number };
+
+export function rememberLoginGreeting(email: string, name: string, greeting: CrmGreeting) {
+  try {
+    const value: StoredLoginGreeting = { email, name, greeting, at: Date.now() };
+    window.sessionStorage.setItem(loginGreetingKey, JSON.stringify(value));
+  } catch {
+    // bez pamięci przeglądarki – lejek wylosuje własne powitanie
+  }
+}
+
+function readLoginGreeting(): StoredLoginGreeting | null {
+  try {
+    const raw = window.sessionStorage.getItem(loginGreetingKey);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as StoredLoginGreeting;
+    if (!value?.greeting || Date.now() - Number(value.at || 0) > 60000) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+export function peekLoginGreeting() {
+  return readLoginGreeting();
+}
+
+export function takeLoginGreeting() {
+  const value = readLoginGreeting();
+  try {
+    window.sessionStorage.removeItem(loginGreetingKey);
+  } catch {
+    // nic
+  }
+  return value;
+}

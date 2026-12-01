@@ -1,5 +1,7 @@
 import { supabase } from "../lib/supabaseClient";
-import { canAccessCrm } from "../components/crm/users";
+import { canAccessCrm, getCrmUser } from "../components/crm/users";
+import CrmWelcomeScreen from "../components/crm/CrmWelcomeScreen";
+import { pickCrmGreeting, rememberLoginGreeting } from "../components/crm/greetings";
 import { useRouter } from "next/router";
 import { useRef, useState } from "react";
 
@@ -8,6 +10,8 @@ export default function LoginCrm() {
   const email = useRef();
   const password = useRef();
   const [errorMessage, setErrorMessage] = useState("");
+  // Po udanym logowaniu: animowane powitanie, potem przejście do CRM (lejka).
+  const [welcome, setWelcome] = useState(null);
 
   const handleLogin = async () => {
     const emailValue = email.current.value.trim();
@@ -32,6 +36,12 @@ export default function LoginCrm() {
       window.sessionStorage.removeItem("crmGreetingIndex");
     } catch {}
 
+    const greeting = pickCrmGreeting(emailValue);
+    const name = (getCrmUser(emailValue)?.label || "").split(" ")[0];
+    rememberLoginGreeting(emailValue.toLowerCase(), name, greeting);
+    setWelcome({ greeting, name });
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+
     const requestedRedirect =
       typeof router.query.redirect === "string" ? router.query.redirect : "/crm";
     const safeRedirect =
@@ -40,6 +50,24 @@ export default function LoginCrm() {
         : "/crm";
     router.push(safeRedirect);
   };
+
+  if (welcome) {
+    return (
+      <div className="min-h-screen bg-[#f4f6f8] flex items-center justify-center px-4">
+        <CrmWelcomeScreen
+          emoji={welcome.greeting.emoji}
+          subtitle="Otwieram CRM"
+          title={
+            <>
+              {welcome.greeting.before}
+              <strong>{welcome.greeting.title || welcome.name}</strong>
+              {welcome.greeting.after}
+            </>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
