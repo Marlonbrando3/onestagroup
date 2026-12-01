@@ -2774,7 +2774,8 @@ export default function CRMPipelinePage() {
           flex: 1 1 auto;
           display: grid;
           gap: 5px;
-          grid-auto-columns: minmax(120px, 1fr);
+          /* Do 8 etapów kolumny wypełniają szerokość; od 9. etapu każda ma 1/8 szerokości i lejek przewija się w poziomie. */
+          grid-auto-columns: minmax(max(120px, calc((100% - 7 * 5px) / 8)), 1fr);
           grid-auto-flow: column;
           min-height: 0;
           min-width: 0;
