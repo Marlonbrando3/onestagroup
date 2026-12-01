@@ -162,6 +162,7 @@ export default function CRMPipelinePage() {
   const {
     contacts,
     isLoading: isContactsLoading,
+    isReady: areContactsReady,
     error,
     updateContact,
     updateContactStatus,
@@ -231,6 +232,8 @@ export default function CRMPipelinePage() {
   // Ostatnio zalogowana osoba na tym urządzeniu – żeby powitanie było widać od razu, zanim CRM sprawdzi sesję.
   const [greetingEmail, setGreetingEmail] = useState("");
   const greetingEmailRef = useRef("");
+  // Czy już sprawdziliśmy pamięć przeglądarki (do tego czasu ekran ładowania jest pusty – bez mignięcia zwykłego loadera).
+  const [greetingChecked, setGreetingChecked] = useState(false);
   const [isTopbarCollapsed, setIsTopbarCollapsed] = useState(false);
 
   useEffect(() => {
@@ -254,6 +257,7 @@ export default function CRMPipelinePage() {
       setGreetingEmail(cachedEmail);
       setGreeting(pickCrmGreeting(cachedEmail));
     }
+    setGreetingChecked(true);
   }, []);
 
   // …a gdy sesja potwierdzi użytkownika: zapamiętujemy go i losujemy ponownie tylko, jeśli to ktoś inny (Karolina ma swoje specjalne).
@@ -1517,7 +1521,7 @@ export default function CRMPipelinePage() {
               </section>
             </div>
           </section>
-        ) : !currentUserEmail || isContactsLoading ? (
+        ) : !currentUserEmail || isContactsLoading || (!areContactsReady && !error) ? (
           <div className="crmPipelineLoading" role="status" aria-live="polite">
             {greeting && greetingUser ? (
               <div className="crmGreetingLoader">
@@ -1544,12 +1548,12 @@ export default function CRMPipelinePage() {
                   </span>
                 </p>
               </div>
-            ) : (
+            ) : greetingChecked && currentUserEmail ? (
               <div className="crmPipelineLoaderCard">
                 <span aria-hidden="true" className="crmPipelineLoader" />
                 <strong>Wczytywanie kontaktów...</strong>
               </div>
-            )}
+            ) : null}
           </div>
         ) : (
           <div className="crmPipelineBoard">

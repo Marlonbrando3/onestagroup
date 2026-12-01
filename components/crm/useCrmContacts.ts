@@ -40,6 +40,10 @@ export function useCrmContacts(
   const [contacts, setContacts] = useState<CrmContact[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Dla jakiego zestawu (właściciel | lejek | kontakt) zakończyło się ostatnie wczytanie – lejek trzyma ekran ładowania,
+  // aż dane pasują do bieżącego widoku (bez mignięcia pustego lejka między kolejnymi wczytaniami).
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const currentKey = `${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`;
 
   const getAuthHeaders = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
@@ -92,6 +96,7 @@ export function useCrmContacts(
     }
     setContacts(result.contacts || []);
     setIsLoading(false);
+    setLoadedKey(`${owner ?? "null"}|${pipelineId ?? ""}|${contactId ?? ""}`);
   }, [getAuthHeaders, owner, pipelineId, contactId]);
 
   useEffect(() => {
@@ -263,6 +268,7 @@ export function useCrmContacts(
   return {
     contacts,
     isLoading,
+    isReady: loadedKey === currentKey,
     error,
     addContact,
     updateContact,
