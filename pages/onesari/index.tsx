@@ -839,7 +839,14 @@ export default function OnesariPage() {
   // Ostatni zakończony import każdego źródła (ręczny lub nocny automatyczny).
   const [latestImports, setLatestImports] = useState<Record<
     string,
-    { status: string; automatic: boolean; finishedAt: string | null } | null
+    {
+      status: string;
+      automatic: boolean;
+      finishedAt: string | null;
+      saved: number | null;
+      removed: number;
+      error: string | null;
+    } | null
   > | null>(null);
   const [importConfirmation, setImportConfirmation] =
     useState<ImportConfirmation>(null);
@@ -2608,24 +2615,38 @@ export default function OnesariPage() {
   }
 
   function renderLatestImports() {
-    const items: Array<[ImportKind, string]> = [
-      ["metainmo", "REDSP"],
-      ["secondary", "Secondary MLS"],
+    const items: Array<[ImportKind, string, string]> = [
+      ["metainmo", "REDSP", "codziennie ok. 4:10"],
+      ["secondary", "Secondary MLS", "codziennie ok. 4:40"],
     ];
     return (
-      <p className="importSchedule">
-        <span>🔄 Automatyczna aktualizacja codziennie ok. 4:00–5:00.</span>
-        {items.map(([kind, label]) => {
+      <div className="importSources">
+        {items.map(([kind, label, schedule]) => {
           const run = latestImports?.[kind];
-          if (!run) return null;
+          const isRunning = importing === kind;
+          const failed = run?.status === "failed";
           return (
-            <span className={run.status === "failed" ? "failed" : ""} key={kind}>
-              {label}: {run.status === "failed" ? "błąd" : "OK"} {formatImportTime(run.finishedAt)}
-              {run.automatic ? " (auto)" : ""}
-            </span>
+            <div className={`importSourceRow ${failed ? "failed" : run ? "ok" : ""}`} key={kind}>
+              <span aria-hidden="true" className="importSourceDot" />
+              <div className="importSourceText">
+                <strong>{label}</strong>
+                <span>
+                  {isRunning
+                    ? "Aktualizacja w toku…"
+                    : run
+                      ? `${failed ? "Błąd importu" : "Zaktualizowano"} ${formatImportTime(run.finishedAt)} · ${
+                          run.automatic ? "automatycznie" : "ręcznie"
+                        }${!failed && run.saved ? ` · ${run.saved} ofert` : ""}${
+                          !failed && run.removed ? `, usunięto ${run.removed} nieaktualnych` : ""
+                        }`
+                      : "Brak informacji o ostatniej aktualizacji"}
+                </span>
+              </div>
+              <small className="importSourceSchedule">Automatycznie {schedule}</small>
+            </div>
           );
         })}
-      </p>
+      </div>
     );
   }
 
@@ -2670,8 +2691,8 @@ export default function OnesariPage() {
               </small>
             ) : null}
           </div>
-        ) : importStatus ? (
-          <p className="importStatus">{importStatus}</p>
+        ) : importStatus && /błąd|nie powiódł|nie udało/i.test(importStatus) ? (
+          <p className="importStatus error">{importStatus}</p>
         ) : null}
         {renderLatestImports()}
       </>
@@ -5008,7 +5029,7 @@ export default function OnesariPage() {
           background: #654de6;
         }
 
-        .importFeedback {
+        :global(.importFeedback) {
           background: #f9fafb;
           border: 1px solid #d8dee7;
           border-radius: 8px;
@@ -5017,30 +5038,30 @@ export default function OnesariPage() {
           padding: 12px;
         }
 
-        .importFeedback.error {
+        :global(.importFeedback.error) {
           border-color: #f1b5b0;
           background: #fff8f7;
         }
 
-        .importProgressHead {
+        :global(.importProgressHead) {
           align-items: center;
           display: flex;
           gap: 12px;
         }
 
-        .importProgressTitle {
+        :global(.importProgressTitle) {
           display: grid;
           flex: 1;
           gap: 2px;
           min-width: 0;
         }
 
-        .importProgressTitle strong {
+        :global(.importProgressTitle strong) {
           color: #17202a;
           font-size: 14px;
         }
 
-        .importProgressTitle span {
+        :global(.importProgressTitle span) {
           color: #475467;
           font-size: 12.5px;
           overflow: hidden;
@@ -5048,7 +5069,7 @@ export default function OnesariPage() {
           white-space: nowrap;
         }
 
-        .importPercent {
+        :global(.importPercent) {
           color: #216e63;
           font-size: 26px;
           font-variant-numeric: tabular-nums;
@@ -5056,12 +5077,12 @@ export default function OnesariPage() {
           letter-spacing: -0.02em;
         }
 
-        .importFeedback.error .importPercent {
+        :global(.importFeedback.error .importPercent) {
           color: #b42318;
         }
 
-        .importSpinner {
-          animation: importSpin 0.8s linear infinite;
+        :global(.importSpinner) {
+          animation: onesariImportSpin 0.8s linear infinite;
           border: 3px solid #d7e4e1;
           border-radius: 50%;
           border-top-color: #216e63;
@@ -5070,53 +5091,123 @@ export default function OnesariPage() {
           width: 26px;
         }
 
-        @keyframes importSpin {
-          to {
-            transform: rotate(360deg);
-          }
-        }
 
-        .importCounts {
+        :global(.importCounts) {
           color: #667085;
           font-size: 12px;
           font-weight: 600;
         }
 
-        .importSchedule {
-          color: #667085;
-          display: flex;
-          flex-wrap: wrap;
-          font-size: 12px;
-          gap: 4px 14px;
-          margin: 8px 0 0;
+        :global(.importSources) {
+          border: 1px solid #e3e7ec;
+          border-radius: 10px;
+          display: grid;
+          margin-top: 10px;
+          overflow: hidden;
         }
 
-        .importSchedule .failed {
-          color: #b42318;
+        :global(.importSourceRow) {
+          align-items: center;
+          background: #ffffff;
+          display: flex;
+          gap: 12px;
+          padding: 11px 14px;
+        }
+
+        :global(.importSourceRow + .importSourceRow) {
+          border-top: 1px solid #eef1f4;
+        }
+
+        :global(.importSourceDot) {
+          background: #c3cad3;
+          border-radius: 50%;
+          flex-shrink: 0;
+          height: 10px;
+          width: 10px;
+        }
+
+        :global(.importSourceRow.ok .importSourceDot) {
+          background: #1f9d55;
+          box-shadow: 0 0 0 3px rgba(31, 157, 85, 0.15);
+        }
+
+        :global(.importSourceRow.failed .importSourceDot) {
+          background: #d92d20;
+          box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.15);
+        }
+
+        :global(.importSourceText) {
+          display: grid;
+          flex: 1;
+          gap: 2px;
+          min-width: 0;
+        }
+
+        :global(.importSourceText strong) {
+          color: #17202a;
+          font-size: 13.5px;
           font-weight: 700;
         }
 
-        .importProgressMeta {
+        :global(.importSourceText span) {
+          color: #475467;
+          font-size: 12.5px;
+        }
+
+        :global(.importSourceRow.failed .importSourceText span) {
+          color: #b42318;
+          font-weight: 600;
+        }
+
+        :global(.importSourceSchedule) {
+          background: #f2f4f7;
+          border-radius: 999px;
+          color: #667085;
+          flex-shrink: 0;
+          font-size: 11.5px;
+          font-weight: 600;
+          padding: 4px 10px;
+          white-space: nowrap;
+        }
+
+        :global(.importStatus.error) {
+          background: #fff8f7;
+          border: 1px solid #f1b5b0;
+          border-radius: 8px;
+          color: #b42318;
+          padding: 10px 12px;
+        }
+
+        @media (max-width: 640px) {
+          :global(.importSourceRow) {
+            flex-wrap: wrap;
+          }
+          :global(.importSourceSchedule) {
+            margin-left: 22px;
+          }
+        }
+
+        :global(.importProgressMeta) {
           align-items: center;
           display: flex;
           gap: 12px;
           justify-content: space-between;
         }
 
-        .importProgressMeta strong {
+        :global(.importProgressMeta strong) {
           color: #17202a;
           font-size: 13px;
           min-width: 0;
         }
 
-        .importProgressMeta span {
+        :global(.importProgressMeta span) {
           color: #667085;
           font-size: 12px;
           font-weight: 900;
           white-space: nowrap;
         }
 
-        .importProgressTrack {
+        :global(.importProgressTrack) {
           background: #d8dee7;
           border-radius: 999px;
           height: 10px;
@@ -5124,22 +5215,22 @@ export default function OnesariPage() {
           width: 100%;
         }
 
-        .importProgressTrack.error {
+        :global(.importProgressTrack.error) {
           background: #f8d2cf;
         }
 
-        .importProgressFill {
+        :global(.importProgressFill) {
           background: linear-gradient(90deg, #216e63 0%, #2d8c7e 100%);
           border-radius: 999px;
           height: 100%;
           transition: width 0.6s ease;
         }
 
-        .importProgressFill.error {
+        :global(.importProgressFill.error) {
           background: linear-gradient(90deg, #d92d20 0%, #f97066 100%);
         }
 
-        .importStatus {
+        :global(.importStatus) {
           color: #344054;
           font-size: 13px;
           font-weight: 800;
@@ -5644,6 +5735,13 @@ export default function OnesariPage() {
           .sourcePill,
           .imageCounter {
             justify-self: start;
+          }
+        }
+      `}</style>
+      <style jsx global>{`
+        @keyframes onesariImportSpin {
+          to {
+            transform: rotate(360deg);
           }
         }
       `}</style>

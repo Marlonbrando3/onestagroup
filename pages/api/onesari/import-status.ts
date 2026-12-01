@@ -47,6 +47,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             status: row.status,
             automatic: String(row.message || "").includes("(automatycznie)"),
             finishedAt: row.completed_at || row.updated_at,
+            saved: Number((row.result as any)?.total_saved ?? (row.result as any)?.total_after_dedupe ?? 0) || null,
+            removed:
+              Number((row.result as any)?.total_deleted_stale ?? (row.result as any)?.total_deleted_sec ?? 0) || 0,
+            error: row.status === "failed" ? String(row.message || "") : null,
           }
         : null;
     }

@@ -109,6 +109,7 @@ export async function runBackgroundXmlImport(event: any, kind: OnesariImportKind
       authorization: headers.authorization || headers.Authorization || "",
       "x-onesari-cron": headers["x-onesari-cron"] || "",
       "x-import-progress": "1",
+      "x-onesari-run": runId,
     },
   };
 

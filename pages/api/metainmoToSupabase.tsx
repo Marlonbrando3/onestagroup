@@ -1,4 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import crypto from "crypto";
+import { upsertImportRun } from "../../lib/onesariImportRuns";
 import { isOnesariCronRequest } from "../../lib/onesariImportAuth";
 import { XMLParser } from "fast-xml-parser";
 import { supabaseServer } from "../../lib/supabaseClient";
@@ -516,7 +518,26 @@ export default async function handler(
     sendEvent({ type: "progress", stage, message, percent, processed, total });
   };
 
-  const sendError = (status: number, payload: Record<string, any>) => {
+  // Import uruchomiony bezpośrednio (np. lokalnie, bez funkcji tła) też trafia do historii importów –
+  // panel pokazuje wtedy poprawną datę ostatniej aktualizacji. Funkcja tła zapisuje historię sama (nagłówek x-onesari-run).
+  const recordOwnRun = !req.headers["x-onesari-run"];
+  const recordRun = async (status: "completed" | "failed", payload: Record<string, any>) => {
+    if (!recordOwnRun) return;
+    const errorText = String(payload?.error || payload?.details || "");
+    await upsertImportRun(crypto.randomUUID(), "metainmo", {
+      status,
+      message: status === "completed" ? "REDSP: import zakończony." : `REDSP: błąd – ${errorText}`,
+      progressPercent: 100,
+      processed: payload?.total_saved ?? null,
+      total: payload?.total_mapped ?? payload?.total_xml ?? null,
+      result: payload,
+      error: status === "failed" ? errorText : null,
+      completedAt: new Date().toISOString(),
+    });
+  };
+
+  const sendError = async (status: number, payload: Record<string, any>) => {
+    if (status !== 409) await recordRun("failed", payload);
     if (streamMode) {
       sendEvent({ type: "error", ok: false, status, ...payload });
       res.end();
@@ -525,7 +546,8 @@ export default async function handler(
     return res.status(status).json(payload);
   };
 
-  const sendResult = (payload: Record<string, any>) => {
+  const sendResult = async (payload: Record<string, any>) => {
+    await recordRun("completed", payload);
     if (streamMode) {
       sendEvent({ type: "result", ok: true, data: payload });
       res.end();
