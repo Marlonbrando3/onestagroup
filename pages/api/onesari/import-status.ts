@@ -29,6 +29,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(403).json({ error: "Brak dostępu do Onesari" });
   }
 
+  // Ostatni import każdego źródła (do informacji „ostatnia aktualizacja” przy przyciskach).
+  if (req.query.latest === "1") {
+    const latest: Record<string, unknown> = {};
+    for (const kind of ["metainmo", "secondary"]) {
+      const { data: rows, error: latestError } = await supabaseServer
+        .from("onesari_import_runs")
+        .select("status,message,completed_at,updated_at,result")
+        .eq("kind", kind)
+        .in("status", ["completed", "failed"])
+        .order("updated_at", { ascending: false })
+        .limit(1);
+      if (latestError) return res.status(500).json({ error: mapImportRunsError(latestError) });
+      const row = rows?.[0];
+      latest[kind] = row
+        ? {
+            status: row.status,
+            automatic: String(row.message || "").includes("(automatycznie)"),
+            finishedAt: row.completed_at || row.updated_at,
+          }
+        : null;
+    }
+    return res.status(200).json({ latest });
+  }
+
   const id = String(req.query.id || "").trim();
   if (!id) {
     return res.status(400).json({ error: "Brak ID importu" });

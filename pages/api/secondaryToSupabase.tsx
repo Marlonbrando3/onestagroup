@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { isOnesariCronRequest } from "../../lib/onesariImportAuth";
 import { XMLParser } from "fast-xml-parser";
 import { supabaseServer } from "../../lib/supabaseClient";
 import {
@@ -221,18 +222,21 @@ export default async function handler(
     });
   }
 
-  const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
-  if (!token) {
-    return res.status(401).json({ error: "Brak tokenu dostępu" });
-  }
+  // Nocny import (zaplanowana funkcja Netlify) – zaufane wywołanie serwerowe, bez sesji użytkownika.
+  if (!isOnesariCronRequest(req.headers)) {
+    const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
+    if (!token) {
+      return res.status(401).json({ error: "Brak tokenu dostępu" });
+    }
 
-  const { data: userData, error: userError } =
-    await supabaseServer.auth.getUser(token);
-  if (userError || !userData.user) {
-    return res.status(401).json({ error: "Brak dostępu" });
-  }
-  if (!canAccessOnesari(userData.user.email)) {
-    return res.status(403).json({ error: "Brak dostępu do Onesari" });
+    const { data: userData, error: userError } =
+      await supabaseServer.auth.getUser(token);
+    if (userError || !userData.user) {
+      return res.status(401).json({ error: "Brak dostępu" });
+    }
+    if (!canAccessOnesari(userData.user.email)) {
+      return res.status(403).json({ error: "Brak dostępu do Onesari" });
+    }
   }
 
   let stage = "init";

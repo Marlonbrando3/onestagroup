@@ -836,6 +836,11 @@ export default function OnesariPage() {
   const [importStatus, setImportStatus] = useState("");
   const [importing, setImporting] = useState<ImportKind | null>(null);
   const [importProgress, setImportProgress] = useState<ImportProgressState | null>(null);
+  // Ostatni zakończony import każdego źródła (ręczny lub nocny automatyczny).
+  const [latestImports, setLatestImports] = useState<Record<
+    string,
+    { status: string; automatic: boolean; finishedAt: string | null } | null
+  > | null>(null);
   const [importConfirmation, setImportConfirmation] =
     useState<ImportConfirmation>(null);
   const [importConfirmCountdown, setImportConfirmCountdown] = useState(0);
@@ -2230,7 +2235,7 @@ export default function OnesariPage() {
   ) {
     importPollTimeoutRef.current = window.setTimeout(
       () => pollBackgroundImportStatus(kind, runId, attempt, consecutiveErrors),
-      5000,
+      2000,
     );
   }
 
@@ -2257,7 +2262,7 @@ export default function OnesariPage() {
     attempt = 0,
     consecutiveErrors = 0,
   ) {
-    if (attempt >= 180) {
+    if (attempt >= 480) {
       finishBackgroundImportWithError(
         kind,
         "Import nie zakończył się w ciągu 15 minut. Sprawdź logi Netlify i spróbuj ponownie.",
@@ -2355,14 +2360,14 @@ export default function OnesariPage() {
         return;
       }
 
-      setImportStatus("Import działa w tle. Ponawiam sprawdzenie statusu...");
+      setImportStatus("Chwilowy problem z odczytem postępu – import trwa dalej, sprawdzam ponownie…");
       scheduleImportStatusPoll(kind, runId, attempt + 1, nextErrorCount);
     }
   }
 
   function monitorBackgroundImport(kind: ImportKind, runId: string) {
     const label = kind === "metainmo" ? "REDSP" : "Secondary MLS";
-    const message = `${label}: import działa w tle. Czekam na końcowy raport...`;
+    const message = `${label}: import wystartował, pobieram plik XML…`;
     setImportProgress((current) =>
       current && current.kind === kind
         ? {
@@ -2572,38 +2577,104 @@ export default function OnesariPage() {
 
   const activeImportProgress = importing ? importProgress : null;
 
-  function renderImportFeedback() {
-    if (!importStatus && !activeImportProgress) return null;
+  useEffect(() => {
+    if (importing) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const token = sessionData.session?.access_token;
+        if (!token) return;
+        const response = await fetch("/api/onesari/import-status?latest=1", {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!cancelled && response.ok) setLatestImports(payload.latest || null);
+      } catch {
+        // informacja pomocnicza – bez komunikatu
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [importing]);
 
-    const percent = Math.max(0, Math.min(100, Number(activeImportProgress?.percent ?? 0)));
+  function formatImportTime(value?: string | null) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function renderLatestImports() {
+    const items: Array<[ImportKind, string]> = [
+      ["metainmo", "REDSP"],
+      ["secondary", "Secondary MLS"],
+    ];
+    return (
+      <p className="importSchedule">
+        <span>🔄 Automatyczna aktualizacja codziennie ok. 4:00–5:00.</span>
+        {items.map(([kind, label]) => {
+          const run = latestImports?.[kind];
+          if (!run) return null;
+          return (
+            <span className={run.status === "failed" ? "failed" : ""} key={kind}>
+              {label}: {run.status === "failed" ? "błąd" : "OK"} {formatImportTime(run.finishedAt)}
+              {run.automatic ? " (auto)" : ""}
+            </span>
+          );
+        })}
+      </p>
+    );
+  }
+
+  function renderImportFeedback() {
+    const percent = Math.max(0, Math.min(100, Math.round(Number(activeImportProgress?.percent ?? 0))));
     const toneClass = activeImportProgress?.error ? "error" : "";
+    const hasCounts =
+      typeof activeImportProgress?.processed === "number" &&
+      typeof activeImportProgress?.total === "number" &&
+      (activeImportProgress?.total ?? 0) > 0;
+    const label = activeImportProgress?.kind === "metainmo" ? "REDSP" : "Secondary MLS";
+    // Komunikat bez powtórzonej nazwy źródła (jest w nagłówku).
+    const stageText = String(activeImportProgress?.message || "")
+      .replace(/^(REDSP|Secondary MLS)( \(automatycznie\))?:\s*/i, "")
+      .trim();
 
     return (
-      <div className={`importFeedback ${toneClass}`}>
+      <>
         {activeImportProgress ? (
-          <>
-            <div className="importProgressMeta">
-              <strong>{activeImportProgress.message}</strong>
-              <span>
-                {typeof activeImportProgress.processed === "number" &&
-                typeof activeImportProgress.total === "number"
-                  ? `${activeImportProgress.processed}/${activeImportProgress.total}`
-                  : `${percent}%`}
-              </span>
+          <div className={`importFeedback ${toneClass}`} role="status" aria-live="polite">
+            <div className="importProgressHead">
+              {!activeImportProgress.error ? <span aria-hidden="true" className="importSpinner" /> : null}
+              <div className="importProgressTitle">
+                <strong>{activeImportProgress.error ? `${label}: błąd importu` : `Import ${label}`}</strong>
+                <span>{stageText || "Trwa import…"}</span>
+              </div>
+              <b className="importPercent">{percent}%</b>
             </div>
             <div
-              aria-hidden="true"
+              aria-label={`Postęp importu ${percent}%`}
+              aria-valuemax={100}
+              aria-valuemin={0}
+              aria-valuenow={percent}
               className={`importProgressTrack ${toneClass}`}
+              role="progressbar"
             >
-              <div
-                className={`importProgressFill ${toneClass}`}
-                style={{ width: `${percent}%` }}
-              />
+              <div className={`importProgressFill ${toneClass}`} style={{ width: `${Math.max(percent, 3)}%` }} />
             </div>
-          </>
+            {hasCounts ? (
+              <small className="importCounts">
+                Zapisano {activeImportProgress.processed} z {activeImportProgress.total} ofert
+              </small>
+            ) : null}
+          </div>
+        ) : importStatus ? (
+          <p className="importStatus">{importStatus}</p>
         ) : null}
-        {importStatus ? <p className="importStatus">{importStatus}</p> : null}
-      </div>
+        {renderLatestImports()}
+      </>
     );
   }
 
@@ -4951,6 +5022,80 @@ export default function OnesariPage() {
           background: #fff8f7;
         }
 
+        .importProgressHead {
+          align-items: center;
+          display: flex;
+          gap: 12px;
+        }
+
+        .importProgressTitle {
+          display: grid;
+          flex: 1;
+          gap: 2px;
+          min-width: 0;
+        }
+
+        .importProgressTitle strong {
+          color: #17202a;
+          font-size: 14px;
+        }
+
+        .importProgressTitle span {
+          color: #475467;
+          font-size: 12.5px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .importPercent {
+          color: #216e63;
+          font-size: 26px;
+          font-variant-numeric: tabular-nums;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+        }
+
+        .importFeedback.error .importPercent {
+          color: #b42318;
+        }
+
+        .importSpinner {
+          animation: importSpin 0.8s linear infinite;
+          border: 3px solid #d7e4e1;
+          border-radius: 50%;
+          border-top-color: #216e63;
+          flex-shrink: 0;
+          height: 26px;
+          width: 26px;
+        }
+
+        @keyframes importSpin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        .importCounts {
+          color: #667085;
+          font-size: 12px;
+          font-weight: 600;
+        }
+
+        .importSchedule {
+          color: #667085;
+          display: flex;
+          flex-wrap: wrap;
+          font-size: 12px;
+          gap: 4px 14px;
+          margin: 8px 0 0;
+        }
+
+        .importSchedule .failed {
+          color: #b42318;
+          font-weight: 700;
+        }
+
         .importProgressMeta {
           align-items: center;
           display: flex;
@@ -4974,7 +5119,7 @@ export default function OnesariPage() {
         .importProgressTrack {
           background: #d8dee7;
           border-radius: 999px;
-          height: 8px;
+          height: 10px;
           overflow: hidden;
           width: 100%;
         }
@@ -4987,7 +5132,7 @@ export default function OnesariPage() {
           background: linear-gradient(90deg, #216e63 0%, #2d8c7e 100%);
           border-radius: 999px;
           height: 100%;
-          transition: width 0.24s ease;
+          transition: width 0.6s ease;
         }
 
         .importProgressFill.error {
