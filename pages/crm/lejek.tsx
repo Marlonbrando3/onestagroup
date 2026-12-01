@@ -146,6 +146,15 @@ function getActivityPopupPosition(element: HTMLElement) {
   return { left, top };
 }
 
+// Nowa aktywność klienta w prezentacji, której nikt jeszcze nie obejrzał (migający „kogut” na kafelku).
+function hasPresentationSignal(contact: { lastPresentationEventAt?: string | null; presentationSeenAt?: string | null }) {
+  return Boolean(
+    contact.lastPresentationEventAt &&
+      (!contact.presentationSeenAt ||
+        Date.parse(contact.lastPresentationEventAt) > Date.parse(contact.presentationSeenAt)),
+  );
+}
+
 // Ostatnio wczytane zadania lejka (właściciel | lejek) – powrót z karty klienta pokazuje je od razu, świeże dociągają się w tle.
 const pipelineActivitiesCache = new Map<string, CrmActivity[]>();
 
@@ -1583,6 +1592,7 @@ export default function CRMPipelinePage() {
                 0,
               );
               const columnCount = column.contacts.length;
+              const signalCount = column.contacts.filter(hasPresentationSignal).length;
               const columnCountLabel = `${columnCount} ${
                 columnCount === 1
                   ? "klient"
@@ -1606,9 +1616,26 @@ export default function CRMPipelinePage() {
                       column.status === "Zakup w perspektywie"
                         ? "highlightProspect"
                         : ""
-                    }`}
+                    } ${signalCount ? "hasSignal" : ""}`}
                   >
                     <strong title={column.status}>{column.status}</strong>
+                    {signalCount ? (
+                      <button
+                        aria-label={`Nowa aktywność w prezentacji: ${signalCount} ${signalCount === 1 ? "klient" : "klientów"} w tym etapie – pokaż`}
+                        className="crmPresentationSignal crmColumnSignal"
+                        title={`Nowa aktywność w prezentacji (${signalCount}) – kliknij, aby przewinąć do klienta`}
+                        type="button"
+                        onClick={(event) => {
+                          const column = event.currentTarget.closest(".crmPipelineColumn");
+                          const card = column?.querySelector("[data-presentation-signal='1']");
+                          card?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }}
+                      >
+                        <span />
+                        <span />
+                        <span />
+                      </button>
+                    ) : null}
                     <span>
                       {columnBudget ? crmBudgetFormatter.format(columnBudget) : "0 €"}
                       {" · "}
@@ -1629,6 +1656,7 @@ export default function CRMPipelinePage() {
                             isActivityOpen ? "activityOpen" : ""
                           } ${contact.highPotential ? "highPotential" : ""}`}
                           title={contact.highPotential ? "Wysoki potencjał" : undefined}
+                          data-presentation-signal={hasPresentationSignal(contact) ? "1" : undefined}
                           draggable
                           key={contact.id}
                           onClick={(event) => openContact(event, contact.id)}
@@ -1648,9 +1676,7 @@ export default function CRMPipelinePage() {
                             {contact.partnerRegistered ? <CrmRegisteredBadge size={16} /> : null}
                             <strong>{contact.name}</strong>
                           </div>
-                          {contact.lastPresentationEventAt &&
-                          (!contact.presentationSeenAt ||
-                            Date.parse(contact.lastPresentationEventAt) > Date.parse(contact.presentationSeenAt)) ? (
+                          {hasPresentationSignal(contact) ? (
                             <span
                               aria-label="Nowa aktywność klienta w prezentacji"
                               className="crmPresentationSignal"
@@ -3386,11 +3412,23 @@ export default function CRMPipelinePage() {
           z-index: 4;
         }
 
+        .crmPipelineColumnHeader.hasSignal strong {
+          padding-right: 22px;
+        }
+
+        .crmColumnSignal {
+          background: none;
+          border: 0;
+          cursor: pointer;
+          padding: 0;
+          z-index: 2;
+        }
+
         .crmPipelineColumnHeader.highlightProspect {
           background: #f8f2ea;
         }
 
-        .crmPipelineColumnHeader.highlightProspect span {
+        .crmPipelineColumnHeader.highlightProspect > span {
           color: #8a6c45;
         }
 
@@ -3407,7 +3445,7 @@ export default function CRMPipelinePage() {
           -webkit-line-clamp: 2;
         }
 
-        .crmPipelineColumnHeader span {
+        .crmPipelineColumnHeader > span {
           align-items: center;
           color: #5b5f66;
           display: flex;
