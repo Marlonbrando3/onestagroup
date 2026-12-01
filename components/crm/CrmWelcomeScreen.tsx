@@ -24,6 +24,7 @@ export default function CrmWelcomeScreen({
       <p className="crmGreetingText">{title}</p>
       {subtitle ? (
         <p className="crmGreetingSub">
+          <span aria-hidden="true" className="crmGreetingSpinner" />
           {subtitle}
           <span aria-hidden="true" className="crmGreetingDots">
             <span>.</span>
@@ -105,9 +106,35 @@ export default function CrmWelcomeScreen({
         }
 
         .crmGreetingSub {
-          color: #8a8f96;
-          font-size: 13px;
-          margin: 0;
+          align-items: center;
+          background: #ffffff;
+          border: 1px solid #dfe5ea;
+          border-radius: 999px;
+          box-shadow: 0 6px 18px rgba(21, 32, 43, 0.08);
+          color: #344054;
+          display: inline-flex;
+          font-size: 14px;
+          font-weight: 600;
+          gap: 10px;
+          margin: 10px 0 0;
+          padding: 9px 18px 9px 12px;
+        }
+
+        .crmGreetingSpinner {
+          animation: crmGreetingSpin 0.8s linear infinite;
+          border: 2.5px solid #d7e4e1;
+          border-radius: 50%;
+          border-top-color: #216e63;
+          display: inline-block;
+          flex-shrink: 0;
+          height: 18px;
+          width: 18px;
+        }
+
+        @keyframes crmGreetingSpin {
+          to {
+            transform: rotate(360deg);
+          }
         }
 
         .crmGreetingDots span {
@@ -173,6 +200,9 @@ export default function CrmWelcomeScreen({
           .crmGreetingOrbit span,
           .crmGreetingDots span {
             animation: none;
+          }
+          .crmGreetingSpinner {
+            animation-duration: 2.4s;
           }
         }
 
