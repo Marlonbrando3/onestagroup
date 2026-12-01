@@ -3569,6 +3569,36 @@ export default function CRMPipelinePage() {
           }
         }
 
+        /* Poziomy pasek przewijania lejka: cienki, zaokrąglony, bez szarej „belki” toru. */
+        @supports (-moz-appearance: none) {
+          .crmPipelineBoard {
+            scrollbar-color: #d3d9e0 transparent;
+            scrollbar-width: thin;
+          }
+        }
+
+        .crmPipelineBoard::-webkit-scrollbar {
+          height: 6px;
+        }
+
+        .crmPipelineBoard::-webkit-scrollbar-track {
+          background: transparent;
+          border: 0;
+        }
+
+        .crmPipelineBoard::-webkit-scrollbar-thumb {
+          background: #d3d9e0;
+          border-radius: 999px;
+        }
+
+        .crmPipelineBoard:hover::-webkit-scrollbar-thumb {
+          background: #b4bdc8;
+        }
+
+        .crmPipelineBoard::-webkit-scrollbar-corner {
+          background: transparent;
+        }
+
         .crmPipelineCards::-webkit-scrollbar {
           width: 4px;
         }
