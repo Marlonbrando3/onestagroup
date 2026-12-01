@@ -42,26 +42,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .limit(1);
       if (latestError) return res.status(500).json({ error: mapImportRunsError(latestError) });
       const row = rows?.[0];
-      // Historia importów bywa niepełna (starsze importy lokalne nie były zapisywane) – sprawdzamy też,
-      // kiedy oferty z tego źródła faktycznie się zmieniły, i pokazujemy późniejszą z dat.
-      const source = kind === "metainmo" ? "METAINMO" : "SECONDARY_XML";
-      const [{ data: newest }, { count: offersCount }] = await Promise.all([
-        supabaseServer.from("properties").select("updated_at").eq("source", source).order("updated_at", { ascending: false }).limit(1),
-        supabaseServer.from("properties").select("id", { count: "exact", head: true }).eq("source", source),
-      ]);
-      const propertiesUpdatedAt = newest?.[0]?.updated_at ? String(newest[0].updated_at) : null;
-      const runFinishedAt = row ? String(row.completed_at || row.updated_at) : null;
-      if (propertiesUpdatedAt && (!runFinishedAt || Date.parse(propertiesUpdatedAt) > Date.parse(runFinishedAt) + 60_000)) {
-        latest[kind] = {
-          status: "completed",
-          automatic: false,
-          finishedAt: propertiesUpdatedAt,
-          saved: offersCount ?? null,
-          removed: 0,
-          error: null,
-        };
-        continue;
-      }
       latest[kind] = row
         ? {
             status: row.status,
