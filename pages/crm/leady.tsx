@@ -10,6 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 let leadsCache: CrmContact[] | null = null;
 
+// Źródło leadów wysłanych testowo z zakładki Lead Manager (tylko takie można usunąć z tej listy).
+const TEST_LEAD_SOURCE = "Lead Manager (test)";
+
 function formatReceived(value?: string | null) {
   if (!value) return { date: "—", ago: "" };
   const date = new Date(value);
@@ -116,6 +119,30 @@ export default function CrmLeadsPage() {
     }
   }
 
+  // Leady testowe (wysłane z zakładki Lead Manager) można usunąć z listy – razem z kartą klienta.
+  async function removeTestLead(lead: CrmContact) {
+    if (!window.confirm(`Usunąć testowego leada „${lead.name}”? Karta klienta zostanie usunięta na stałe.`)) return;
+    const headers = await authHeaders();
+    if (!headers || busyId) return;
+    setBusyId(lead.id);
+    try {
+      const response = await fetch("/api/crm/contacts", {
+        method: "DELETE",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Nie udało się usunąć leada.");
+      leadsCache = (leadsCache || leads).filter((item) => item.id !== lead.id);
+      setLeads(leadsCache);
+      window.dispatchEvent(new Event("crm-leads-changed"));
+    } catch (removeError: any) {
+      setError(removeError?.message || "Nie udało się usunąć leada.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   return (
     <CrmLayout active="leads">
       <section className="leadsPage">
@@ -183,7 +210,11 @@ export default function CrmLeadsPage() {
                         </td>
                         <td className="nameCell">
                           <Link href={`/crm/kontakt/${lead.id}`}>{lead.name || "Bez nazwy"}</Link>
-                          {lead.source ? <small>{lead.source}</small> : null}
+                          {lead.source ? (
+                            <small className={lead.source === TEST_LEAD_SOURCE ? "testSource" : ""}>
+                              {lead.source === TEST_LEAD_SOURCE ? "🧪 Lead testowy" : lead.source}
+                            </small>
+                          ) : null}
                         </td>
                         <td>{lead.phone ? <a href={`tel:${lead.phone.replace(/\s+/g, "")}`}>{lead.phone}</a> : <span className="muted">—</span>}</td>
                         <td className="emailCell">
@@ -220,12 +251,33 @@ export default function CrmLeadsPage() {
                               <button className="assignButton" disabled={busyId === lead.id} type="button" onClick={() => assign(lead)}>
                                 {busyId === lead.id ? "Dodaję…" : "Dodaj do lejka"}
                               </button>
+                              {lead.source === TEST_LEAD_SOURCE ? (
+                                <button
+                                  className="deleteTestButton"
+                                  disabled={busyId === lead.id}
+                                  title="Usuń testowego leada"
+                                  type="button"
+                                  onClick={() => removeTestLead(lead)}
+                                >
+                                  Usuń
+                                </button>
+                              ) : null}
                             </div>
                           ) : (
                             <div className="assignedInfo">
                               <strong>
                                 ✓ Dodano do lejka: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}
                               </strong>
+                              {lead.source === TEST_LEAD_SOURCE ? (
+                                <button
+                                  className="deleteTestButton small"
+                                  disabled={busyId === lead.id}
+                                  type="button"
+                                  onClick={() => removeTestLead(lead)}
+                                >
+                                  Usuń test
+                                </button>
+                              ) : null}
                               <small>
                                 {formatReceived(lead.leadAssignedAt).date}
                                 {lead.leadAssignedBy ? ` · przypisał(a) ${getCrmUser(lead.leadAssignedBy)?.label.split(" ")[0] || lead.leadAssignedBy}` : ""}
@@ -315,6 +367,27 @@ export default function CrmLeadsPage() {
           align-items: center;
           display: flex;
           gap: 6px;
+        }
+        .deleteTestButton {
+          background: #ffffff;
+          border: 1px solid #f1b5b0;
+          border-radius: 6px;
+          color: #b42318;
+          cursor: pointer;
+          font: inherit;
+          font-weight: 700;
+          height: 32px;
+          padding: 0 10px;
+        }
+        .deleteTestButton:hover {
+          background: #fff1f0;
+          border-color: #d92d20;
+        }
+        .deleteTestButton.small {
+          height: 26px;
+          justify-self: start;
+          padding: 0 8px;
+          font-size: 12px;
         }
         .assignedInfo {
           display: grid;
@@ -421,6 +494,10 @@ export default function CrmLeadsPage() {
           max-width: 220px;
           overflow: hidden;
           text-overflow: ellipsis;
+        }
+        .nameCell small.testSource {
+          color: #b26a00;
+          font-weight: 600;
         }
         .muted {
           color: #a0a6ad;
