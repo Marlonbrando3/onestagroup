@@ -549,8 +549,9 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           padding: 0 4px;
           pointer-events: none;
           position: absolute;
-          right: -9px;
-          top: -7px;
+          /* Ikona 21 px w polu 39 px: plakietka zachodzi tylko na prawy górny róg ikony (~30%). */
+          right: -2px;
+          top: -1px;
         }
 
         :global(.crmNavBadge.tasks) {
