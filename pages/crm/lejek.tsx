@@ -7,6 +7,8 @@ import {
   CrmStatus,
   customCrmPipelineDraftStages,
   crmActivityTypes,
+  crmNowTime,
+  CRM_NO_CONTACT_TYPE,
   crmStatuses,
   defaultCrmPipeline,
   CRM_STAGNATION_STAGE,
@@ -124,6 +126,7 @@ function activityTypeGlyph(type: CrmActivityType) {
     "Zadzwoń": "☎",
     "Wyślij oferty": "✉",
     Mail: "@",
+    Zadanie: "☑",
     "Wiadomość": "💬",
     "Follow up": "↻",
     Spotkanie: "👥",
@@ -1098,6 +1101,8 @@ export default function CRMPipelinePage() {
     setActivityForm((current) => ({
       ...current,
       type,
+      // „Brak kontaktu” od razu jako wykonane
+      completed: type === CRM_NO_CONTACT_TYPE ? true : current.completed,
       title:
         current.title === current.type || !current.title.trim()
           ? type
@@ -1138,7 +1143,7 @@ export default function CRMPipelinePage() {
       type: "Zadzwoń",
       title: "Zadzwoń",
       dueDate: today,
-      dueTime: "",
+      dueTime: crmNowTime(),
       note: "",
       completed: false,
     });
@@ -4268,7 +4273,7 @@ export default function CRMPipelinePage() {
         .crmActivityTypeTabs {
           display: grid;
           gap: 5px;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .crmActivityTypeTabs button {

@@ -9,6 +9,8 @@ import {
   CrmPresentationEvent,
   CrmStatus,
   crmActivityTypes,
+  crmNowTime,
+  CRM_NO_CONTACT_TYPE,
   crmCurrency,
   defaultCrmPipeline,
   withStagnationStage,
@@ -169,6 +171,14 @@ function ActivityIcon({ type }: { type: CrmActivityType | "note" | "presentation
       <svg {...common}>
         <path d="M3 4h18v12H3zM12 16v4M8 20h8" />
         <path d="m10 8 4 2-4 2z" />
+      </svg>
+    );
+  }
+  if (type === "Zadanie") {
+    return (
+      <svg {...common}>
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9.5h3M14 15.5h3" />
       </svg>
     );
   }
@@ -554,6 +564,7 @@ export default function CRMContactCardPage() {
   }
 
   function changeType(type: CrmActivityType) {
+    if (type === CRM_NO_CONTACT_TYPE) setMarkNewActivityDone(true);
     setForm((current) => ({
       ...current,
       type,
@@ -565,6 +576,7 @@ export default function CRMContactCardPage() {
     setActivityEditForm((current) => ({
       ...current,
       type,
+      status: type === CRM_NO_CONTACT_TYPE ? "done" : current.status,
       title: current.title === current.type || !current.title.trim() ? type : current.title,
     }));
   }
@@ -1079,7 +1091,15 @@ export default function CRMContactCardPage() {
                   </div>
 
                   {!isComposerOpen ? (
-                    <button className="crmComposerPlaceholder" type="button" onClick={() => setIsComposerOpen(true)}>
+                    <button
+                      className="crmComposerPlaceholder"
+                      type="button"
+                      onClick={() => {
+                        // Od razu podstaw bieżącą godzinę (można zmienić)
+                        setForm((current) => ({ ...current, dueTime: current.dueTime || crmNowTime() }));
+                        setIsComposerOpen(true);
+                      }}
+                    >
                       {composerTab === "task" ? "Kliknij, aby dodać aktywność…" : "Kliknij, aby dodać notatkę…"}
                     </button>
                   ) : composerTab === "note" ? (
@@ -2217,19 +2237,17 @@ export default function CRMContactCardPage() {
         }
         .crmTypeSegment,
         .crmStatusSegment {
-          border: 1px solid #d5d9de;
-          border-radius: 6px;
-          display: inline-flex;
+          display: flex;
           flex-wrap: wrap;
+          gap: 6px;
           justify-self: start;
-          overflow: hidden;
         }
         .crmTypeSegment button,
         .crmStatusSegment button {
           align-items: center;
           background: #ffffff;
-          border: 0;
-          border-right: 1px solid #e3e6ea;
+          border: 1px solid #d5d9de;
+          border-radius: 6px;
           color: #3b3e45;
           cursor: pointer;
           display: inline-flex;
@@ -2237,30 +2255,30 @@ export default function CRMContactCardPage() {
           font-size: 13px;
           font-weight: 600;
           gap: 6px;
-          padding: 7px 11px;
-        }
-        .crmTypeSegment button:last-child,
-        .crmStatusSegment button:last-child {
-          border-right: 0;
+          padding: 6px 11px;
         }
         .crmTypeSegment button:hover,
         .crmStatusSegment button:hover {
           background: #f4f6f8;
+          border-color: #b9bfc7;
         }
         .crmTypeSegment button.active,
         .crmStatusSegment button.active {
           background: #eaf0fc;
-          box-shadow: inset 0 0 0 1px #3c61c4;
+          border-color: #3c61c4;
+          box-shadow: 0 0 0 1px #3c61c4;
           color: #2b4fae;
         }
         .crmTypeSegment button.noContact.active {
           background: #fdeeee;
-          box-shadow: inset 0 0 0 1px #c94a4a;
+          border-color: #c94a4a;
+          box-shadow: 0 0 0 1px #c94a4a;
           color: #a83434;
         }
         .crmStatusSegment button.active.done {
           background: #e8f6ee;
-          box-shadow: inset 0 0 0 1px #2f9e62;
+          border-color: #2f9e62;
+          box-shadow: 0 0 0 1px #2f9e62;
           color: #1f7a48;
         }
         .crmComposerWhen {

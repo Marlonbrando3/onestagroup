@@ -5,6 +5,7 @@ export type CrmActivityType =
   | "Zadzwoń"
   | "Mail"
   | "Wiadomość"
+  | "Zadanie"
   | "Spotkanie"
   | "Prezentacja"
   | "Brak kontaktu";
@@ -95,8 +96,20 @@ export const crmActivityTypes: CrmActivityType[] = [
   "Wiadomość",
   "Spotkanie",
   "Prezentacja",
+  "Zadanie",
   "Brak kontaktu",
 ];
+
+// Bieżąca godzina (zaokrąglona w górę do 5 min) – domyślny czas nowej aktywności.
+export function crmNowTime() {
+  const now = new Date();
+  let minutes = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+  if (minutes > 23 * 60 + 55) minutes = 23 * 60 + 55;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+// „Brak kontaktu” to odnotowanie faktu – zawsze od razu jako wykonane.
+export const CRM_NO_CONTACT_TYPE: CrmActivityType = "Brak kontaktu";
 
 export type CrmPipeline = {
   id: string;
