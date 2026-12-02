@@ -180,11 +180,24 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
   const inInbox = !existing || Boolean((existing as any).lead_inbox);
   const adminEmails = crmUsers.filter((user) => isCrmAdmin(user.email)).map((user) => user.email);
   const pushRecipients = inInbox ? adminEmails : [pushOwner];
+  // Podpowiedź w pierwszym powiadomieniu: komu przypisano poprzedniego leada (pierwsze przypisanie, stałe).
+  let lastAssignedNote = "";
+  if (inInbox) {
+    const { data: lastAssigned } = await supabaseServer
+      .from("crm_contacts")
+      .select("lead_assigned_to,pipeline_owner")
+      .not("lead_assigned_at", "is", null)
+      .order("lead_assigned_at", { ascending: false })
+      .limit(1);
+    const lastEmail = lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
+    const lastLabel = lastEmail ? crmUsers.find((user) => user.email === lastEmail)?.label || lastEmail : "";
+    if (lastLabel) lastAssignedNote = `Ostatni lead przypisano: ${lastLabel}`;
+  }
   await Promise.all(
     pushRecipients.map((email) =>
       sendCrmPush(email, {
         title: existing ? `🔁 Ponowne zgłoszenie z Facebooka: ${name}` : `🆕 Nowy lead z Facebooka: ${name}`,
-        body: [phone, input.formName].filter(Boolean).join(" • "),
+        body: [[phone, input.formName].filter(Boolean).join(" • "), lastAssignedNote].filter(Boolean).join("\n"),
         url: inInbox ? "/crm/leady" : `/crm/kontakt/${contactId}`,
         tag: `lead-${contactId}-${Date.now()}`,
       }).catch((error) => console.error("lead manager: push", email, error)),

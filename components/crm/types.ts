@@ -43,6 +43,7 @@ export type CrmContact = {
   leadInboxAt?: string | null;
   leadAssignedAt?: string | null;
   leadAssignedBy?: string | null;
+  leadAssignedTo?: string | null;
 };
 
 export type CrmFlag = {

@@ -118,3 +118,6 @@ create index if not exists crm_contacts_lead_inbox_idx on public.crm_contacts (l
 alter table public.crm_contacts add column if not exists lead_assigned_at timestamptz;
 alter table public.crm_contacts add column if not exists lead_assigned_by text;
 create index if not exists crm_contacts_lead_inbox_at_idx on public.crm_contacts (lead_inbox_at desc) where lead_inbox_at is not null;
+-- Pierwsze przypisanie leada z listy „Nowe leady” – stałe, nie zmienia się przy przenoszeniu między lejkami.
+alter table public.crm_contacts add column if not exists lead_assigned_to text;
+create index if not exists crm_contacts_lead_assigned_at_idx on public.crm_contacts (lead_assigned_at desc) where lead_assigned_at is not null;

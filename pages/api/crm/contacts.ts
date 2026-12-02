@@ -102,6 +102,7 @@ function mapContact(row: any) {
     leadInboxAt: row.lead_inbox_at || null,
     leadAssignedAt: row.lead_assigned_at || null,
     leadAssignedBy: row.lead_assigned_by || null,
+    leadAssignedTo: row.lead_assigned_to || null,
   };
 }
 
@@ -348,6 +349,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.pipeline_owner = requestedOwner === "all" ? crmUser.email : requestedOwner;
       payload.lead_assigned_at = new Date().toISOString();
       payload.lead_assigned_by = crmUser.email;
+      // Pierwsze przypisanie zostaje na zawsze (raport), nawet gdy klient później zmieni lejek.
+      payload.lead_assigned_to = payload.pipeline_owner;
       payload.pipeline_id = null;
       payload.status = "Zakwalifikowano";
     }

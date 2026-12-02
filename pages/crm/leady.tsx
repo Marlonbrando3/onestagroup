@@ -84,6 +84,10 @@ export default function CrmLeadsPage() {
 
   const isAdmin = isCrmAdmin(userEmail);
   const pendingCount = leads.filter((lead) => lead.leadInbox).length;
+  // Ostatnio przypisany lead (pierwsze przypisanie) – podpowiedź, komu dać kolejnego.
+  const lastAssigned = leads
+    .filter((lead) => lead.leadAssignedAt)
+    .sort((a, b) => Date.parse(b.leadAssignedAt || "") - Date.parse(a.leadAssignedAt || ""))[0];
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const base = view === "pending" ? leads.filter((lead) => lead.leadInbox) : leads;
@@ -151,6 +155,12 @@ export default function CrmLeadsPage() {
             <h1>
               Nowe leady <span className="leadsCount">{pendingCount} do przypisania</span>
             </h1>
+            {lastAssigned ? (
+              <p className="lastAssigned">
+                Ostatni lead przypisano: <strong>{getCrmUser(lastAssigned.leadAssignedTo || lastAssigned.pipelineOwner)?.label || lastAssigned.leadAssignedTo}</strong>
+                {" "}({lastAssigned.name}, {formatReceived(lastAssigned.leadAssignedAt).date})
+              </p>
+            ) : null}
             <p>Wszystkie nowe zgłoszenia. Wybierz osobę i dodaj leada do jej lejka – na liście zostanie informacja, komu i kiedy go przypisano.</p>
           </div>
           <div className="leadsTools">
@@ -266,7 +276,7 @@ export default function CrmLeadsPage() {
                           ) : (
                             <div className="assignedInfo">
                               <strong>
-                                ✓ Dodano do lejka: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}
+                                ✓ Dodano do lejka: {getCrmUser(lead.leadAssignedTo || lead.pipelineOwner)?.label || lead.leadAssignedTo || lead.pipelineOwner}
                               </strong>
                               {lead.source === TEST_LEAD_SOURCE ? (
                                 <button
@@ -337,6 +347,18 @@ export default function CrmLeadsPage() {
         .leadsHeader p {
           color: #667085;
           margin: 6px 0 0;
+        }
+        .leadsHeader p.lastAssigned {
+          background: #f2f7ff;
+          border: 1px solid #d6e2fb;
+          border-radius: 8px;
+          color: #344054;
+          display: inline-block;
+          margin: 8px 0 0;
+          padding: 6px 10px;
+        }
+        .leadsHeader p.lastAssigned strong {
+          color: #2b4fae;
         }
         .leadsTools {
           align-items: center;
