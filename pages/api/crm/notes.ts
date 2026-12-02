@@ -41,7 +41,7 @@ async function requireCrmAuth(req: NextApiRequest, res: NextApiResponse) {
 async function canAccessContact(userEmail: string, contactId: string) {
   if (!supabaseServer || !contactId) return false;
   let query = supabaseServer.from("crm_contacts").select("id").eq("id", contactId);
-  if (!isCrmAdmin(userEmail)) query = query.or(`pipeline_owner.eq."${userEmail}",lead_inbox.eq.true`);
+  if (!isCrmAdmin(userEmail)) query = query.eq("pipeline_owner", userEmail);
   const { data, error } = await query.maybeSingle();
   return !error && Boolean(data);
 }

@@ -52,12 +52,15 @@ function ChatIcon() {
   );
 }
 
+// Uścisk dłoni – partnerzy
 function PartnersIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="8" cy="9" r="3" />
-      <circle cx="16" cy="9" r="3" />
-      <path d="M2.5 19a5.5 5.5 0 0 1 11 0M10.5 19a5.5 5.5 0 0 1 11 0" />
+      <path d="M2 8.5 5.5 6l3.2 1.2" />
+      <path d="M22 8.5 18.5 6l-4.6 1.4-3.9 3.1a1.4 1.4 0 0 0 1.8 2.1l2.2-1.5 4.5 4" />
+      <path d="M2 8.5v6l3 1.2 4.2 3.6a1.3 1.3 0 0 0 1.9-1.8" />
+      <path d="M22 8.5v6.2l-3.5 1.2" />
+      <path d="m11.1 17.5 1.4 1.3a1.3 1.3 0 0 0 1.8-1.8M13.4 15.9l1.6 1.4a1.3 1.3 0 0 0 1.8-1.8l-1.4-1.3" />
     </svg>
   );
 }
@@ -72,11 +75,13 @@ function LeadManagerIcon() {
   );
 }
 
+// Dwie osoby – nowe leady
 function LeadsIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M4 13h4l1.5 3h5L16 13h4" />
-      <path d="M5.5 5h13L20 13v6H4v-6z" />
+      <circle cx="8" cy="9" r="3" />
+      <circle cx="16" cy="9" r="3" />
+      <path d="M2.5 19a5.5 5.5 0 0 1 11 0M10.5 19a5.5 5.5 0 0 1 11 0" />
     </svg>
   );
 }
@@ -99,7 +104,7 @@ function LogoutIcon() {
 let crmAuthCache: { email: string; admin: boolean; superadmin: boolean } | null = null;
 
 function canOpenSection(active: CrmLayoutProps["active"], admin: boolean, superadmin: boolean) {
-  if ((active === "mailing" || active === "partners") && !admin) return false;
+  if ((active === "mailing" || active === "partners" || active === "leads") && !admin) return false;
   if ((active === "leadmanager" || active === "chat") && !superadmin) return false;
   return true;
 }
@@ -117,7 +122,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
     function refreshLeadsCount() {
       supabase.auth.getSession().then(async ({ data }) => {
         const token = data.session?.access_token;
-        if (!token || cancelled) return;
+        if (!token || cancelled || !isCrmAdmin(data.session?.user?.email)) return;
         try {
           const response = await fetch("/api/crm/contacts?inbox=1&countOnly=1", { headers: { Authorization: `Bearer ${token}` } });
           const result = await response.json();
@@ -314,6 +319,18 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           </div>
         </div>
         <nav className="crmNav">
+          {isAdmin ? (
+            <Link
+              aria-label={`Nowe leady${leadsCount ? ` (${leadsCount})` : ""}`}
+              className={`crmNavItem ${active === "leads" ? "active" : ""}`}
+              href="/crm/leady"
+              title="Nowe leady"
+            >
+              <LeadsIcon />
+              {leadsCount ? <span className="crmNavBadge">{leadsCount > 99 ? "99+" : leadsCount}</span> : null}
+              <span className="crmTooltip">Nowe leady</span>
+            </Link>
+          ) : null}
           <Link
             aria-label="Kontakty"
             className={`crmNavItem ${active === "contacts" ? "active" : ""}`}
@@ -331,16 +348,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           >
             <PipelineIcon />
             <span className="crmTooltip">Lejek</span>
-          </Link>
-          <Link
-            aria-label={`Nowe leady${leadsCount ? ` (${leadsCount})` : ""}`}
-            className={`crmNavItem ${active === "leads" ? "active" : ""}`}
-            href="/crm/leady"
-            title="Nowe leady"
-          >
-            <LeadsIcon />
-            {leadsCount ? <span className="crmNavBadge">{leadsCount > 99 ? "99+" : leadsCount}</span> : null}
-            <span className="crmTooltip">Nowe leady</span>
           </Link>
           {isAdmin ? (
             <Link

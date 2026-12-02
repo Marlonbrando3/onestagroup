@@ -147,6 +147,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const pipelineId = String(req.query.pipelineId || "");
     const contactId = String(req.query.id || "");
     const inbox = req.query.inbox === "1";
+    if (inbox && !crmUser.isAdmin) {
+      return res.status(403).json({ error: "Lista nowych leadów jest dostępna dla administratorów." });
+    }
     let query = supabaseServer
       .from(tableName)
       .select("*")
@@ -167,7 +170,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } else if (contactId) {
       // Karta klienta: własne kontakty albo nowy lead z listy „Nowe leady”.
       query = query.eq("id", contactId);
-      if (owner !== "all") query = query.or(`pipeline_owner.eq."${owner}",lead_inbox.eq.true`);
+      if (owner !== "all") query = crmUser.isAdmin ? query.or(`pipeline_owner.eq."${owner}",lead_inbox.eq.true`) : query.eq("pipeline_owner", owner);
     } else {
       // Lejek: bez nowych leadów (te czekają na liście „Nowe leady”).
       if (owner !== "all") query = query.eq("pipeline_owner", owner);
@@ -332,7 +335,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // „Przypisz do lejka” z listy Nowe leady: kontakt trafia do lejka wybranej osoby (admin) albo do własnego.
     if (req.body?.takeLead === true) {
-      const requestedOwner = crmUser.isAdmin ? getVisibleCrmOwner(crmUser.email, req.body?.pipelineOwner) : crmUser.email;
+      if (!crmUser.isAdmin) return res.status(403).json({ error: "Leady przypisują administratorzy." });
+      const requestedOwner = getVisibleCrmOwner(crmUser.email, req.body?.pipelineOwner);
       payload.lead_inbox = false;
       payload.pipeline_owner = requestedOwner === "all" ? crmUser.email : requestedOwner;
       payload.pipeline_id = null;
@@ -426,7 +430,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .eq("id", id);
 
     if (!crmUser.isAdmin) {
-      updateQuery = updateQuery.or(`pipeline_owner.eq."${crmUser.email}",lead_inbox.eq.true`);
+      updateQuery = updateQuery.eq("pipeline_owner", crmUser.email);
     }
 
     const { data, error } = await updateQuery.select("*").single();

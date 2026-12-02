@@ -34,7 +34,7 @@ export async function requireCrmUser(
 export async function canAccessCrmContact(user: CrmRequestUser, contactId: string) {
   if (!supabaseServer || !contactId) return false;
   let query = supabaseServer.from("crm_contacts").select("id").eq("id", contactId);
-  if (!user.isAdmin) query = query.or(`pipeline_owner.eq."${user.email}",lead_inbox.eq.true`);
+  if (!user.isAdmin) query = query.eq("pipeline_owner", user.email);
   const { data, error } = await query.maybeSingle();
   return !error && Boolean(data);
 }
