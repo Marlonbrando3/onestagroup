@@ -1103,10 +1103,8 @@ export default function CRMPipelinePage() {
       type,
       // „Brak kontaktu” od razu jako wykonane
       completed: type === CRM_NO_CONTACT_TYPE ? true : current.completed,
-      title:
-        current.title === current.type || !current.title.trim()
-          ? type
-          : current.title,
+      // Zmiana typu zawsze ustawia nazwę na nazwę typu (także po ręcznej edycji)
+      title: type,
     }));
   }
 

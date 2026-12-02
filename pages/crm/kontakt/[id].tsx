@@ -568,7 +568,8 @@ export default function CRMContactCardPage() {
     setForm((current) => ({
       ...current,
       type,
-      title: current.title === current.type || !current.title.trim() ? type : current.title,
+      // Zmiana typu zawsze ustawia nazwę na nazwę typu (także po ręcznej edycji)
+      title: type,
     }));
   }
 
@@ -577,7 +578,8 @@ export default function CRMContactCardPage() {
       ...current,
       type,
       status: type === CRM_NO_CONTACT_TYPE ? "done" : current.status,
-      title: current.title === current.type || !current.title.trim() ? type : current.title,
+      // Zmiana typu zawsze ustawia nazwę na nazwę typu (także po ręcznej edycji)
+      title: type,
     }));
   }
 
