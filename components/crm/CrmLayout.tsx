@@ -88,6 +88,8 @@ function LeadsIcon() {
 
 // Liczba nowych leadów (do plakietki w menu) – zapamiętana między zakładkami.
 let leadsCountCache: number | null = null;
+// Zadania na dziś (z zaległymi) w moich lejkach – plakietka przy ikonie lejka.
+let tasksTodayCache: { today: number; overdue: number } | null = null;
 
 function LogoutIcon() {
   return (
@@ -116,12 +118,24 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   const [isAdmin, setIsAdmin] = useState(crmAuthCache?.admin ?? false);
   const [isSuperadmin, setIsSuperadmin] = useState(crmAuthCache?.superadmin ?? false);
   const [leadsCount, setLeadsCount] = useState<number | null>(leadsCountCache);
+  const [tasksToday, setTasksToday] = useState<{ today: number; overdue: number } | null>(tasksTodayCache);
 
   useEffect(() => {
     let cancelled = false;
     function refreshLeadsCount() {
       supabase.auth.getSession().then(async ({ data }) => {
         const token = data.session?.access_token;
+        if (token && !cancelled) {
+          fetch("/api/crm/activities?countToday=1", { headers: { Authorization: `Bearer ${token}` } })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((result) => {
+              if (!cancelled && result && typeof result.today === "number") {
+                tasksTodayCache = { today: result.today, overdue: result.overdue || 0 };
+                setTasksToday(tasksTodayCache);
+              }
+            })
+            .catch(() => undefined);
+        }
         if (!token || cancelled || !isCrmAdmin(data.session?.user?.email)) return;
         try {
           const response = await fetch("/api/crm/contacts?inbox=1&countOnly=1", { headers: { Authorization: `Bearer ${token}` } });
@@ -138,10 +152,12 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
     refreshLeadsCount();
     const onChanged = () => refreshLeadsCount();
     window.addEventListener("crm-leads-changed", onChanged);
+    window.addEventListener("crm-activities-changed", onChanged);
     const interval = window.setInterval(refreshLeadsCount, 60000);
     return () => {
       cancelled = true;
       window.removeEventListener("crm-leads-changed", onChanged);
+      window.removeEventListener("crm-activities-changed", onChanged);
       window.clearInterval(interval);
     };
   }, []);
@@ -347,7 +363,20 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             title="Lejek"
           >
             <PipelineIcon />
-            <span className="crmTooltip">Lejek</span>
+            {tasksToday && tasksToday.today + tasksToday.overdue > 0 ? (
+              <span
+                className={`crmNavBadge tasks ${tasksToday.overdue ? "overdue" : ""}`}
+                title={`Zadania na dziś: ${tasksToday.today}${tasksToday.overdue ? `, zaległe: ${tasksToday.overdue}` : ""}`}
+              >
+                {Math.min(99, tasksToday.today + tasksToday.overdue)}
+              </span>
+            ) : null}
+            <span className="crmTooltip">
+              Lejek
+              {tasksToday && tasksToday.today + tasksToday.overdue > 0
+                ? ` · dziś ${tasksToday.today}${tasksToday.overdue ? `, zaległe ${tasksToday.overdue}` : ""}`
+                : ""}
+            </span>
           </Link>
           {isAdmin ? (
             <Link
@@ -506,21 +535,33 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         :global(.crmNavBadge) {
           align-items: center;
           background: #e5484d;
-          border: 2px solid #17202a;
           border-radius: 999px;
+          box-shadow: 0 0 0 2px #18232f, 0 2px 6px rgba(0, 0, 0, 0.35);
           color: #ffffff;
           display: inline-flex;
           font-size: 10px;
+          font-variant-numeric: tabular-nums;
           font-weight: 800;
-          height: 18px;
+          height: 17px;
           justify-content: center;
           line-height: 1;
-          min-width: 18px;
+          min-width: 17px;
           padding: 0 4px;
+          pointer-events: none;
           position: absolute;
-          right: 4px;
-          top: 3px;
+          right: 5px;
+          top: 4px;
         }
+
+        :global(.crmNavBadge.tasks) {
+          background: #3c61c4;
+        }
+
+        :global(.crmNavBadge.tasks.overdue) {
+          background: #e8833a;
+        }
+
+
 
         :global(.crmNavItem.active),
         :global(.crmNavItem:hover),

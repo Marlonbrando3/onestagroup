@@ -132,6 +132,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(500).json({ error: "Brak SUPABASE_SERVICE_ROLE_KEY w konfiguracji." });
   }
 
+  // Plakietka przy ikonie lejka: ile zadań do zrobienia dziś (z zaległymi) w moich lejkach.
+  if (req.method === "GET" && req.query.countToday === "1") {
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" }).format(new Date());
+    const { data: ownContacts, error: contactsError } = await supabaseServer
+      .from("crm_contacts")
+      .select("id")
+      .eq("pipeline_owner", crmUser.email)
+      .eq("lead_inbox", false);
+    if (contactsError) return handleSupabaseError(res, contactsError);
+    const ids = (ownContacts || []).map((row) => row.id);
+    if (!ids.length) return res.status(200).json({ today: 0, overdue: 0 });
+    const { data: rows, error: countError } = await supabaseServer
+      .from(tableName)
+      .select("due_date")
+      .eq("status", "planned")
+      .in("contact_id", ids)
+      .lte("due_date", today);
+    if (countError) return handleSupabaseError(res, countError);
+    const overdue = (rows || []).filter((row) => String(row.due_date) < today).length;
+    return res.status(200).json({ today: (rows || []).length - overdue, overdue });
+  }
+
   if (req.method === "GET") {
     const contactId = String(req.query.contactId || "");
     let query = supabaseServer
