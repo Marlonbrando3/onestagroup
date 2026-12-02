@@ -406,28 +406,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
               <span className="crmTooltip">Mailing</span>
             </Link>
           ) : null}
-          {isSuperadmin ? (
-            <Link
-              aria-label="Lead Manager"
-              className={`crmNavItem ${active === "leadmanager" ? "active" : ""}`}
-              href="/crm/leadmanager"
-              title="Lead Manager – konfiguracja"
-            >
-              <LeadManagerIcon />
-              <span className="crmTooltip">Lead Manager</span>
-            </Link>
-          ) : null}
-          {isSuperadmin ? (
-            <Link
-              aria-label="Czat ofertowy"
-              className={`crmNavItem ${active === "chat" ? "active" : ""}`}
-              href="/crm/czat-ofertowy"
-              title="Czat ofertowy – ustawienia"
-            >
-              <ChatIcon />
-              <span className="crmTooltip">Czat ofertowy</span>
-            </Link>
-          ) : null}
           {isAdmin ? (
             <Link
               aria-label="Partnerzy"
@@ -449,6 +427,28 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
               <ContactsIcon />
               <span className="crmTooltip">Kontakty</span>
             </Link>
+          ) : null}
+          {isSuperadmin ? (
+            <div aria-label="Ustawienia" className="crmNavGroup" role="group">
+            <Link
+              aria-label="Lead Manager"
+              className={`crmNavItem ${active === "leadmanager" ? "active" : ""}`}
+              href="/crm/leadmanager"
+              title="Lead Manager – konfiguracja"
+            >
+              <LeadManagerIcon />
+              <span className="crmTooltip">Lead Manager</span>
+            </Link>
+            <Link
+              aria-label="Czat ofertowy"
+              className={`crmNavItem ${active === "chat" ? "active" : ""}`}
+              href="/crm/czat-ofertowy"
+              title="Czat ofertowy – ustawienia"
+            >
+              <ChatIcon />
+              <span className="crmTooltip">Czat ofertowy</span>
+            </Link>
+            </div>
           ) : null}
         </nav>
         <button aria-label="Wyloguj" className="crmLogout" type="button" onClick={handleLogout} title="Wyloguj">
@@ -560,6 +560,19 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           opacity: 1;
           transform: translateY(-50%) translateX(0);
         }
+
+        /* Ustawienia (Lead Manager, Czat ofertowy) – wspólna obwódka */
+        .crmNavGroup {
+          border: 1.5px solid rgba(255, 255, 255, 0.7);
+          border-radius: 12px;
+          display: grid;
+          gap: 6px;
+          justify-items: center;
+          margin-top: 4px;
+          padding: 5px;
+          position: relative;
+        }
+
 
         :global(.crmNavBadge) {
           align-items: center;
