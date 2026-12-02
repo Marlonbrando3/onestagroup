@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabaseClient";
 import { sendCrmPush } from "@/lib/crmPush";
+import { crmUsers, isCrmAdmin } from "@/components/crm/users";
 import type { LmFormAnswer, LmIncomingLead } from "./meta";
 import { addLmLog, readLmSettings } from "./settings";
 import { renderTemplate, sendLmSms } from "./sms";
@@ -48,7 +49,7 @@ async function findContactByPhone(phone: string) {
   if (tail.length < 7) return null;
   const { data } = await supabaseServer
     .from("crm_contacts")
-    .select("id,name,phone,note,pipeline_owner")
+    .select("id,name,phone,note,pipeline_owner,lead_inbox")
     .neq("phone", "");
   return (data || []).find((row) => String(row.phone || "").replace(/\D/g, "").endsWith(tail)) || null;
 }
@@ -173,18 +174,22 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
     });
   }
 
-  // 3. Push do właściciela lejka
+  // 3. Push: nowy (nieprzypisany) lead → administratorzy (lista „Nowe leady”);
+  //    ponowne zgłoszenie klienta, który jest już w czyimś lejku → właściciel tego lejka.
   const pushOwner = existing?.pipeline_owner || settings.leadOwnerEmail;
-  try {
-    await sendCrmPush(pushOwner, {
-      title: existing ? `🔁 Ponowne zgłoszenie z Facebooka: ${name}` : `🆕 Nowy lead z Facebooka: ${name}`,
-      body: [phone, input.formName].filter(Boolean).join(" • "),
-      url: `/crm/kontakt/${contactId}`,
-      tag: `lead-${contactId}-${Date.now()}`,
-    });
-  } catch (error) {
-    console.error("lead manager: push", error);
-  }
+  const inInbox = !existing || Boolean((existing as any).lead_inbox);
+  const adminEmails = crmUsers.filter((user) => isCrmAdmin(user.email)).map((user) => user.email);
+  const pushRecipients = inInbox ? adminEmails : [pushOwner];
+  await Promise.all(
+    pushRecipients.map((email) =>
+      sendCrmPush(email, {
+        title: existing ? `🔁 Ponowne zgłoszenie z Facebooka: ${name}` : `🆕 Nowy lead z Facebooka: ${name}`,
+        body: [phone, input.formName].filter(Boolean).join(" • "),
+        url: inInbox ? "/crm/leady" : `/crm/kontakt/${contactId}`,
+        tag: `lead-${contactId}-${Date.now()}`,
+      }).catch((error) => console.error("lead manager: push", email, error)),
+    ),
+  );
 
   // 4. SMS powitalny do klienta z linkiem do czatu ofertowego (najwyżej jeden na lead).
   // Formularz Meta obiecuje „wstępne propozycje przed pierwszą rozmową” – SMS realizuje prośbę klienta.
