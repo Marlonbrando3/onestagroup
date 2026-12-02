@@ -47,6 +47,7 @@ export default function CrmLeadsPage() {
   const [assignTo, setAssignTo] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState("");
   const [expandedId, setExpandedId] = useState("");
+  const [view, setView] = useState<"pending" | "all">("all");
 
   const authHeaders = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
@@ -79,15 +80,17 @@ export default function CrmLeadsPage() {
   }, [load]);
 
   const isAdmin = isCrmAdmin(userEmail);
+  const pendingCount = leads.filter((lead) => lead.leadInbox).length;
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return leads;
-    return leads.filter((lead) =>
+    const base = view === "pending" ? leads.filter((lead) => lead.leadInbox) : leads;
+    if (!needle) return base;
+    return base.filter((lead) =>
       [lead.name, lead.phone, lead.email, lead.note, lead.source].some((value) =>
         String(value || "").toLowerCase().includes(needle),
       ),
     );
-  }, [leads, query]);
+  }, [leads, query, view]);
 
   async function assign(lead: CrmContact) {
     const headers = await authHeaders();
@@ -102,7 +105,8 @@ export default function CrmLeadsPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nie udało się przypisać leada.");
-      leadsCache = (leadsCache || leads).filter((item) => item.id !== lead.id);
+      // Wiersz zostaje na liście jako informacja „dodano do lejka …”.
+      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id ? { ...item, ...result.contact } : item));
       setLeads(leadsCache);
       window.dispatchEvent(new Event("crm-leads-changed"));
     } catch (assignError: any) {
@@ -118,9 +122,18 @@ export default function CrmLeadsPage() {
         <header className="leadsHeader">
           <div>
             <h1>
-              Nowe leady <span className="leadsCount">{leads.length}</span>
+              Nowe leady <span className="leadsCount">{pendingCount} do przypisania</span>
             </h1>
-            <p>Zgłoszenia, które jeszcze nie trafiły do żadnego lejka. Przypisz je do lejka, aby rozpocząć obsługę.</p>
+            <p>Wszystkie nowe zgłoszenia. Wybierz osobę i dodaj leada do jej lejka – na liście zostanie informacja, komu i kiedy go przypisano.</p>
+          </div>
+          <div className="leadsTools">
+          <div className="leadsViews" role="group" aria-label="Widok listy">
+            <button className={view === "all" ? "active" : ""} type="button" onClick={() => setView("all")}>
+              Wszystkie ({leads.length})
+            </button>
+            <button className={view === "pending" ? "active" : ""} type="button" onClick={() => setView("pending")}>
+              Do przypisania ({pendingCount})
+            </button>
           </div>
           <input
             aria-label="Szukaj leada"
@@ -130,6 +143,7 @@ export default function CrmLeadsPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
+          </div>
         </header>
 
         {error ? <p className="leadsError">{error}</p> : null}
@@ -162,7 +176,7 @@ export default function CrmLeadsPage() {
                     const inquiry = inquiryText(lead.note);
                     const expanded = expandedId === lead.id;
                     return (
-                      <tr key={lead.id}>
+                      <tr className={lead.leadInbox ? "pending" : "assigned"} key={lead.id}>
                         <td className="dateCell">
                           <strong>{received.date}</strong>
                           <small>{received.ago}</small>
@@ -190,26 +204,34 @@ export default function CrmLeadsPage() {
                           )}
                         </td>
                         <td className="actionCell">
-                          {isAdmin ? (
-                            <select
-                              aria-label="Do czyjego lejka"
-                              value={assignTo[lead.id] || userEmail}
-                              onChange={(event) => setAssignTo((current) => ({ ...current, [lead.id]: event.target.value }))}
-                            >
-                              {crmUsers.map((user) => (
-                                <option key={user.email} value={user.email}>
-                                  {user.label}
-                                </option>
-                              ))}
-                            </select>
-                          ) : null}
-                          <button className="assignButton" disabled={busyId === lead.id} type="button" onClick={() => assign(lead)}>
-                            {busyId === lead.id
-                              ? "Przypisuję…"
-                              : isAdmin && (assignTo[lead.id] || userEmail) !== userEmail
-                                ? `Do lejka: ${getCrmUser(assignTo[lead.id])?.label.split(" ")[0] || ""}`
-                                : "Do mojego lejka"}
-                          </button>
+                          {lead.leadInbox ? (
+                            <div className="assignRow">
+                              <select
+                                aria-label="Do czyjego lejka"
+                                value={assignTo[lead.id] || userEmail}
+                                onChange={(event) => setAssignTo((current) => ({ ...current, [lead.id]: event.target.value }))}
+                              >
+                                {crmUsers.map((user) => (
+                                  <option key={user.email} value={user.email}>
+                                    {user.label}
+                                  </option>
+                                ))}
+                              </select>
+                              <button className="assignButton" disabled={busyId === lead.id} type="button" onClick={() => assign(lead)}>
+                                {busyId === lead.id ? "Dodaję…" : "Dodaj do lejka"}
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="assignedInfo">
+                              <strong>
+                                ✓ Dodano do lejka: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}
+                              </strong>
+                              <small>
+                                {formatReceived(lead.leadAssignedAt).date}
+                                {lead.leadAssignedBy ? ` · przypisał(a) ${getCrmUser(lead.leadAssignedBy)?.label.split(" ")[0] || lead.leadAssignedBy}` : ""}
+                              </small>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
@@ -263,6 +285,59 @@ export default function CrmLeadsPage() {
         .leadsHeader p {
           color: #667085;
           margin: 6px 0 0;
+        }
+        .leadsTools {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .leadsViews {
+          display: flex;
+          gap: 4px;
+        }
+        .leadsViews button {
+          background: #ffffff;
+          border: 1px solid #d5d9de;
+          border-radius: 999px;
+          color: #3b3e45;
+          cursor: pointer;
+          font: inherit;
+          font-weight: 600;
+          padding: 7px 12px;
+        }
+        .leadsViews button.active {
+          background: #eaf0fc;
+          border-color: #3c61c4;
+          color: #2b4fae;
+        }
+        .assignRow {
+          align-items: center;
+          display: flex;
+          gap: 6px;
+        }
+        .assignedInfo {
+          display: grid;
+          gap: 3px;
+        }
+        .assignedInfo strong {
+          color: #1f7a48;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+        .assignedInfo small {
+          color: #8a8f96;
+          font-size: 11.5px;
+        }
+        .leadsTable tbody tr.assigned td {
+          background: #fbfcfb;
+        }
+        .leadsTable tbody tr.assigned .nameCell :global(a),
+        .leadsTable tbody tr.assigned .dateCell strong {
+          color: #5b6370;
+        }
+        .leadsTable tbody tr.pending td:first-child {
+          box-shadow: inset 3px 0 0 #3c61c4;
         }
         .leadsSearch {
           border: 1px solid #d5d9de;

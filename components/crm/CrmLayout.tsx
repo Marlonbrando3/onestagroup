@@ -549,8 +549,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           padding: 0 4px;
           pointer-events: none;
           position: absolute;
-          right: 5px;
-          top: 4px;
+          right: -9px;
+          top: -7px;
         }
 
         :global(.crmNavBadge.tasks) {

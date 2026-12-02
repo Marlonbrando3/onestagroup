@@ -115,3 +115,6 @@ alter table public.crm_contacts add column if not exists partner_registered_at t
 alter table public.crm_contacts add column if not exists lead_inbox boolean not null default false;
 alter table public.crm_contacts add column if not exists lead_inbox_at timestamptz;
 create index if not exists crm_contacts_lead_inbox_idx on public.crm_contacts (lead_inbox) where lead_inbox;
+alter table public.crm_contacts add column if not exists lead_assigned_at timestamptz;
+alter table public.crm_contacts add column if not exists lead_assigned_by text;
+create index if not exists crm_contacts_lead_inbox_at_idx on public.crm_contacts (lead_inbox_at desc) where lead_inbox_at is not null;

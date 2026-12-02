@@ -100,6 +100,8 @@ function mapContact(row: any) {
     partnerRegisteredAt: row.partner_registered_at || null,
     leadInbox: Boolean(row.lead_inbox),
     leadInboxAt: row.lead_inbox_at || null,
+    leadAssignedAt: row.lead_assigned_at || null,
+    leadAssignedBy: row.lead_assigned_by || null,
   };
 }
 
@@ -165,8 +167,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (inbox) {
-      // Nowe leady (jeszcze nieprzypisane do lejka) – widoczne dla wszystkich w CRM.
-      query = query.eq("lead_inbox", true);
+      // Nowe leady: nieprzypisane + już przypisane (raport „dodano do lejka …”), najnowsze na górze.
+      query = supabaseServer
+        .from(tableName)
+        .select("*")
+        .not("lead_inbox_at", "is", null)
+        .order("lead_inbox_at", { ascending: false })
+        .limit(500);
     } else if (contactId) {
       // Karta klienta: własne kontakty albo nowy lead z listy „Nowe leady”.
       query = query.eq("id", contactId);
@@ -339,6 +346,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const requestedOwner = getVisibleCrmOwner(crmUser.email, req.body?.pipelineOwner);
       payload.lead_inbox = false;
       payload.pipeline_owner = requestedOwner === "all" ? crmUser.email : requestedOwner;
+      payload.lead_assigned_at = new Date().toISOString();
+      payload.lead_assigned_by = crmUser.email;
       payload.pipeline_id = null;
       payload.status = "Zakwalifikowano";
     }
@@ -428,6 +437,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .from(tableName)
       .update(payload)
       .eq("id", id);
+
+    // Przypisanie z listy „Nowe leady” tylko raz – potem wiersz jest już tylko informacją.
+    if (req.body?.takeLead === true) updateQuery = updateQuery.eq("lead_inbox", true);
 
     if (!crmUser.isAdmin) {
       updateQuery = updateQuery.eq("pipeline_owner", crmUser.email);
