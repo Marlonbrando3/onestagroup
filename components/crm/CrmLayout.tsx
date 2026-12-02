@@ -229,7 +229,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         <aside className="crmSidebar" aria-label="CRM">
           <div className="crmBrand">
             <div className="crmBrandMark">
-              <Image alt="One CRM" height={51} priority src="/oneCRM-vertical.png" width={40} />
+              <Image alt="One CRM" height={14} priority src="/oneCRM-vertical.png" width={52} />
             </div>
             <div>
               <strong>Onesta CRM</strong>
@@ -286,14 +286,14 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             display: flex;
             justify-content: center;
             margin-top: -13px;
-            padding: 15px 7px 12px;
-            width: 54px;
+            padding: 17px 4px 13px;
+            width: 60px;
           }
 
           .crmBrandMark :global(img) {
             display: block;
             height: auto;
-            width: 40px;
+            width: 52px;
           }
 
           .crmBrand strong,
@@ -328,7 +328,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
           <div className="crmBrandMark">
-            <Image alt="One CRM" height={51} priority src="/oneCRM-vertical.png" width={40} />
+            <Image alt="One CRM" height={14} priority src="/oneCRM-vertical.png" width={52} />
           </div>
           <div className="crmBrandText">
             <strong>Onesta CRM</strong>
@@ -471,14 +471,14 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           display: flex;
           justify-content: center;
           margin-top: -13px;
-          padding: 15px 7px 12px;
-          width: 54px;
+          padding: 17px 4px 13px;
+          width: 60px;
         }
 
         .crmBrandMark :global(img) {
           display: block;
           height: auto;
-          width: 40px;
+          width: 52px;
         }
 
         .crmBrandText {
@@ -607,12 +607,12 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           .crmBrandMark {
             border-radius: 0 0 12px 12px;
             margin-top: -12px;
-            padding: 9px 6px 8px;
-            width: 42px;
+            padding: 11px 4px 9px;
+            width: 50px;
           }
 
           .crmBrandMark :global(img) {
-            width: 30px;
+            width: 42px;
           }
 
           .crmShell {
