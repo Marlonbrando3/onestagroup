@@ -128,6 +128,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         formName: "Formularz testowy",
         campaignName: "Test",
         source: "diagnostic",
+        // SMS tylko wtedy, gdy w teście zaznaczono „Wyślij też SMS”.
+        skipSms: req.body?.sendSms !== true,
         formAnswers: [
           { label: "Jaki budżet planujesz przeznaczyć?", values: ["300–400 tys. €"] },
           { label: "Kiedy planujesz zakup?", values: ["W ciągu 6 miesięcy"] },
@@ -137,9 +139,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).json({
         ok: true,
         contactId: result.contactId,
-        message: result.existingContact
-          ? "Numer już był w CRM – dopisano ankietę do podsumowania istniejącego kontaktu."
-          : "Utworzono szansę sprzedaży w Twoim lejku (etap „Zakwalifikowano”).",
+        message: `${
+          result.existingContact
+            ? "Numer już był w CRM – dopisano ankietę do podsumowania istniejącego kontaktu."
+            : "Lead trafił na listę „Nowe leady” (push do Ciebie i Karoliny)."
+        } ${req.body?.sendSms === true ? "SMS powitalny: wysłany zgodnie z ustawieniami." : "SMS pominięty (test bez SMS-a)."}`,
         sms: result.sms,
       });
     }

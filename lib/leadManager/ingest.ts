@@ -207,13 +207,20 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
   // 4. SMS powitalny do klienta z linkiem do czatu ofertowego (najwyżej jeden na lead).
   // Formularz Meta obiecuje „wstępne propozycje przed pierwszą rozmową” – SMS realizuje prośbę klienta.
   const withOffers = true;
-  const { data: claimed } = await supabaseServer
+  // Test przepływu bez SMS-a: dotyczy wyłącznie leadów testowych (source „diagnostic”), nigdy leadów z Meta.
+  const skipTestSms = input.source === "diagnostic" && input.skipSms === true;
+  if (skipTestSms) {
+    await addLmLog("info", "Lead testowy – SMS pominięty", `${name} • test przepływu bez SMS-a`, leadId);
+  }
+  const { data: claimed } = skipTestSms
+    ? { data: [] as Array<{ id: string }> }
+    : await supabaseServer
     .from("lm_leads")
     .update({ welcome_sms_claimed_at: now.toISOString() })
     .eq("id", leadId)
     .is("welcome_sms_claimed_at", null)
     .select("id");
-  let sms: LmIngestResult["sms"];
+  let sms: LmIngestResult["sms"] = skipTestSms ? { status: "skipped" } : undefined;
   if (claimed?.length) {
     let links = { cbTop: "", costaBlanca: "", chat: "" };
     if (withOffers) {

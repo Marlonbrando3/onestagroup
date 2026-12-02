@@ -10,6 +10,8 @@ export type LmIncomingLead = {
   campaignName?: string;
   formName?: string;
   source: "meta" | "diagnostic";
+  // Tylko lead testowy z zakładki Lead Manager: pomiń SMS powitalny (prawdziwe leady z Meta zawsze dostają SMS).
+  skipSms?: boolean;
   metaLeadId?: string;
   metaFormId?: string;
   metaPageId?: string;

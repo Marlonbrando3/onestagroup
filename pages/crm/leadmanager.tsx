@@ -81,7 +81,7 @@ export default function LeadManagerPage() {
   const [testResult, setTestResult] = useState<Record<string, { ok: boolean; message: string }>>({});
   const [busyAction, setBusyAction] = useState("");
   const [testPhone, setTestPhone] = useState("");
-  const [testLead, setTestLead] = useState({ name: "Test Lead Manager", phone: "", email: "" });
+  const [testLead, setTestLead] = useState({ name: "Test Lead Manager", phone: "", email: "", sendSms: false });
   const [copied, setCopied] = useState(false);
   const [metaPages, setMetaPages] = useState<Array<{ id: string; name: string; subscribed: boolean }>>([]);
   const [revealed, setRevealed] = useState<Record<SecretKey, boolean>>({ appSecret: false, pageAccessToken: false, apiToken: false });
@@ -473,8 +473,9 @@ export default function LeadManagerPage() {
             <div className="lmCard">
               <h2>Testy przepływu</h2>
               <p className="lmHint">
-                Lead testowy przechodzi całą ścieżkę: tworzy szansę sprzedaży w Twoim lejku, wysyła push i SMS (albo jego
-                symulację). Wpisz swój numer – na numer, który już jest w CRM, ankieta dopisze się do istniejącego kontaktu.
+                Lead testowy przechodzi całą ścieżkę: trafia na listę „Nowe leady” i wysyła push. SMS powitalny wychodzi tylko,
+                gdy zaznaczysz „Wyślij też SMS” – dotyczy to wyłącznie tego testu, prawdziwe leady z Facebooka zawsze dostają SMS.
+                Na numer, który już jest w CRM, ankieta dopisze się do istniejącego kontaktu.
               </p>
               <div className="lmActions">
                 <input
@@ -492,6 +493,14 @@ export default function LeadManagerPage() {
                   value={testLead.email}
                   onChange={(event) => setTestLead({ ...testLead, email: event.target.value })}
                 />
+                <label className="lmCheck">
+                  <input
+                    checked={testLead.sendSms}
+                    type="checkbox"
+                    onChange={(event) => setTestLead({ ...testLead, sendSms: event.target.checked })}
+                  />
+                  Wyślij też SMS
+                </label>
                 <button
                   disabled={busyAction === "simulate_lead" || !testLead.phone.trim()}
                   type="button"
@@ -847,6 +856,23 @@ export default function LeadManagerPage() {
           font-size: 13px;
           font-weight: 600;
           text-decoration: none;
+        }
+        .lmCheck {
+          align-items: center;
+          color: #344054;
+          cursor: pointer;
+          display: inline-flex;
+          font-size: 13px;
+          font-weight: 600;
+          gap: 7px;
+          white-space: nowrap;
+        }
+        .lmActions .lmCheck input {
+          flex: 0 0 auto;
+          height: 16px;
+          min-width: 0;
+          padding: 0;
+          width: 16px;
         }
         .lmCollapsible > summary {
           align-items: center;
