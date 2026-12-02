@@ -1679,6 +1679,20 @@ export default function CRMPipelinePage() {
                             {contact.partnerRegistered ? <CrmRegisteredBadge size={16} /> : null}
                             <strong>{contact.name}</strong>
                           </div>
+                          {!hasPresentationSignal(contact) && contact.presentationUnopenedSince ? (
+                            <span
+                              aria-label="Klient nie otworzył przesłanej prezentacji"
+                              className="crmUnopenedFlag"
+                              title={`Prezentacja przypisana ${new Date(contact.presentationUnopenedSince).toLocaleString("pl-PL", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })} – klient nie otworzył linku od ponad 30 godz. Może warto przypomnieć się na WhatsAppie?`}
+                            >
+                              !
+                            </span>
+                          ) : null}
                           {hasPresentationSignal(contact) ? (
                             <span
                               aria-label="Nowa aktywność klienta w prezentacji"
@@ -3666,6 +3680,27 @@ export default function CRMPipelinePage() {
           max-width: calc(100% - 32px);
           position: absolute;
           z-index: 3;
+        }
+
+        /* „!” – prezentacja wysłana, a link nieotwarty od 30 godz. (w miejscu sygnału aktywności) */
+        .crmUnopenedFlag {
+          align-items: center;
+          background: #f59e0b;
+          border-radius: 50%;
+          box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+          color: #ffffff;
+          cursor: help;
+          display: flex;
+          font-size: 11px;
+          font-weight: 900;
+          height: 16px;
+          justify-content: center;
+          line-height: 1;
+          pointer-events: auto;
+          position: absolute;
+          right: 9px;
+          top: 9px;
+          width: 16px;
         }
 
         .crmPresentationSignal {

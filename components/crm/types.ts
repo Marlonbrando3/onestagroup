@@ -35,6 +35,8 @@ export type CrmContact = {
   hasHistory?: boolean;
   lastPresentationEventAt?: string | null;
   presentationSeenAt?: string | null;
+  // Prezentacja przypisana ≥30 godz. temu i link nieotwarty (od kiedy czeka)
+  presentationUnopenedSince?: string | null;
   flagIds?: string[];
   highPotential?: boolean;
   partnerRegistered?: boolean;

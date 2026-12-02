@@ -258,12 +258,35 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
+    // „!” w lejku: prezentacja przypisana do klienta ≥30 godz. temu i link ani razu nie otwarty.
+    const unopenedSince = new Map<string, string>();
+    if (ids.length) {
+      const threshold = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
+      const { data: unopenedRows } = await supabaseServer
+        .from("agent_offer_lists")
+        .select("crm_contact_id,crm_linked_at,presentation_name")
+        .in("crm_contact_id", ids)
+        .is("deleted_at", null)
+        .is("first_opened_at", null)
+        .not("crm_linked_at", "is", null)
+        .lte("crm_linked_at", threshold);
+      (unopenedRows || []).forEach((row: any) => {
+        const contactId = row.crm_contact_id as string;
+        const lastEvent = lastPresentationEvent.get(contactId);
+        // Klient był aktywny w prezentacjach po przypisaniu – nie oznaczamy.
+        if (lastEvent && Date.parse(lastEvent) > Date.parse(row.crm_linked_at)) return;
+        const current = unopenedSince.get(contactId);
+        if (!current || Date.parse(row.crm_linked_at) < Date.parse(current)) unopenedSince.set(contactId, row.crm_linked_at);
+      });
+    }
+
     return res.status(200).json({
       contacts: rows.map((row) => ({
         ...mapContact(row),
         hasHistory: withHistory.has(row.id),
         lastPresentationEventAt: lastPresentationEvent.get(row.id) || null,
         presentationSeenAt: row.presentation_seen_at || null,
+        presentationUnopenedSince: unopenedSince.get(row.id) || null,
       })),
     });
   }

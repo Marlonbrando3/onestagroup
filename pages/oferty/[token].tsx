@@ -13,7 +13,7 @@ import { formatPhone } from "@/lib/phone";
 import type { AgentOffer } from "@/lib/agentOffers";
 import { resolvePublicOfferListToken } from "@/lib/publicOfferListToken";
 import { supabaseServer } from "@/lib/supabaseClient";
-import { useCookieYesAdvertisement, usePresentationTracking } from "@/lib/presentationTracking";
+import { useCookieYesAdvertisement, usePresentationFirstOpen, usePresentationTracking } from "@/lib/presentationTracking";
 import { resolveLeadKey } from "@/lib/leadManager/tracking";
 import { hasTrackingConsent } from "@/lib/consents";
 import TrackingConsentBar from "@/components/presentation/TrackingConsentBar";
@@ -74,6 +74,7 @@ export default function PublicOfferList({
   const [consent, setConsent] = useState(trackingConsent);
   const cookieAdvertisement = useCookieYesAdvertisement();
   usePresentationTracking(token, "open", undefined, undefined, { isTemplate, leadKey, allowed: consent || cookieAdvertisement });
+  usePresentationFirstOpen(token, !isTemplate);
   const canInterest = !isTemplate || Boolean(leadKey);
   const keyQuery = leadKey ? `?k=${encodeURIComponent(leadKey)}` : "";
   const greeting = clientSalutation ? GREETING[clientSalutation] : null;

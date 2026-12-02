@@ -63,3 +63,31 @@ export function usePresentationTracking(
     };
   }, [token, type, offerId, offerTitle, isTemplate, leadKey, allowed]);
 }
+
+// Pierwsze otwarcie linku (bez zgody na śledzenie zapisujemy tylko ten jeden fakt, raz na kartę przeglądarki).
+export function usePresentationFirstOpen(token: string, enabled: boolean) {
+  useEffect(() => {
+    if (!token || !enabled) return;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session) return; // agent podglądający prezentację się nie liczy
+        const key = `presentationOpened:${token}`;
+        try {
+          if (window.sessionStorage.getItem(key)) return;
+          window.sessionStorage.setItem(key, "1");
+        } catch {
+          // bez pamięci przeglądarki – wyślemy i tak (serwer zapisuje tylko pierwsze otwarcie)
+        }
+        await fetch("/api/presentation-opened", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+          keepalive: true,
+        });
+      } catch {
+        // nie przeszkadza w oglądaniu
+      }
+    })();
+  }, [token, enabled]);
+}
