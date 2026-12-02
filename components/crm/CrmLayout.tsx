@@ -91,6 +91,18 @@ let leadsCountCache: number | null = null;
 // Zadania na dziś (z zaległymi) w moich lejkach – plakietka przy ikonie lejka.
 let tasksTodayCache: { today: number; overdue: number } | null = null;
 
+// Hipek – wejście do strefy agenta (/agent)
+function HippoIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M7 6.5a2 2 0 1 1 3-1.6M17 6.5a2 2 0 1 0-3-1.6" />
+      <path d="M6 9c0-2.5 2.7-4.3 6-4.3s6 1.8 6 4.3v1.2c1.6.7 2.5 2.1 2.5 3.8 0 3.1-3.8 5.5-8.5 5.5S3.5 17.1 3.5 14c0-1.7.9-3.1 2.5-3.8z" />
+      <path d="M9.2 9.3h.01M14.8 9.3h.01M9 14.5h.01M15 14.5h.01" />
+      <path d="M10 17c1.3.6 2.7.6 4 0" />
+    </svg>
+  );
+}
+
 function LogoutIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -424,6 +436,10 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             </Link>
           ) : null}
         </nav>
+        <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
+          <HippoIcon />
+          <span>Agent</span>
+        </Link>
         <button aria-label="Wyloguj" className="crmLogout" type="button" onClick={handleLogout} title="Wyloguj">
           <LogoutIcon />
           <span className="crmTooltip">Wyloguj</span>
@@ -596,7 +612,46 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           border: 1px solid rgba(255, 255, 255, 0.55);
           color: #5a300d;
           font: inherit;
+        }
+
+        /* Wejście do strefy agenta – wyraźny kafelek z obramowaniem, nad przyciskiem wylogowania */
+        .crmSidebar :global(.crmAgentLink) {
+          align-items: center;
+          align-self: center;
+          background: rgba(255, 255, 255, 0.85);
+          border: 1.5px solid #ffffff;
+          border-radius: 10px;
+          box-shadow: 0 3px 10px rgba(120, 50, 0, 0.22);
+          color: #c2560c;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
           margin-top: auto;
+          padding: 6px 4px 5px;
+          text-decoration: none;
+          width: 50px;
+        }
+
+        .crmSidebar :global(.crmAgentLink svg) {
+          fill: none;
+          height: 22px;
+          stroke: currentColor;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-width: 1.8;
+          width: 22px;
+        }
+
+        .crmSidebar :global(.crmAgentLink span) {
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+        }
+
+        .crmSidebar :global(.crmAgentLink:hover) {
+          background: #ffffff;
+          color: #a3460a;
         }
 
         .crmLogout:hover {

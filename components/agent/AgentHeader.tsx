@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FaLayerGroup, FaPlus, FaSignOutAlt } from "react-icons/fa";
+import { FaChartLine, FaLayerGroup, FaPlus, FaSignOutAlt } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { canAccessCrm } from "@/components/crm/users";
 import { supabase } from "@/lib/supabaseClient";
 import AgentNotifications from "@/components/agent/AgentNotifications";
 
@@ -12,6 +14,11 @@ type AgentHeaderProps = {
 
 export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const router = useRouter();
+  // Przejście do CRM – tylko dla osób z dostępem do CRM
+  const [hasCrm, setHasCrm] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setHasCrm(canAccessCrm(data.session?.user?.email)));
+  }, []);
 
   const logout = async () => {
     await supabase.auth.signOut();
@@ -65,6 +72,16 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
 
         <div className="flex items-center gap-2">
         <AgentNotifications />
+        {hasCrm ? (
+          <Link
+            href="/crm"
+            className="flex h-10 items-center gap-2 rounded-full border border-[#f0b26a] bg-[#fff4e6] px-4 text-[10px] font-bold uppercase tracking-[0.09em] text-[#a3460a] transition hover:border-[#c2560c] hover:bg-[#ffe8cc]"
+          >
+            <FaChartLine aria-hidden="true" />
+            <span className="hidden sm:inline">Przejdź do CRM</span>
+            <span className="sm:hidden">CRM</span>
+          </Link>
+        ) : null}
         <button
           type="button"
           onClick={logout}
