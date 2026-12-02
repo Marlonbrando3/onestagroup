@@ -91,14 +91,14 @@ let leadsCountCache: number | null = null;
 // Zadania na dziś (z zaległymi) w moich lejkach – plakietka przy ikonie lejka.
 let tasksTodayCache: { today: number; overdue: number } | null = null;
 
-// Hipek – wejście do strefy agenta (/agent)
-function HippoIcon() {
+// Sylwetka agenta (osoba w marynarce z krawatem) – wejście do strefy agenta (/agent)
+function AgentIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M7 6.5a2 2 0 1 1 3-1.6M17 6.5a2 2 0 1 0-3-1.6" />
-      <path d="M6 9c0-2.5 2.7-4.3 6-4.3s6 1.8 6 4.3v1.2c1.6.7 2.5 2.1 2.5 3.8 0 3.1-3.8 5.5-8.5 5.5S3.5 17.1 3.5 14c0-1.7.9-3.1 2.5-3.8z" />
-      <path d="M9.2 9.3h.01M14.8 9.3h.01M9 14.5h.01M15 14.5h.01" />
-      <path d="M10 17c1.3.6 2.7.6 4 0" />
+      <circle cx="12" cy="7" r="3.6" />
+      <path d="M4.5 21v-1.6c0-3.3 2.6-5.9 5.9-5.9h3.2c3.3 0 5.9 2.6 5.9 5.9V21" />
+      <path d="m10.4 13.5 1.6 2.2 1.6-2.2" />
+      <path d="m12 15.7-.9 3.3.9 1 .9-1z" />
     </svg>
   );
 }
@@ -437,7 +437,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           ) : null}
         </nav>
         <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
-          <HippoIcon />
+          <AgentIcon />
           <span>Agent</span>
         </Link>
         <button aria-label="Wyloguj" className="crmLogout" type="button" onClick={handleLogout} title="Wyloguj">
