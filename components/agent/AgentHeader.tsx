@@ -40,6 +40,20 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         <Image alt="ONE SARI" height={15} priority src="/oneSARI-vertical.png" width={52} />
       </Link>
 
+      {hasCrm ? (
+        <Link
+          aria-label="CRM (otwiera się w nowej karcie)"
+          className="agentCrmLink"
+          href="/crm"
+          rel="noopener"
+          target="_blank"
+          title="CRM – lejek i klienci (nowa karta)"
+        >
+          <FaChartLine aria-hidden="true" />
+          <span>CRM</span>
+        </Link>
+      ) : null}
+
       <nav className="agentNav">
         <AgentNotifications variant="sidebar" />
         <Link aria-label="Stwórz prezentację" className={`agentNavItem ${active === "offers" ? "active" : ""}`} href="/agent">
@@ -54,12 +68,6 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           <FaLayerGroup aria-hidden="true" />
           <span className="agentTooltip">Prezentacje</span>
         </Link>
-        {hasCrm ? (
-          <Link aria-label="Przejdź do CRM (nowa karta)" className="agentNavItem" href="/crm" rel="noopener" target="_blank">
-            <FaChartLine aria-hidden="true" />
-            <span className="agentTooltip">Przejdź do CRM</span>
-          </Link>
-        ) : null}
       </nav>
 
       <div className="agentBottom">
@@ -113,6 +121,39 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           display: block;
           height: auto;
           width: 52px;
+        }
+
+        /* Wejście do CRM – biały kafelek pod logo, jak „Strefa agenta” w CRM */
+        .agentCrmLink {
+          align-items: center;
+          background: rgba(255, 255, 255, 0.85);
+          border: 1.5px solid #ffffff;
+          border-radius: 10px;
+          box-shadow: 0 3px 10px rgba(120, 50, 0, 0.22);
+          color: #c2560c;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          padding: 7px 4px 5px;
+          text-decoration: none;
+          width: 50px;
+        }
+
+        .agentCrmLink svg {
+          height: 19px;
+          width: 19px;
+        }
+
+        .agentCrmLink span {
+          font-size: 9.5px;
+          font-weight: 800;
+          letter-spacing: 0.05em;
+          line-height: 1.15;
+        }
+
+        .agentCrmLink:hover {
+          background: #ffffff;
+          color: #a3460a;
         }
 
         .agentNav,
