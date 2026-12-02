@@ -266,8 +266,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           }
 
           .crmSidebar {
-            background: #18232f;
-            color: #eef4f7;
+            background: linear-gradient(180deg, #ffc15e 0%, #fda243 45%, #f3842b 100%);
+            color: #4a2a0e;
             padding: 13px 0;
           }
 
@@ -441,8 +441,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         .crmSidebar {
-          background: #18232f;
-          color: #eef4f7;
+          background: linear-gradient(180deg, #ffc15e 0%, #fda243 45%, #f3842b 100%);
+          color: #4a2a0e;
           display: flex;
           flex-direction: column;
           gap: 18px;
@@ -493,8 +493,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         :global(.crmNavItem),
         .crmLogout {
           align-items: center;
-          border-radius: 6px;
-          color: #ffffff;
+          border-radius: 8px;
+          color: #5a300d;
           display: flex;
           height: 39px;
           justify-content: center;
@@ -536,7 +536,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           align-items: center;
           background: #e5484d;
           border-radius: 999px;
-          box-shadow: 0 0 0 2px #18232f, 0 2px 6px rgba(0, 0, 0, 0.35);
+          box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(120, 50, 0, 0.35);
           color: #ffffff;
           display: inline-flex;
           font-size: 10px;
@@ -564,11 +564,17 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
 
 
-        :global(.crmNavItem.active),
         :global(.crmNavItem:hover),
         :global(.crmNavItem:focus-visible) {
-          background: #654de6;
-          color: #ffffff;
+          background: rgba(255, 255, 255, 0.38);
+          color: #3d1f06;
+        }
+
+        /* Aktywna zakładka: biały „kafelek” z pomarańczową ikoną */
+        :global(.crmNavItem.active) {
+          background: #ffffff;
+          box-shadow: 0 4px 12px rgba(160, 70, 0, 0.28);
+          color: #e2650f;
         }
 
         .crmNav :global(svg),
@@ -584,15 +590,15 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
         .crmLogout {
           align-self: center;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          color: #eef4f7;
+          background: rgba(255, 255, 255, 0.28);
+          border: 1px solid rgba(255, 255, 255, 0.55);
+          color: #5a300d;
           font: inherit;
           margin-top: auto;
         }
 
         .crmLogout:hover {
-          background: rgba(255, 255, 255, 0.12);
+          background: rgba(255, 255, 255, 0.5);
         }
 
         @media (max-width: 900px) {
