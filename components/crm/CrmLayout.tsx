@@ -349,7 +349,11 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         </div>
         <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
           <AgentIcon />
-          <span>Agent</span>
+          <span>
+            Strona
+            <br />
+            agenta
+          </span>
         </Link>
         <nav className="crmNav">
           {isAdmin ? (
@@ -643,9 +647,11 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         .crmSidebar :global(.crmAgentLink span) {
-          font-size: 10px;
+          font-size: 8.5px;
           font-weight: 800;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.03em;
+          line-height: 1.15;
+          text-align: center;
           text-transform: uppercase;
         }
 
