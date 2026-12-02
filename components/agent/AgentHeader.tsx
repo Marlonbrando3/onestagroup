@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pickCrmGreeting, type CrmGreeting } from "@/components/crm/greetings";
 import { supabase } from "@/lib/supabaseClient";
 import { canAccessCrm } from "@/components/crm/users";
@@ -79,11 +79,24 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const [hasCrm, setHasCrm] = useState(false);
   const [greeting, setGreeting] = useState<CrmGreeting | null>(null);
   const [query, setQuery] = useState("");
+  const [agentEmail, setAgentEmail] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const close = (event: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) setAccountOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [accountOpen]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       const email = data.session?.user?.email;
       setHasCrm(canAccessCrm(email));
+      setAgentEmail(email || "");
       setGreeting(pickCrmGreeting(email || ""));
     });
   }, []);
@@ -108,18 +121,11 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
 
   return (
     <>
-    <div className="agentTopbar">
-      <p className="agentGreeting">
-        {greeting && firstName ? (
-          <>
-            {greeting.before}
-            <strong>{greeting.title || firstName}</strong>
-            {greeting.after} <span aria-hidden="true">{greeting.emoji}</span>
-          </>
-        ) : (
-          <span className="agentGreetingPlaceholder">Strefa agenta</span>
-        )}
-      </p>
+    <header className="agentTopbar">
+      <div className="agentTopbarTitle">
+        <span>Strefa agenta</span>
+        <h1>{active === "offers" ? "Stwórz prezentację" : active === "editor" ? "Edycja prezentacji" : "Prezentacje"}</h1>
+      </div>
       <form className="agentSearch" role="search" onSubmit={searchPresentations}>
         <SearchIcon />
         <input
@@ -130,7 +136,41 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           onChange={(event) => setQuery(event.target.value)}
         />
       </form>
-    </div>
+      <div className="agentGreeting">
+        {greeting && firstName ? (
+          <span>
+            {greeting.before}
+            <strong>{greeting.title || firstName}</strong>
+            {greeting.after} <span aria-hidden="true">{greeting.emoji}</span>
+          </span>
+        ) : null}
+        <AgentNotifications variant="header" />
+        <div className="agentAccount" ref={accountRef}>
+          <button
+            aria-expanded={accountOpen}
+            aria-label="Moje konto"
+            className="agentAccountButton"
+            title={agentName}
+            type="button"
+            onClick={() => setAccountOpen((value) => !value)}
+          >
+            {firstName.slice(0, 1) || "A"}
+          </button>
+          {accountOpen ? (
+            <section className="agentAccountPanel">
+              <header>
+                <strong>{agentName || "Agent"}</strong>
+                <small>{agentEmail}</small>
+              </header>
+              <button type="button" onClick={logout}>
+                <LogoutIcon />
+                Wyloguj
+              </button>
+            </section>
+          ) : null}
+        </div>
+      </div>
+    </header>
     <aside className="agentSidebar" aria-label="Strefa agenta">
       <Link aria-label="ONE SARI – strona główna strefy agenta" className="agentBrandMark" href="/agent">
         <Image alt="ONE SARI" height={15} priority src="/oneSARI-vertical.png" width={52} />
@@ -151,7 +191,6 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
       ) : null}
 
       <nav className="agentNav">
-        <AgentNotifications variant="sidebar" />
         <Link aria-label="Stwórz prezentację" className={`agentNavItem ${active === "offers" ? "active" : ""}`} href="/agent">
           <PlusIcon />
           <span className="agentTooltip">Stwórz prezentację</span>
@@ -335,52 +374,57 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           opacity: 1;
         }
 
+        /* Nagłówek jak w CRM: tytuł | wyszukiwarka na środku | powitanie, powiadomienia, konto; podkreślenie u dołu */
         .agentTopbar {
           align-items: center;
+          background: #ffffff;
+          border-bottom: 1px solid #e3e6ea;
+          display: grid;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+          gap: 16px;
+          grid-template-columns: minmax(0, 1fr) minmax(260px, 460px) minmax(0, 1fr);
+          padding: 10px 18px;
+          position: relative;
+          z-index: 50;
+        }
+
+        .agentTopbarTitle {
+          align-items: baseline;
           display: flex;
-          flex-wrap: wrap;
-          gap: 12px 20px;
-          justify-content: space-between;
-          margin: 0 auto;
-          max-width: 1600px;
-          padding: 18px 16px 0;
+          gap: 8px;
+          min-width: 0;
         }
 
-        @media (min-width: 1024px) {
-          .agentTopbar {
-            padding: 20px 32px 0;
-          }
-        }
-
-        .agentGreeting {
-          color: #334155;
-          font-size: 18px;
-          margin: 0;
-        }
-
-        .agentGreeting strong {
-          color: #c2560c;
-        }
-
-        .agentGreetingPlaceholder {
-          color: #9b7a36;
+        .agentTopbarTitle span {
+          color: #8a8e94;
           font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 0.14em;
+          font-weight: 700;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
+          white-space: nowrap;
+        }
+
+        .agentTopbarTitle h1 {
+          color: #21232c;
+          font-size: 20px;
+          font-weight: 700;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .agentSearch {
           align-items: center;
           background: #ffffff;
-          border: 1px solid #ddd3c4;
-          border-radius: 999px;
-          color: #9a8f80;
+          border: 1px solid #d5d9de;
+          border-radius: 8px;
+          color: #8a8e94;
           display: flex;
           gap: 8px;
-          height: 40px;
-          padding: 0 14px;
-          width: min(360px, 100%);
+          height: 38px;
+          padding: 0 12px;
+          width: 100%;
         }
 
         .agentSearch:focus-within {
@@ -391,12 +435,116 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         .agentSearch input {
           background: transparent;
           border: 0;
-          color: #182334;
+          color: #21232c;
           flex: 1;
           font: inherit;
           font-size: 13px;
           min-width: 0;
           outline: none;
+        }
+
+        .agentGreeting {
+          align-items: center;
+          color: #5b5f66;
+          display: flex;
+          font-size: 14px;
+          gap: 10px;
+          justify-content: flex-end;
+          min-width: 0;
+          white-space: nowrap;
+        }
+
+        .agentGreeting strong {
+          color: #21232c;
+          font-weight: 700;
+        }
+
+        .agentAccount {
+          position: relative;
+        }
+
+        .agentAccountButton {
+          align-items: center;
+          background: #e2650f;
+          border: 0;
+          border-radius: 999px;
+          color: #ffffff;
+          cursor: pointer;
+          display: flex;
+          font-size: 13px;
+          font-weight: 800;
+          height: 32px;
+          justify-content: center;
+          width: 32px;
+        }
+
+        .agentAccountPanel {
+          background: #ffffff;
+          border: 1px solid #e3e6ea;
+          border-radius: 10px;
+          box-shadow: 0 12px 32px rgba(21, 32, 43, 0.16);
+          padding: 8px;
+          position: absolute;
+          right: 0;
+          top: calc(100% + 8px);
+          width: 240px;
+          z-index: 80;
+        }
+
+        .agentAccountPanel header {
+          border-bottom: 1px solid #eef1f4;
+          display: grid;
+          gap: 2px;
+          margin-bottom: 6px;
+          padding: 6px 8px 10px;
+        }
+
+        .agentAccountPanel header strong {
+          color: #21232c;
+          font-size: 14px;
+        }
+
+        .agentAccountPanel header small {
+          color: #8a8e94;
+          font-size: 12px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .agentAccountPanel button {
+          align-items: center;
+          background: none;
+          border: 0;
+          border-radius: 6px;
+          color: #344054;
+          cursor: pointer;
+          display: flex;
+          font: inherit;
+          font-size: 13px;
+          gap: 8px;
+          padding: 8px;
+          width: 100%;
+        }
+
+        .agentAccountPanel button:hover {
+          background: #f4f6f8;
+        }
+
+        .agentAccountPanel button svg {
+          height: 16px;
+          width: 16px;
+        }
+
+        @media (max-width: 899px) {
+          .agentTopbar {
+            grid-template-columns: 1fr auto;
+          }
+          .agentTopbarTitle {
+            display: none;
+          }
+          .agentGreeting > span {
+            display: none;
+          }
         }
 
         .agentNotifPanel {

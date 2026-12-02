@@ -194,7 +194,7 @@ export default function AgentPresentationsPage() {
         <title>Prezentacje agentów | Onesta Group</title>
         <meta name="robots" content="noindex,nofollow" />
       </Head>
-      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f1eb] text-[#182334]`}>
+      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f6f8] text-[#182334]`}>
         <AgentHeader active="presentations" agentName={agent?.name} />
         <main className="mx-auto max-w-[1500px] px-4 py-8 lg:px-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">

@@ -240,7 +240,7 @@ export default function PresentationEditor({
 
   if (loading) {
     return (
-      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f1eb] text-[#182334]`}>
+      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f6f8] text-[#182334]`}>
         <AgentHeader active="editor" agentName={agent?.name} />
         <div className="flex min-h-[65vh] items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#eadbbd] border-t-[#182334]" />
@@ -250,7 +250,7 @@ export default function PresentationEditor({
   }
 
   return (
-    <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f1eb] text-[#182334]`}>
+    <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f6f8] text-[#182334]`}>
       <AgentHeader active="editor" agentName={agent?.name} />
       {/* Na dużych ekranach strona nie przewija się jako całość: „Wróć…” i dane prezentacji stoją,
           a lewy panel i podgląd ofert mają własne przewijanie. */}

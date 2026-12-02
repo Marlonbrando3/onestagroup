@@ -41,8 +41,10 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   return token ? { Authorization: `Bearer ${token}` } : null;
 }
 
-export default function AgentNotifications({ variant = "pill" }: { variant?: "pill" | "sidebar" }) {
-  const sidebar = variant === "sidebar";
+export default function AgentNotifications({ variant = "pill" }: { variant?: "pill" | "sidebar" | "header" }) {
+  // „header”: okrągła ikona w nagłówku (jak dzwonek w CRM); „sidebar” – w pasku bocznym
+  const sidebar = variant === "sidebar" || variant === "header";
+  const header = variant === "header";
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AgentNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -132,19 +134,21 @@ export default function AgentNotifications({ variant = "pill" }: { variant?: "pi
         title="Powiadomienia"
         className={
           sidebar
-            ? `agentNavItem relative flex h-[39px] w-[39px] items-center justify-center rounded-lg transition ${open ? "active" : ""}`
+            ? header
+              ? `relative flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#e3e6ea] bg-white text-[#5b5f66] transition hover:border-[#c3c7cd] hover:text-[#21232c] ${open ? "border-[#f3842b] text-[#e2650f]" : ""}`
+              : `agentNavItem relative flex h-[39px] w-[39px] items-center justify-center rounded-lg transition ${open ? "active" : ""}`
             : "relative flex h-10 items-center gap-2 rounded-full border border-[#d8d0c3] bg-white px-4 text-[10px] font-bold uppercase tracking-[0.09em] transition hover:border-[#182334]"
         }
       >
         {sidebar ? (
-          <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="21">
+          <svg aria-hidden="true" fill="none" height={header ? 18 : 21} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width={header ? 18 : 21}>
             <path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 2.5 7H3.5c.7-1 2.5-2.5 2.5-7" />
             <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
           </svg>
         ) : (
           <FaBell aria-hidden="true" className={unread ? "text-[#8e2430]" : ""} />
         )}
-        {sidebar ? <span className="agentTooltip">Powiadomienia</span> : <span className="hidden sm:inline">Powiadomienia</span>}
+        {header ? null : sidebar ? <span className="agentTooltip">Powiadomienia</span> : <span className="hidden sm:inline">Powiadomienia</span>}
         {unread > 0 ? (
           <span
             className={
@@ -159,7 +163,7 @@ export default function AgentNotifications({ variant = "pill" }: { variant?: "pi
       </button>
 
       {open ? (
-        <div className={`${sidebar ? "agentNotifPanel" : "absolute right-0 mt-2"} z-50 w-[min(400px,92vw)] overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_20px_50px_rgba(24,35,52,0.18)]`}>
+        <div className={`${sidebar && !header ? "agentNotifPanel" : "absolute right-0 mt-2"} z-50 w-[min(400px,92vw)] overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_20px_50px_rgba(24,35,52,0.18)]`}>
           <div className="flex items-center justify-between gap-3 border-b border-[#eee6da] px-5 py-3.5">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#182334]">Powiadomienia</p>
             <p className="text-[10px] text-slate-400">ostatnie {items.length || 0}</p>

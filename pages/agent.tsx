@@ -261,7 +261,7 @@ export default function AgentPage() {
         <meta name="robots" content="noindex,nofollow" />
       </Head>
 
-      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f1eb] text-[#182334]`}>
+      <div className={`${HomeMontserratSans.className} min-h-screen bg-[#f4f6f8] text-[#182334]`}>
         <AgentHeader active="offers" agentName={agent?.name} />
 
         <main className="mx-auto grid max-w-[1600px] items-start gap-6 px-4 py-7 lg:grid-cols-[310px_minmax(0,1fr)] lg:px-8">
