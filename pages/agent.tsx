@@ -265,7 +265,7 @@ export default function AgentPage() {
         <AgentHeader active="offers" agentName={agent?.name} />
 
         <main className="mx-auto grid max-w-[1600px] items-start gap-6 px-4 py-7 lg:grid-cols-[310px_minmax(0,1fr)] lg:px-8">
-          <aside className="sticky top-[100px] z-20 overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_16px_45px_rgba(24,35,52,0.08)]">
+          <aside className="sticky top-6 z-20 overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_16px_45px_rgba(24,35,52,0.08)]">
             <div className="bg-[#182334] px-5 py-5 text-white">
               <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#d6b66f]">Tworzona lista</p>
               <div className="mt-2 flex items-end justify-between gap-4">

@@ -41,7 +41,8 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   return token ? { Authorization: `Bearer ${token}` } : null;
 }
 
-export default function AgentNotifications() {
+export default function AgentNotifications({ variant = "pill" }: { variant?: "pill" | "sidebar" }) {
+  const sidebar = variant === "sidebar";
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AgentNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -128,19 +129,30 @@ export default function AgentNotifications() {
         }}
         aria-label={unread ? `Powiadomienia: ${unread} nowych` : "Powiadomienia"}
         aria-expanded={open}
-        className="relative flex h-10 items-center gap-2 rounded-full border border-[#d8d0c3] bg-white px-4 text-[10px] font-bold uppercase tracking-[0.09em] transition hover:border-[#182334]"
+        title="Powiadomienia"
+        className={
+          sidebar
+            ? `agentNavItem relative flex h-[39px] w-[39px] items-center justify-center rounded-lg transition ${open ? "active" : ""}`
+            : "relative flex h-10 items-center gap-2 rounded-full border border-[#d8d0c3] bg-white px-4 text-[10px] font-bold uppercase tracking-[0.09em] transition hover:border-[#182334]"
+        }
       >
-        <FaBell aria-hidden="true" className={unread ? "text-[#8e2430]" : ""} />
-        <span className="hidden sm:inline">Powiadomienia</span>
+        <FaBell aria-hidden="true" className={sidebar ? "h-[18px] w-[18px]" : unread ? "text-[#8e2430]" : ""} />
+        {sidebar ? <span className="agentTooltip">Powiadomienia</span> : <span className="hidden sm:inline">Powiadomienia</span>}
         {unread > 0 ? (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#8e2430] px-1.5 text-[10px] font-extrabold tracking-normal text-white shadow">
+          <span
+            className={
+              sidebar
+                ? "absolute -right-[2px] -top-[1px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#e5484d] px-1 text-[10px] font-extrabold tracking-normal text-white shadow-[0_0_0_2px_#ffffff]"
+                : "absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#8e2430] px-1.5 text-[10px] font-extrabold tracking-normal text-white shadow"
+            }
+          >
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-[min(400px,92vw)] overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_20px_50px_rgba(24,35,52,0.18)]">
+        <div className={`${sidebar ? "agentNotifPanel" : "absolute right-0 mt-2"} z-50 w-[min(400px,92vw)] overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_20px_50px_rgba(24,35,52,0.18)]`}>
           <div className="flex items-center justify-between gap-3 border-b border-[#eee6da] px-5 py-3.5">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#182334]">Powiadomienia</p>
             <p className="text-[10px] text-slate-400">ostatnie {items.length || 0}</p>

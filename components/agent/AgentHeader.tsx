@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FaChartLine, FaLayerGroup, FaPlus, FaSignOutAlt } from "react-icons/fa";
 import { useEffect, useState } from "react";
-import { canAccessCrm } from "@/components/crm/users";
+import { FaChartLine, FaLayerGroup, FaPlus, FaSignOutAlt } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
+import { canAccessCrm } from "@/components/crm/users";
 import AgentNotifications from "@/components/agent/AgentNotifications";
 
 type AgentHeaderProps = {
@@ -12,10 +12,12 @@ type AgentHeaderProps = {
   active: "offers" | "presentations" | "editor";
 };
 
+// Strefa agenta: pasek boczny w stylu CRM (pomarańczowy, logo ONE SARI na białej metce).
+// Na telefonie pasek jest u góry ekranu.
 export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const router = useRouter();
-  // Przejście do CRM – tylko dla osób z dostępem do CRM
   const [hasCrm, setHasCrm] = useState(false);
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setHasCrm(canAccessCrm(data.session?.user?.email)));
   }, []);
@@ -25,73 +27,230 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
     router.replace("/agentlogin");
   };
 
-  const navClass = (selected: boolean) =>
-    `flex h-10 items-center gap-2 rounded-full px-4 text-[10px] font-extrabold uppercase tracking-[0.09em] transition ${
-      selected
-        ? "bg-[#182334] text-white"
-        : "text-[#526173] hover:bg-[#f2eee7] hover:text-[#182334]"
-    }`;
+  const initials = String(agentName || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#d9cfbf] bg-white/95 shadow-sm backdrop-blur-xl">
-      <div className="mx-auto flex min-h-[76px] max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-8">
-        <div className="flex min-w-0 items-center gap-5">
-          <Link href="/agent" className="relative h-[48px] w-[154px] shrink-0">
-            <Image
-              src="/logotype_full_new.svg"
-              alt="Onesta Group"
-              fill
-              sizes="154px"
-              className="object-contain"
-              priority
-            />
-          </Link>
-          <div className="hidden border-l border-[#ddd4c7] pl-5 sm:block">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9b7a36]">
-              Strefa agenta
-            </p>
-            <p className="mt-1 max-w-[190px] truncate text-[13px] font-bold text-[#334155]">
-              {agentName || "Ładowanie konta..."}
-            </p>
-          </div>
-        </div>
+    <aside className="agentSidebar" aria-label="Strefa agenta">
+      <Link aria-label="ONE SARI – strona główna strefy agenta" className="agentBrandMark" href="/agent">
+        <Image alt="ONE SARI" height={15} priority src="/oneSARI-vertical.png" width={52} />
+      </Link>
 
-        <nav className="order-3 flex w-full items-center justify-center gap-1 border-t border-[#eee8df] pt-3 md:order-none md:w-auto md:border-0 md:pt-0">
-          <Link href="/agent" className={navClass(active === "offers")}>
-            <FaPlus aria-hidden="true" />
-            Wybierz oferty
-          </Link>
-          <Link
-            href="/agent/prezentacje"
-            className={navClass(active === "presentations" || active === "editor")}
-          >
-            <FaLayerGroup aria-hidden="true" />
-            Prezentacje
-          </Link>
-        </nav>
-
-        <div className="flex items-center gap-2">
-        <AgentNotifications />
+      <nav className="agentNav">
+        <AgentNotifications variant="sidebar" />
+        <Link aria-label="Stwórz prezentację" className={`agentNavItem ${active === "offers" ? "active" : ""}`} href="/agent">
+          <FaPlus aria-hidden="true" />
+          <span className="agentTooltip">Stwórz prezentację</span>
+        </Link>
+        <Link
+          aria-label="Prezentacje"
+          className={`agentNavItem ${active === "presentations" || active === "editor" ? "active" : ""}`}
+          href="/agent/prezentacje"
+        >
+          <FaLayerGroup aria-hidden="true" />
+          <span className="agentTooltip">Prezentacje</span>
+        </Link>
         {hasCrm ? (
-          <Link
-            href="/crm"
-            className="flex h-10 items-center gap-2 rounded-full border border-[#f0b26a] bg-[#fff4e6] px-4 text-[10px] font-bold uppercase tracking-[0.09em] text-[#a3460a] transition hover:border-[#c2560c] hover:bg-[#ffe8cc]"
-          >
+          <Link aria-label="Przejdź do CRM (nowa karta)" className="agentNavItem" href="/crm" rel="noopener" target="_blank">
             <FaChartLine aria-hidden="true" />
-            <span className="hidden sm:inline">Przejdź do CRM</span>
-            <span className="sm:hidden">CRM</span>
+            <span className="agentTooltip">Przejdź do CRM</span>
           </Link>
         ) : null}
-        <button
-          type="button"
-          onClick={logout}
-          className="flex h-10 items-center gap-2 rounded-full border border-[#d8d0c3] bg-white px-4 text-[10px] font-bold uppercase tracking-[0.09em] transition hover:border-[#182334]"
-        >
+      </nav>
+
+      <div className="agentBottom">
+        {initials ? (
+          <span className="agentAvatar" title={agentName}>
+            {initials}
+            <span className="agentTooltip">{agentName}</span>
+          </span>
+        ) : null}
+        <button aria-label="Wyloguj" className="agentNavItem agentLogout" type="button" onClick={logout}>
           <FaSignOutAlt aria-hidden="true" />
-          <span className="hidden sm:inline">Wyloguj</span>
+          <span className="agentTooltip">Wyloguj</span>
         </button>
-        </div>
       </div>
-    </header>
+
+      <style jsx global>{`
+        @media (min-width: 900px) {
+          body {
+            padding-left: 64px;
+          }
+        }
+
+        .agentSidebar {
+          align-items: center;
+          background: linear-gradient(180deg, #ffc15e 0%, #fda243 45%, #f3842b 100%);
+          color: #5a300d;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+          height: 100vh;
+          left: 0;
+          padding: 0 0 13px;
+          position: fixed;
+          top: 0;
+          width: 64px;
+          z-index: 60;
+        }
+
+        .agentBrandMark {
+          align-items: center;
+          background: #ffffff;
+          border-radius: 0 0 8px 8px;
+          box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
+          display: flex;
+          justify-content: center;
+          padding: 17px 4px 13px;
+          width: 60px;
+        }
+
+        .agentBrandMark img {
+          display: block;
+          height: auto;
+          width: 52px;
+        }
+
+        .agentNav,
+        .agentBottom {
+          align-items: center;
+          display: grid;
+          gap: 13px;
+          justify-items: center;
+        }
+
+        .agentBottom {
+          margin-top: auto;
+        }
+
+        .agentNavItem {
+          align-items: center;
+          background: transparent;
+          border: 0;
+          border-radius: 8px;
+          color: #5a300d;
+          cursor: pointer;
+          display: flex;
+          height: 39px;
+          justify-content: center;
+          position: relative;
+          width: 39px;
+        }
+
+        .agentNavItem svg {
+          height: 18px;
+          width: 18px;
+        }
+
+        .agentNavItem:hover,
+        .agentNavItem:focus-visible {
+          background: rgba(255, 255, 255, 0.38);
+          color: #3d1f06;
+        }
+
+        .agentNavItem.active {
+          background: #ffffff;
+          box-shadow: 0 4px 12px rgba(160, 70, 0, 0.28);
+          color: #e2650f;
+        }
+
+        .agentLogout {
+          background: rgba(255, 255, 255, 0.28);
+          border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .agentAvatar {
+          align-items: center;
+          background: rgba(255, 255, 255, 0.9);
+          border-radius: 50%;
+          color: #a3460a;
+          cursor: default;
+          display: flex;
+          font-size: 12px;
+          font-weight: 800;
+          height: 32px;
+          justify-content: center;
+          position: relative;
+          width: 32px;
+        }
+
+        .agentTooltip {
+          background: #17202a;
+          border-radius: 6px;
+          color: #ffffff;
+          font-size: 12px;
+          font-weight: 600;
+          left: calc(100% + 12px);
+          letter-spacing: 0;
+          opacity: 0;
+          padding: 6px 9px;
+          pointer-events: none;
+          position: absolute;
+          text-transform: none;
+          top: 50%;
+          transform: translateY(-50%);
+          transition: opacity 0.15s ease;
+          white-space: nowrap;
+          z-index: 70;
+        }
+
+        .agentNavItem:hover .agentTooltip,
+        .agentNavItem:focus-visible .agentTooltip,
+        .agentAvatar:hover .agentTooltip {
+          opacity: 1;
+        }
+
+        .agentNotifPanel {
+          left: calc(100% + 12px);
+          position: absolute;
+          top: 0;
+        }
+
+        @media (max-width: 899px) {
+          .agentSidebar {
+            flex-direction: row;
+            gap: 10px;
+            height: auto;
+            padding: 0 12px 0 10px;
+            position: sticky;
+            width: 100%;
+          }
+
+          .agentBrandMark {
+            align-self: flex-start;
+            padding: 11px 4px 9px;
+            width: 50px;
+          }
+
+          .agentBrandMark img {
+            width: 42px;
+          }
+
+          .agentNav,
+          .agentBottom {
+            display: flex;
+            gap: 8px;
+          }
+
+          .agentBottom {
+            margin-left: auto;
+            margin-top: 0;
+          }
+
+          .agentTooltip {
+            display: none;
+          }
+
+          .agentNotifPanel {
+            left: 0;
+            top: calc(100% + 8px);
+          }
+        }
+      `}</style>
+    </aside>
   );
 }

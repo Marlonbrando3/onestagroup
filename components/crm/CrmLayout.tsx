@@ -347,10 +347,17 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             <span>Kontakty</span>
           </div>
         </div>
-        <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
+        <Link
+          aria-label="Strefa agenta (otwiera się w nowej karcie)"
+          className="crmAgentLink"
+          href="/agent"
+          rel="noopener"
+          target="_blank"
+          title="Strefa agenta – tworzenie prezentacji (nowa karta)"
+        >
           <AgentIcon />
           <span>
-            Strona
+            Strefa
             <br />
             agenta
           </span>
