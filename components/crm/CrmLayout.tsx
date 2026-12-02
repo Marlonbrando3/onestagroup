@@ -229,7 +229,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         <aside className="crmSidebar" aria-label="CRM">
           <div className="crmBrand">
             <div className="crmBrandMark">
-              <Image alt="One CRM" height={29} priority src="/oneCRMpng.png" width={41} />
+              <Image alt="One CRM" height={51} priority src="/oneCRM-vertical.png" width={40} />
             </div>
             <div>
               <strong>Onesta CRM</strong>
@@ -277,22 +277,23 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             justify-content: center;
           }
 
+          /* Logo jako biała „metka” zwisająca z górnej krawędzi, zaokrąglona u dołu */
           .crmBrandMark {
             align-items: center;
             background: #ffffff;
-            border-radius: 6px;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
             display: flex;
-            height: 29px;
             justify-content: center;
-            overflow: hidden;
-            padding: 2px;
-            width: 41px;
+            margin-top: -13px;
+            padding: 15px 7px 12px;
+            width: 54px;
           }
 
           .crmBrandMark :global(img) {
-            height: 100%;
-            object-fit: contain;
-            width: 100%;
+            display: block;
+            height: auto;
+            width: 40px;
           }
 
           .crmBrand strong,
@@ -327,7 +328,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
           <div className="crmBrandMark">
-            <Image alt="One CRM" height={29} priority src="/oneCRMpng.png" width={41} />
+            <Image alt="One CRM" height={51} priority src="/oneCRM-vertical.png" width={40} />
           </div>
           <div className="crmBrandText">
             <strong>Onesta CRM</strong>
@@ -461,22 +462,23 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           justify-content: center;
         }
 
+        /* Logo jako biała „metka” zwisająca z górnej krawędzi, zaokrąglona u dołu */
         .crmBrandMark {
           align-items: center;
           background: #ffffff;
-          border-radius: 6px;
+          border-radius: 0 0 16px 16px;
+          box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
           display: flex;
-          height: 29px;
           justify-content: center;
-          overflow: hidden;
-          padding: 2px;
-          width: 41px;
+          margin-top: -13px;
+          padding: 15px 7px 12px;
+          width: 54px;
         }
 
         .crmBrandMark :global(img) {
-          height: 100%;
-          object-fit: contain;
-          width: 100%;
+          display: block;
+          height: auto;
+          width: 40px;
         }
 
         .crmBrandText {
@@ -602,6 +604,17 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         @media (max-width: 900px) {
+          .crmBrandMark {
+            border-radius: 0 0 12px 12px;
+            margin-top: -12px;
+            padding: 9px 6px 8px;
+            width: 42px;
+          }
+
+          .crmBrandMark :global(img) {
+            width: 30px;
+          }
+
           .crmShell {
             grid-template-columns: 1fr;
           }
