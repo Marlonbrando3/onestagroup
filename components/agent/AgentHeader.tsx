@@ -72,7 +72,7 @@ function SearchIcon() {
   );
 }
 
-// Strefa agenta: pasek boczny w stylu CRM (pomarańczowy, logo ONE SARI na białej metce).
+// Strefa agenta: pasek boczny w stylu CRM (pomarańczowy, logo „Strefa agenta” na białej metce).
 // Na telefonie pasek jest u góry ekranu.
 export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const router = useRouter();
@@ -171,8 +171,8 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
       </div>
     </header>
     <aside className="agentSidebar" aria-label="Strefa agenta">
-      <Link aria-label="ONE SARI – strona główna strefy agenta" className="agentBrandMark" href="/agent">
-        <Image alt="ONE SARI" height={15} priority src="/oneSARI-vertical.png" width={52} />
+      <Link aria-label="Strefa agenta – strona główna" className="agentBrandMark" href="/agent">
+        <Image alt="Strefa agenta" height={25} priority src="/strefaAgenta-logo.png" width={50} />
       </Link>
 
       {hasCrm ? (
@@ -246,7 +246,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         .agentBrandMark img {
           display: block;
           height: auto;
-          width: 52px;
+          width: 50px;
         }
 
         /* Wejście do CRM – biały kafelek pod logo, jak „Strefa agenta” w CRM */
