@@ -262,19 +262,29 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const unopenedSince = new Map<string, string>();
     if (ids.length) {
       const threshold = new Date(Date.now() - 30 * 3600 * 1000).toISOString();
+      // Tylko prezentacje przypisane do klienta (nie wzorce z czatu/SMS-a), każda oceniana osobno.
       const { data: unopenedRows } = await supabaseServer
         .from("agent_offer_lists")
-        .select("crm_contact_id,crm_linked_at,presentation_name")
+        .select("id,crm_contact_id,crm_linked_at")
         .in("crm_contact_id", ids)
+        .eq("is_template", false)
         .is("deleted_at", null)
         .is("first_opened_at", null)
         .not("crm_linked_at", "is", null)
         .lte("crm_linked_at", threshold);
+      const unopenedIds = (unopenedRows || []).map((row: any) => row.id);
+      const listsWithActivity = new Set<string>();
+      if (unopenedIds.length) {
+        const { data: activityRows } = await supabaseServer
+          .from("presentation_events")
+          .select("list_id")
+          .in("list_id", unopenedIds);
+        (activityRows || []).forEach((row: any) => listsWithActivity.add(row.list_id));
+      }
       (unopenedRows || []).forEach((row: any) => {
         const contactId = row.crm_contact_id as string;
-        const lastEvent = lastPresentationEvent.get(contactId);
-        // Klient był aktywny w prezentacjach po przypisaniu – nie oznaczamy.
-        if (lastEvent && Date.parse(lastEvent) > Date.parse(row.crm_linked_at)) return;
+        // Na tej konkretnej prezentacji coś się działo – nie oznaczamy.
+        if (listsWithActivity.has(row.id)) return;
         const current = unopenedSince.get(contactId);
         if (!current || Date.parse(row.crm_linked_at) < Date.parse(current)) unopenedSince.set(contactId, row.crm_linked_at);
       });
