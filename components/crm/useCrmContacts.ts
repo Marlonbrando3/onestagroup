@@ -25,6 +25,7 @@ type UpdateContactPayload = Partial<NewContactPayload> & {
   flagIds?: string[];
   highPotential?: boolean;
   partnerRegistered?: boolean;
+  takeLead?: boolean;
 };
 
 function normalizeCrmPhone(value: string) {

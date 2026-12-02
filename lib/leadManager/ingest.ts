@@ -126,6 +126,9 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
         pipeline_owner: settings.leadOwnerEmail,
         pipeline_id: null,
         status: FIRST_STAGE,
+        // Nowy lead trafia na listę „Nowe leady”, a nie od razu do lejka.
+        lead_inbox: true,
+        lead_inbox_at: now.toISOString(),
         source: input.source === "diagnostic" ? "Lead Manager (test)" : "Facebook Lead Ads",
         last_contact: now.toISOString().slice(0, 10),
       })

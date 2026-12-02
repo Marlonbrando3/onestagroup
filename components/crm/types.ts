@@ -39,6 +39,8 @@ export type CrmContact = {
   highPotential?: boolean;
   partnerRegistered?: boolean;
   partnerRegisteredAt?: string | null;
+  leadInbox?: boolean;
+  leadInboxAt?: string | null;
 };
 
 export type CrmFlag = {

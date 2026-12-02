@@ -1,0 +1,444 @@
+import CrmLayout from "@/components/crm/CrmLayout";
+import { crmUsers, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
+import type { CrmContact } from "@/components/crm/types";
+import { supabase } from "@/lib/supabaseClient";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+// Nowe leady (np. z Facebook Lead Ads) – czekają tutaj, aż ktoś przypisze je do lejka.
+// Karta klienta jest ta sama co zawsze; lista to zwykła tabela na całą szerokość.
+
+let leadsCache: CrmContact[] | null = null;
+
+function formatReceived(value?: string | null) {
+  if (!value) return { date: "—", ago: "" };
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return { date: "—", ago: "" };
+  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+  const ago =
+    minutes < 1
+      ? "przed chwilą"
+      : minutes < 60
+        ? `${minutes} min temu`
+        : minutes < 60 * 24
+          ? `${Math.round(minutes / 60)} godz. temu`
+          : `${Math.round(minutes / (60 * 24))} dni temu`;
+  return {
+    date: date.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    ago,
+  };
+}
+
+// Treść zapytania: podsumowanie leada bez technicznych linii nagłówka.
+function inquiryText(note: string) {
+  return String(note || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export default function CrmLeadsPage() {
+  const [leads, setLeads] = useState<CrmContact[]>(leadsCache || []);
+  const [isLoading, setIsLoading] = useState(!leadsCache);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [assignTo, setAssignTo] = useState<Record<string, string>>({});
+  const [busyId, setBusyId] = useState("");
+  const [expandedId, setExpandedId] = useState("");
+
+  const authHeaders = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    setUserEmail(normalizeCrmEmail(data.session?.user?.email));
+    return token ? { Authorization: `Bearer ${token}` } : null;
+  }, []);
+
+  const load = useCallback(async () => {
+    const headers = await authHeaders();
+    if (!headers) return;
+    try {
+      const response = await fetch("/api/crm/contacts?inbox=1", { headers });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nie udało się pobrać leadów.");
+      leadsCache = result.contacts || [];
+      setLeads(leadsCache || []);
+      setError("");
+    } catch (loadError: any) {
+      setError(loadError?.message || "Nie udało się pobrać leadów.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [authHeaders]);
+
+  useEffect(() => {
+    load();
+    const interval = window.setInterval(load, 60000);
+    return () => window.clearInterval(interval);
+  }, [load]);
+
+  const isAdmin = isCrmAdmin(userEmail);
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return leads;
+    return leads.filter((lead) =>
+      [lead.name, lead.phone, lead.email, lead.note, lead.source].some((value) =>
+        String(value || "").toLowerCase().includes(needle),
+      ),
+    );
+  }, [leads, query]);
+
+  async function assign(lead: CrmContact) {
+    const headers = await authHeaders();
+    if (!headers || busyId) return;
+    const owner = isAdmin ? assignTo[lead.id] || userEmail : userEmail;
+    setBusyId(lead.id);
+    try {
+      const response = await fetch("/api/crm/contacts", {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, takeLead: true, pipelineOwner: owner }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nie udało się przypisać leada.");
+      leadsCache = (leadsCache || leads).filter((item) => item.id !== lead.id);
+      setLeads(leadsCache);
+      window.dispatchEvent(new Event("crm-leads-changed"));
+    } catch (assignError: any) {
+      setError(assignError?.message || "Nie udało się przypisać leada.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <CrmLayout active="leads">
+      <section className="leadsPage">
+        <header className="leadsHeader">
+          <div>
+            <h1>
+              Nowe leady <span className="leadsCount">{leads.length}</span>
+            </h1>
+            <p>Zgłoszenia, które jeszcze nie trafiły do żadnego lejka. Przypisz je do lejka, aby rozpocząć obsługę.</p>
+          </div>
+          <input
+            aria-label="Szukaj leada"
+            className="leadsSearch"
+            placeholder="Szukaj: imię, telefon, e-mail, treść…"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </header>
+
+        {error ? <p className="leadsError">{error}</p> : null}
+
+        <div className="leadsTableWrap">
+          <table className="leadsTable">
+            <thead>
+              <tr>
+                <th>Data wpłynięcia</th>
+                <th>Imię i nazwisko</th>
+                <th>Telefon</th>
+                <th>E-mail</th>
+                <th>Treść zapytania</th>
+                <th aria-label="Akcje" />
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading
+                ? Array.from({ length: 6 }).map((_, index) => (
+                    <tr className="skeletonRow" key={`sk-${index}`}>
+                      {[110, 150, 110, 160, 320, 140].map((width, cell) => (
+                        <td key={cell}>
+                          <span className="sk" style={{ width: cell === 4 ? "90%" : width }} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                : filtered.map((lead) => {
+                    const received = formatReceived(lead.leadInboxAt || lead.createdAt);
+                    const inquiry = inquiryText(lead.note);
+                    const expanded = expandedId === lead.id;
+                    return (
+                      <tr key={lead.id}>
+                        <td className="dateCell">
+                          <strong>{received.date}</strong>
+                          <small>{received.ago}</small>
+                        </td>
+                        <td className="nameCell">
+                          <Link href={`/crm/kontakt/${lead.id}`}>{lead.name || "Bez nazwy"}</Link>
+                          {lead.source ? <small>{lead.source}</small> : null}
+                        </td>
+                        <td>{lead.phone ? <a href={`tel:${lead.phone.replace(/\s+/g, "")}`}>{lead.phone}</a> : <span className="muted">—</span>}</td>
+                        <td className="emailCell">
+                          {lead.email ? <a href={`mailto:${lead.email}`}>{lead.email}</a> : <span className="muted">—</span>}
+                        </td>
+                        <td className="inquiryCell">
+                          {inquiry ? (
+                            <button
+                              className={`inquiry ${expanded ? "expanded" : ""}`}
+                              title={expanded ? "Zwiń" : "Rozwiń całą treść"}
+                              type="button"
+                              onClick={() => setExpandedId(expanded ? "" : lead.id)}
+                            >
+                              {expanded ? lead.note : inquiry}
+                            </button>
+                          ) : (
+                            <span className="muted">Brak treści</span>
+                          )}
+                        </td>
+                        <td className="actionCell">
+                          {isAdmin ? (
+                            <select
+                              aria-label="Do czyjego lejka"
+                              value={assignTo[lead.id] || userEmail}
+                              onChange={(event) => setAssignTo((current) => ({ ...current, [lead.id]: event.target.value }))}
+                            >
+                              {crmUsers.map((user) => (
+                                <option key={user.email} value={user.email}>
+                                  {user.label}
+                                </option>
+                              ))}
+                            </select>
+                          ) : null}
+                          <button className="assignButton" disabled={busyId === lead.id} type="button" onClick={() => assign(lead)}>
+                            {busyId === lead.id
+                              ? "Przypisuję…"
+                              : isAdmin && (assignTo[lead.id] || userEmail) !== userEmail
+                                ? `Do lejka: ${getCrmUser(assignTo[lead.id])?.label.split(" ")[0] || ""}`
+                                : "Do mojego lejka"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+            </tbody>
+          </table>
+          {!isLoading && !filtered.length ? (
+            <div className="leadsEmpty">
+              <span aria-hidden="true">🎉</span>
+              <strong>{query ? "Brak leadów pasujących do wyszukiwania" : "Wszystkie leady są przypisane"}</strong>
+              <small>{query ? "Zmień wyszukiwaną frazę." : "Nowe zgłoszenia pojawią się tutaj automatycznie."}</small>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <style jsx>{`
+        .leadsPage {
+          background: #ffffff;
+          color: #21232c;
+          display: flex;
+          flex-direction: column;
+          font-size: 13px;
+          gap: 16px;
+          min-height: 100vh;
+          padding: 22px 24px;
+        }
+        .leadsHeader {
+          align-items: flex-end;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px;
+          justify-content: space-between;
+        }
+        .leadsHeader h1 {
+          align-items: center;
+          display: flex;
+          font-size: 22px;
+          font-weight: 700;
+          gap: 10px;
+          margin: 0;
+        }
+        .leadsCount {
+          background: #eaf0fc;
+          border-radius: 999px;
+          color: #2b4fae;
+          font-size: 13px;
+          font-weight: 700;
+          padding: 3px 10px;
+        }
+        .leadsHeader p {
+          color: #667085;
+          margin: 6px 0 0;
+        }
+        .leadsSearch {
+          border: 1px solid #d5d9de;
+          border-radius: 8px;
+          font: inherit;
+          height: 38px;
+          padding: 0 12px;
+          width: min(340px, 100%);
+        }
+        .leadsError {
+          background: #fff8f7;
+          border: 1px solid #f1b5b0;
+          border-radius: 8px;
+          color: #b42318;
+          margin: 0;
+          padding: 10px 12px;
+        }
+        .leadsTableWrap {
+          border: 1px solid #e3e6ea;
+          border-radius: 10px;
+          overflow-x: auto;
+        }
+        .leadsTable {
+          border-collapse: collapse;
+          min-width: 980px;
+          width: 100%;
+        }
+        .leadsTable th {
+          background: #f7f8fa;
+          border-bottom: 1px solid #e3e6ea;
+          color: #667085;
+          font-size: 11.5px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          padding: 10px 12px;
+          text-align: left;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .leadsTable td {
+          border-bottom: 1px solid #eef1f4;
+          padding: 12px;
+          vertical-align: top;
+        }
+        .leadsTable tbody tr:last-child td {
+          border-bottom: 0;
+        }
+        .leadsTable tbody tr:hover td {
+          background: #fafbfc;
+        }
+        .dateCell strong,
+        .nameCell :global(a) {
+          display: block;
+          font-weight: 700;
+        }
+        .dateCell strong {
+          white-space: nowrap;
+        }
+        .dateCell small,
+        .nameCell small {
+          color: #8a8f96;
+          display: block;
+          font-size: 11.5px;
+          margin-top: 3px;
+        }
+        .nameCell :global(a) {
+          color: #21232c;
+          font-size: 14px;
+          text-decoration: none;
+        }
+        .nameCell :global(a:hover) {
+          color: #2b4fae;
+          text-decoration: underline;
+        }
+        .leadsTable td a {
+          color: #2b4fae;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+        .emailCell {
+          max-width: 220px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .muted {
+          color: #a0a6ad;
+        }
+        .inquiryCell {
+          width: 38%;
+        }
+        .inquiry {
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 3;
+          background: none;
+          border: 0;
+          color: #344054;
+          cursor: pointer;
+          display: -webkit-box;
+          font: inherit;
+          line-height: 1.5;
+          overflow: hidden;
+          padding: 0;
+          text-align: left;
+        }
+        .inquiry.expanded {
+          -webkit-line-clamp: unset;
+          display: block;
+          white-space: pre-line;
+        }
+        .actionCell {
+          white-space: nowrap;
+        }
+        .actionCell select {
+          border: 1px solid #d5d9de;
+          border-radius: 6px;
+          font: inherit;
+          height: 32px;
+          margin-right: 6px;
+          padding: 0 6px;
+        }
+        .assignButton {
+          background: #2f9e62;
+          border: 0;
+          border-radius: 6px;
+          color: #ffffff;
+          cursor: pointer;
+          font: inherit;
+          font-weight: 700;
+          height: 32px;
+          padding: 0 12px;
+        }
+        .assignButton:hover {
+          background: #27875a;
+        }
+        .assignButton:disabled {
+          opacity: 0.6;
+        }
+        .leadsEmpty {
+          align-items: center;
+          color: #667085;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: 48px 16px;
+          text-align: center;
+        }
+        .leadsEmpty span {
+          font-size: 34px;
+        }
+        .leadsEmpty strong {
+          color: #21232c;
+          font-size: 15px;
+        }
+        .sk {
+          animation: leadsShimmer 1.4s ease-in-out infinite;
+          background: linear-gradient(90deg, #eef1f4 0%, #f7f8fa 40%, #e6eaee 60%, #eef1f4 100%);
+          background-size: 300% 100%;
+          border-radius: 6px;
+          display: block;
+          height: 14px;
+          max-width: 100%;
+        }
+        @keyframes leadsShimmer {
+          0% {
+            background-position: 100% 0;
+          }
+          100% {
+            background-position: -100% 0;
+          }
+        }
+        @media (max-width: 700px) {
+          .leadsPage {
+            padding: 16px;
+          }
+        }
+      `}</style>
+    </CrmLayout>
+  );
+}

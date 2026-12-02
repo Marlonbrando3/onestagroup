@@ -98,6 +98,8 @@ function mapContact(row: any) {
     highPotential: Boolean(row.high_potential),
     partnerRegistered: Boolean(row.partner_registered),
     partnerRegisteredAt: row.partner_registered_at || null,
+    leadInbox: Boolean(row.lead_inbox),
+    leadInboxAt: row.lead_inbox_at || null,
   };
 }
 
@@ -144,21 +146,37 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const owner = getVisibleCrmOwner(crmUser.email, req.query.owner);
     const pipelineId = String(req.query.pipelineId || "");
     const contactId = String(req.query.id || "");
+    const inbox = req.query.inbox === "1";
     let query = supabaseServer
       .from(tableName)
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (owner !== "all") {
-      query = query.eq("pipeline_owner", owner);
+    if (inbox && req.query.countOnly === "1") {
+      const { count, error: countError } = await supabaseServer
+        .from(tableName)
+        .select("id", { count: "exact", head: true })
+        .eq("lead_inbox", true);
+      if (countError) return handleSupabaseError(res, countError);
+      return res.status(200).json({ count: count || 0 });
     }
 
-    if (contactId) {
+    if (inbox) {
+      // Nowe leady (jeszcze nieprzypisane do lejka) – widoczne dla wszystkich w CRM.
+      query = query.eq("lead_inbox", true);
+    } else if (contactId) {
+      // Karta klienta: własne kontakty albo nowy lead z listy „Nowe leady”.
       query = query.eq("id", contactId);
-    } else if (pipelineId && pipelineId !== "default") {
-      query = query.eq("pipeline_id", pipelineId);
+      if (owner !== "all") query = query.or(`pipeline_owner.eq."${owner}",lead_inbox.eq.true`);
     } else {
-      query = query.is("pipeline_id", null);
+      // Lejek: bez nowych leadów (te czekają na liście „Nowe leady”).
+      if (owner !== "all") query = query.eq("pipeline_owner", owner);
+      query = query.eq("lead_inbox", false);
+      if (pipelineId && pipelineId !== "default") {
+        query = query.eq("pipeline_id", pipelineId);
+      } else {
+        query = query.is("pipeline_id", null);
+      }
     }
 
     const { data, error } = await query;
@@ -312,6 +330,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.high_potential = Boolean(req.body.highPotential);
     }
 
+    // „Przypisz do lejka” z listy Nowe leady: kontakt trafia do lejka wybranej osoby (admin) albo do własnego.
+    if (req.body?.takeLead === true) {
+      const requestedOwner = crmUser.isAdmin ? getVisibleCrmOwner(crmUser.email, req.body?.pipelineOwner) : crmUser.email;
+      payload.lead_inbox = false;
+      payload.pipeline_owner = requestedOwner === "all" ? crmUser.email : requestedOwner;
+      payload.pipeline_id = null;
+      payload.status = "Zakwalifikowano";
+    }
+
     if (typeof req.body?.partnerRegistered !== "undefined") {
       payload.partner_registered = Boolean(req.body.partnerRegistered);
       payload.partner_registered_at = req.body.partnerRegistered ? new Date().toISOString() : null;
@@ -399,7 +426,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       .eq("id", id);
 
     if (!crmUser.isAdmin) {
-      updateQuery = updateQuery.eq("pipeline_owner", crmUser.email);
+      updateQuery = updateQuery.or(`pipeline_owner.eq."${crmUser.email}",lead_inbox.eq.true`);
     }
 
     const { data, error } = await updateQuery.select("*").single();

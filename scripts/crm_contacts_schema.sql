@@ -110,3 +110,8 @@ where not exists (select 1 from public.crm_flags f where f.is_system and f.label
 -- „Zarejestrowano u partnera” (01.12.2026): osobny przełącznik zamiast flagi (karta klienta + checkbox na kafelku w lejku).
 alter table public.crm_contacts add column if not exists partner_registered boolean not null default false;
 alter table public.crm_contacts add column if not exists partner_registered_at timestamptz;
+
+-- „Nowe leady” (02.12.2026): leady z Lead Managera trafiają na osobną listę (/crm/leady), nie do lejka.
+alter table public.crm_contacts add column if not exists lead_inbox boolean not null default false;
+alter table public.crm_contacts add column if not exists lead_inbox_at timestamptz;
+create index if not exists crm_contacts_lead_inbox_idx on public.crm_contacts (lead_inbox) where lead_inbox;

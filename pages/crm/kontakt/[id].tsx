@@ -852,6 +852,22 @@ export default function CRMContactCardPage() {
                   );
                 })}
               </ol>
+              {contact.leadInbox ? (
+                <div className="crmInboxBanner">
+                  <span>
+                    <strong>Nowy lead</strong> – czeka na liście „Nowe leady”, nie ma go jeszcze w żadnym lejku.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const updated = await updateContact({ id: contact.id, takeLead: true });
+                      if (updated) window.dispatchEvent(new Event("crm-leads-changed"));
+                    }}
+                  >
+                    Przypisz do mojego lejka
+                  </button>
+                </div>
+              ) : null}
               <p className="crmStageCrumb">
                 {pipeline.name}
                 <span aria-hidden="true">→</span>
@@ -1877,6 +1893,28 @@ export default function CRMContactCardPage() {
           font-weight: 600;
           line-height: 1.15;
           margin: 0;
+        }
+        .crmInboxBanner {
+          align-items: center;
+          background: #fff8e6;
+          border: 1px solid #f3d58a;
+          border-radius: 8px;
+          color: #7a5a12;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          justify-content: space-between;
+          padding: 8px 12px;
+        }
+        .crmInboxBanner button {
+          background: #2f9e62;
+          border: 0;
+          border-radius: 6px;
+          color: #ffffff;
+          cursor: pointer;
+          font: inherit;
+          font-weight: 700;
+          padding: 6px 12px;
         }
         .crmDealName {
           align-items: center;

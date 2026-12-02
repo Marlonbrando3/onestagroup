@@ -9,7 +9,7 @@ import CrmWelcomeScreen from "./CrmWelcomeScreen";
 import { CrmAuthMessage, CrmGreeting, peekLoginGreeting, pickCrmAuthMessage } from "./greetings";
 
 type CrmLayoutProps = {
-  active: "contacts" | "add" | "pipeline" | "mailing" | "account" | "leadmanager" | "partners" | "chat";
+  active: "contacts" | "add" | "pipeline" | "leads" | "mailing" | "account" | "leadmanager" | "partners" | "chat";
   children: ReactNode;
   // Na telefonie: cały CRM mieści się w wysokości ekranu (lejek przewija się wewnątrz)
   fitScreen?: boolean;
@@ -72,6 +72,18 @@ function LeadManagerIcon() {
   );
 }
 
+function LeadsIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M4 13h4l1.5 3h5L16 13h4" />
+      <path d="M5.5 5h13L20 13v6H4v-6z" />
+    </svg>
+  );
+}
+
+// Liczba nowych leadów (do plakietki w menu) – zapamiętana między zakładkami.
+let leadsCountCache: number | null = null;
+
 function LogoutIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -98,6 +110,36 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   const [isCheckingAuth, setIsCheckingAuth] = useState(!cachedAllowed);
   const [isAdmin, setIsAdmin] = useState(crmAuthCache?.admin ?? false);
   const [isSuperadmin, setIsSuperadmin] = useState(crmAuthCache?.superadmin ?? false);
+  const [leadsCount, setLeadsCount] = useState<number | null>(leadsCountCache);
+
+  useEffect(() => {
+    let cancelled = false;
+    function refreshLeadsCount() {
+      supabase.auth.getSession().then(async ({ data }) => {
+        const token = data.session?.access_token;
+        if (!token || cancelled) return;
+        try {
+          const response = await fetch("/api/crm/contacts?inbox=1&countOnly=1", { headers: { Authorization: `Bearer ${token}` } });
+          const result = await response.json();
+          if (!cancelled && response.ok && typeof result.count === "number") {
+            leadsCountCache = result.count;
+            setLeadsCount(result.count);
+          }
+        } catch {
+          // plakietka pomocnicza
+        }
+      });
+    }
+    refreshLeadsCount();
+    const onChanged = () => refreshLeadsCount();
+    window.addEventListener("crm-leads-changed", onChanged);
+    const interval = window.setInterval(refreshLeadsCount, 60000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("crm-leads-changed", onChanged);
+      window.clearInterval(interval);
+    };
+  }, []);
   // Ekran sprawdzania dostępu: powitanie z logowania (jeśli przed chwilą) albo losowy żart „kto tam?”.
   const [authScreen, setAuthScreen] = useState<
     { kind: "login"; greeting: CrmGreeting; name: string } | { kind: "check"; message: CrmAuthMessage } | null
@@ -290,6 +332,16 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             <PipelineIcon />
             <span className="crmTooltip">Lejek</span>
           </Link>
+          <Link
+            aria-label={`Nowe leady${leadsCount ? ` (${leadsCount})` : ""}`}
+            className={`crmNavItem ${active === "leads" ? "active" : ""}`}
+            href="/crm/leady"
+            title="Nowe leady"
+          >
+            <LeadsIcon />
+            {leadsCount ? <span className="crmNavBadge">{leadsCount > 99 ? "99+" : leadsCount}</span> : null}
+            <span className="crmTooltip">Nowe leady</span>
+          </Link>
           {isAdmin ? (
             <Link
               aria-label="Mailing"
@@ -442,6 +494,25 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         :global(.crmLogout:focus-visible .crmTooltip) {
           opacity: 1;
           transform: translateY(-50%) translateX(0);
+        }
+
+        :global(.crmNavBadge) {
+          align-items: center;
+          background: #e5484d;
+          border: 2px solid #17202a;
+          border-radius: 999px;
+          color: #ffffff;
+          display: inline-flex;
+          font-size: 10px;
+          font-weight: 800;
+          height: 18px;
+          justify-content: center;
+          line-height: 1;
+          min-width: 18px;
+          padding: 0 4px;
+          position: absolute;
+          right: 4px;
+          top: 3px;
         }
 
         :global(.crmNavItem.active),

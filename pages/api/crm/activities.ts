@@ -107,7 +107,7 @@ async function canAccessContact(userEmail: string, contactId: string) {
     .from("crm_contacts")
     .select("id")
     .eq("id", contactId)
-    .eq("pipeline_owner", userEmail)
+    .or(`pipeline_owner.eq."${userEmail}",lead_inbox.eq.true`)
     .maybeSingle();
   return !error && Boolean(data);
 }
