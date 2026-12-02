@@ -281,7 +281,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           .crmBrandMark {
             align-items: center;
             background: #ffffff;
-            border-radius: 0 0 16px 16px;
+            border-radius: 0 0 8px 8px;
             box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
             display: flex;
             justify-content: center;
@@ -466,7 +466,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         .crmBrandMark {
           align-items: center;
           background: #ffffff;
-          border-radius: 0 0 16px 16px;
+          border-radius: 0 0 8px 8px;
           box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
           display: flex;
           justify-content: center;
@@ -605,7 +605,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
         @media (max-width: 900px) {
           .crmBrandMark {
-            border-radius: 0 0 12px 12px;
+            border-radius: 0 0 8px 8px;
             margin-top: -12px;
             padding: 11px 4px 9px;
             width: 50px;
