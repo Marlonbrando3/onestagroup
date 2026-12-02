@@ -348,12 +348,10 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           </div>
         </div>
         <Link
-          aria-label="Strefa agenta (otwiera się w nowej karcie)"
+          aria-label="Strefa agenta"
           className="crmAgentLink"
           href="/agent"
-          rel="noopener"
-          target="_blank"
-          title="Strefa agenta – tworzenie prezentacji (nowa karta)"
+          title="Strefa agenta – tworzenie prezentacji"
         >
           <AgentIcon />
           <span>

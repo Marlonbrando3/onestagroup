@@ -177,12 +177,10 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
 
       {hasCrm ? (
         <Link
-          aria-label="CRM (otwiera się w nowej karcie)"
+          aria-label="CRM"
           className="agentCrmLink"
           href="/crm"
-          rel="noopener"
-          target="_blank"
-          title="CRM – lejek i klienci (nowa karta)"
+          title="CRM – lejek i klienci"
         >
           <CrmIcon />
           <span>CRM</span>
