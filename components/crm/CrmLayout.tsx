@@ -347,6 +347,10 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             <span>Kontakty</span>
           </div>
         </div>
+        <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
+          <AgentIcon />
+          <span>Agent</span>
+        </Link>
         <nav className="crmNav">
           {isAdmin ? (
             <Link
@@ -436,10 +440,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             </Link>
           ) : null}
         </nav>
-        <Link aria-label="Przejdź do strefy agenta" className="crmAgentLink" href="/agent" title="Strefa agenta – wybór ofert i prezentacje">
-          <AgentIcon />
-          <span>Agent</span>
-        </Link>
         <button aria-label="Wyloguj" className="crmLogout" type="button" onClick={handleLogout} title="Wyloguj">
           <LogoutIcon />
           <span className="crmTooltip">Wyloguj</span>
@@ -612,6 +612,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           border: 1px solid rgba(255, 255, 255, 0.55);
           color: #5a300d;
           font: inherit;
+          margin-top: auto;
         }
 
         /* Wejście do strefy agenta – wyraźny kafelek z obramowaniem, nad przyciskiem wylogowania */
@@ -626,7 +627,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           display: flex;
           flex-direction: column;
           gap: 2px;
-          margin-top: auto;
           padding: 6px 4px 5px;
           text-decoration: none;
           width: 50px;
