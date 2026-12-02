@@ -123,7 +123,6 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
     <>
     <header className="agentTopbar">
       <div className="agentTopbarTitle">
-        <span>Strefa agenta</span>
         <h1>{active === "offers" ? "Stwórz prezentację" : active === "editor" ? "Edycja prezentacji" : "Prezentacje"}</h1>
       </div>
       <form className="agentSearch" role="search" onSubmit={searchPresentations}>
