@@ -160,6 +160,8 @@ export default function CrmLeadsPage() {
                 Ostatni lead przypisano: <strong>{getCrmUser(lastAssigned.leadAssignedTo || lastAssigned.pipelineOwner)?.label || lastAssigned.leadAssignedTo}</strong>
                 {" "}({lastAssigned.name}, {formatReceived(lastAssigned.leadAssignedAt).date})
               </p>
+            ) : !isLoading ? (
+              <p className="lastAssigned">Ostatni lead przypisano: <strong>jeszcze nikomu</strong></p>
             ) : null}
             <p>Wszystkie nowe zgłoszenia. Wybierz osobę i dodaj leada do jej lejka – na liście zostanie informacja, komu i kiedy go przypisano.</p>
           </div>

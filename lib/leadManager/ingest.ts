@@ -191,7 +191,7 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
       .limit(1);
     const lastEmail = lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
     const lastLabel = lastEmail ? crmUsers.find((user) => user.email === lastEmail)?.label || lastEmail : "";
-    if (lastLabel) lastAssignedNote = `Ostatni lead przypisano: ${lastLabel}`;
+    lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}` : "Ostatni lead przypisano: jeszcze nikomu";
   }
   await Promise.all(
     pushRecipients.map((email) =>
