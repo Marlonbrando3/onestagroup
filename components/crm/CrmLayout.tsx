@@ -118,7 +118,7 @@ function LogoutIcon() {
 let crmAuthCache: { email: string; admin: boolean; superadmin: boolean } | null = null;
 
 function canOpenSection(active: CrmLayoutProps["active"], admin: boolean, superadmin: boolean) {
-  if ((active === "mailing" || active === "partners" || active === "leads") && !admin) return false;
+  if ((active === "mailing" || active === "partners" || active === "leads" || active === "contacts") && !admin) return false;
   if ((active === "leadmanager" || active === "chat") && !superadmin) return false;
   return true;
 }
@@ -374,15 +374,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             </Link>
           ) : null}
           <Link
-            aria-label="Kontakty"
-            className={`crmNavItem ${active === "contacts" ? "active" : ""}`}
-            href="/crm/kontakty"
-            title="Kontakty"
-          >
-            <ContactsIcon />
-            <span className="crmTooltip">Kontakty</span>
-          </Link>
-          <Link
             aria-label="Lejek"
             className={`crmNavItem ${active === "pipeline" ? "active" : ""}`}
             href="/crm"
@@ -415,17 +406,6 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
               <span className="crmTooltip">Mailing</span>
             </Link>
           ) : null}
-          {isAdmin ? (
-            <Link
-              aria-label="Partnerzy"
-              className={`crmNavItem ${active === "partners" ? "active" : ""}`}
-              href="/crm/partnerzy"
-              title="Partnerzy (przekazywanie danych)"
-            >
-              <PartnersIcon />
-              <span className="crmTooltip">Partnerzy</span>
-            </Link>
-          ) : null}
           {isSuperadmin ? (
             <Link
               aria-label="Lead Manager"
@@ -446,6 +426,28 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             >
               <ChatIcon />
               <span className="crmTooltip">Czat ofertowy</span>
+            </Link>
+          ) : null}
+          {isAdmin ? (
+            <Link
+              aria-label="Partnerzy"
+              className={`crmNavItem ${active === "partners" ? "active" : ""}`}
+              href="/crm/partnerzy"
+              title="Partnerzy (przekazywanie danych)"
+            >
+              <PartnersIcon />
+              <span className="crmTooltip">Partnerzy</span>
+            </Link>
+          ) : null}
+          {isAdmin ? (
+            <Link
+              aria-label="Kontakty"
+              className={`crmNavItem ${active === "contacts" ? "active" : ""}`}
+              href="/crm/kontakty"
+              title="Kontakty"
+            >
+              <ContactsIcon />
+              <span className="crmTooltip">Kontakty</span>
             </Link>
           ) : null}
         </nav>

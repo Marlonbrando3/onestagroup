@@ -733,7 +733,7 @@ export default function CRMContactCardPage() {
   ];
 
   return (
-    <CrmLayout active="contacts">
+    <CrmLayout active="pipeline">
       {isPageLoading ? (
         <section className="crmSkeleton" aria-busy="true" aria-live="polite">
           <span className="crmSkeletonSr">Ładowanie kontaktu…</span>
