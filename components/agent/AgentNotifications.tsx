@@ -136,7 +136,14 @@ export default function AgentNotifications({ variant = "pill" }: { variant?: "pi
             : "relative flex h-10 items-center gap-2 rounded-full border border-[#d8d0c3] bg-white px-4 text-[10px] font-bold uppercase tracking-[0.09em] transition hover:border-[#182334]"
         }
       >
-        <FaBell aria-hidden="true" className={sidebar ? "h-[18px] w-[18px]" : unread ? "text-[#8e2430]" : ""} />
+        {sidebar ? (
+          <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="21">
+            <path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 2.5 7H3.5c.7-1 2.5-2.5 2.5-7" />
+            <path d="M10 19.5a2.2 2.2 0 0 0 4 0" />
+          </svg>
+        ) : (
+          <FaBell aria-hidden="true" className={unread ? "text-[#8e2430]" : ""} />
+        )}
         {sidebar ? <span className="agentTooltip">Powiadomienia</span> : <span className="hidden sm:inline">Powiadomienia</span>}
         {unread > 0 ? (
           <span

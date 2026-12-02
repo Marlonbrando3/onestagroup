@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { FaChartLine, FaLayerGroup, FaPlus, FaSignOutAlt } from "react-icons/fa";
+import { pickCrmGreeting, type CrmGreeting } from "@/components/crm/greetings";
 import { supabase } from "@/lib/supabaseClient";
 import { canAccessCrm } from "@/components/crm/users";
 import AgentNotifications from "@/components/agent/AgentNotifications";
@@ -12,29 +12,125 @@ type AgentHeaderProps = {
   active: "offers" | "presentations" | "editor";
 };
 
+// Ikony obrysowe – te same proporcje i grubość linii co w CRM.
+const iconProps = {
+  "aria-hidden": true,
+  fill: "none",
+  height: 21,
+  stroke: "currentColor",
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  strokeWidth: 2,
+  viewBox: "0 0 24 24",
+  width: 21,
+};
+
+function PlusIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect height="16" rx="3" width="16" x="4" y="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </svg>
+  );
+}
+
+function LayersIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z" />
+      <path d="m3.5 12 8.5 4.5 8.5-4.5" />
+      <path d="m3.5 16 8.5 4.5 8.5-4.5" />
+    </svg>
+  );
+}
+
+function CrmIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M4 19V5M4 19h16" />
+      <path d="m7.5 14.5 3.5-4 3 2.5 5-6" />
+    </svg>
+  );
+}
+
+function LogoutIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
+      <path d="M14 8l4 4-4 4" />
+      <path d="M18 12H9" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg {...iconProps} height={17} width={17}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </svg>
+  );
+}
+
 // Strefa agenta: pasek boczny w stylu CRM (pomarańczowy, logo ONE SARI na białej metce).
 // Na telefonie pasek jest u góry ekranu.
 export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const router = useRouter();
   const [hasCrm, setHasCrm] = useState(false);
+  const [greeting, setGreeting] = useState<CrmGreeting | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setHasCrm(canAccessCrm(data.session?.user?.email)));
+    supabase.auth.getSession().then(({ data }) => {
+      const email = data.session?.user?.email;
+      setHasCrm(canAccessCrm(email));
+      setGreeting(pickCrmGreeting(email || ""));
+    });
   }, []);
+
+  useEffect(() => {
+    if (router.pathname === "/agent/prezentacje" && typeof router.query.q === "string") setQuery(router.query.q);
+  }, [router.pathname, router.query.q]);
+
+  const firstName = String(agentName || "").trim().split(/\s+/)[0] || "";
+
+  function searchPresentations(event: React.FormEvent) {
+    event.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/agent/prezentacje?q=${encodeURIComponent(q)}` : "/agent/prezentacje");
+  }
 
   const logout = async () => {
     await supabase.auth.signOut();
     router.replace("/agentlogin");
   };
 
-  const initials = String(agentName || "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 
   return (
+    <>
+    <div className="agentTopbar">
+      <p className="agentGreeting">
+        {greeting && firstName ? (
+          <>
+            {greeting.before}
+            <strong>{greeting.title || firstName}</strong>
+            {greeting.after} <span aria-hidden="true">{greeting.emoji}</span>
+          </>
+        ) : (
+          <span className="agentGreetingPlaceholder">Strefa agenta</span>
+        )}
+      </p>
+      <form className="agentSearch" role="search" onSubmit={searchPresentations}>
+        <SearchIcon />
+        <input
+          aria-label="Szukaj prezentacji"
+          placeholder="Szukaj prezentacji: klient, nazwa…"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </form>
+    </div>
     <aside className="agentSidebar" aria-label="Strefa agenta">
       <Link aria-label="ONE SARI – strona główna strefy agenta" className="agentBrandMark" href="/agent">
         <Image alt="ONE SARI" height={15} priority src="/oneSARI-vertical.png" width={52} />
@@ -49,7 +145,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           target="_blank"
           title="CRM – lejek i klienci (nowa karta)"
         >
-          <FaChartLine aria-hidden="true" />
+          <CrmIcon />
           <span>CRM</span>
         </Link>
       ) : null}
@@ -57,7 +153,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
       <nav className="agentNav">
         <AgentNotifications variant="sidebar" />
         <Link aria-label="Stwórz prezentację" className={`agentNavItem ${active === "offers" ? "active" : ""}`} href="/agent">
-          <FaPlus aria-hidden="true" />
+          <PlusIcon />
           <span className="agentTooltip">Stwórz prezentację</span>
         </Link>
         <Link
@@ -65,20 +161,14 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           className={`agentNavItem ${active === "presentations" || active === "editor" ? "active" : ""}`}
           href="/agent/prezentacje"
         >
-          <FaLayerGroup aria-hidden="true" />
+          <LayersIcon />
           <span className="agentTooltip">Prezentacje</span>
         </Link>
       </nav>
 
       <div className="agentBottom">
-        {initials ? (
-          <span className="agentAvatar" title={agentName}>
-            {initials}
-            <span className="agentTooltip">{agentName}</span>
-          </span>
-        ) : null}
         <button aria-label="Wyloguj" className="agentNavItem agentLogout" type="button" onClick={logout}>
-          <FaSignOutAlt aria-hidden="true" />
+          <LogoutIcon />
           <span className="agentTooltip">Wyloguj</span>
         </button>
       </div>
@@ -140,8 +230,8 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         }
 
         .agentCrmLink svg {
-          height: 19px;
-          width: 19px;
+          height: 21px;
+          width: 21px;
         }
 
         .agentCrmLink span {
@@ -183,8 +273,8 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         }
 
         .agentNavItem svg {
-          height: 18px;
-          width: 18px;
+          height: 21px;
+          width: 21px;
         }
 
         .agentNavItem:hover,
@@ -204,7 +294,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
           border: 1px solid rgba(255, 255, 255, 0.55);
         }
 
-        .agentAvatar {
+        .agentAvatarUnused {
           align-items: center;
           background: rgba(255, 255, 255, 0.9);
           border-radius: 50%;
@@ -243,6 +333,70 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         .agentNavItem:focus-visible .agentTooltip,
         .agentAvatar:hover .agentTooltip {
           opacity: 1;
+        }
+
+        .agentTopbar {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px 20px;
+          justify-content: space-between;
+          margin: 0 auto;
+          max-width: 1600px;
+          padding: 18px 16px 0;
+        }
+
+        @media (min-width: 1024px) {
+          .agentTopbar {
+            padding: 20px 32px 0;
+          }
+        }
+
+        .agentGreeting {
+          color: #334155;
+          font-size: 18px;
+          margin: 0;
+        }
+
+        .agentGreeting strong {
+          color: #c2560c;
+        }
+
+        .agentGreetingPlaceholder {
+          color: #9b7a36;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+
+        .agentSearch {
+          align-items: center;
+          background: #ffffff;
+          border: 1px solid #ddd3c4;
+          border-radius: 999px;
+          color: #9a8f80;
+          display: flex;
+          gap: 8px;
+          height: 40px;
+          padding: 0 14px;
+          width: min(360px, 100%);
+        }
+
+        .agentSearch:focus-within {
+          border-color: #f3842b;
+          box-shadow: 0 0 0 3px rgba(243, 132, 43, 0.15);
+        }
+
+        .agentSearch input {
+          background: transparent;
+          border: 0;
+          color: #182334;
+          flex: 1;
+          font: inherit;
+          font-size: 13px;
+          min-width: 0;
+          outline: none;
         }
 
         .agentNotifPanel {
@@ -293,5 +447,6 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
         }
       `}</style>
     </aside>
+    </>
   );
 }

@@ -55,6 +55,10 @@ export default function AgentPresentationsPage() {
   const [agent, setAgent] = useState<AgentIdentity | null>(null);
   const [presentations, setPresentations] = useState<PresentationSummary[]>([]);
   const [search, setSearch] = useState("");
+  // Wyszukiwarka z górnego paska strefy agenta (?q=…)
+  useEffect(() => {
+    if (typeof router.query.q === "string") setSearch(router.query.q);
+  }, [router.query.q]);
   // Zakładki: prezentacje dla klientów / wzorce do czatu ofertowego
   const [kind, setKind] = useState<"client" | "template">("client");
   const [loading, setLoading] = useState(true);
