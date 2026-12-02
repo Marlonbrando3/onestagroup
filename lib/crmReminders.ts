@@ -1,4 +1,5 @@
 import { CRM_PUSH_TEST_USERS, sendCrmPush, sendCrmPushOnce } from "@/lib/crmPush";
+import { crmPushRecipients } from "@/lib/crmPushRecipients";
 import { supabaseServer } from "@/lib/supabaseClient";
 import { getCrmUserSettings } from "@/lib/crmUserSettings";
 import type { CrmNotificationSettings } from "@/components/crm/notificationSettings";
@@ -53,7 +54,7 @@ export async function runCrmReminders() {
   const contactIds = Array.from(new Set(planned.map((item) => item.contact_id)));
   const { data: contacts } = await supabaseServer
     .from("crm_contacts")
-    .select("id,name,pipeline_owner")
+    .select("id,name,pipeline_owner,lead_inbox")
     .in("id", contactIds);
   const contactById = new Map((contacts || []).map((row) => [row.id, row]));
   const settingsCache = new Map<string, CrmNotificationSettings>();
@@ -67,24 +68,23 @@ export async function runCrmReminders() {
   for (const activity of planned) {
     if (!activity.due_time || (activity.due_date !== now.date && activity.due_date !== tomorrow)) continue;
     const contact = contactById.get(activity.contact_id);
-    if (!contact?.pipeline_owner) continue;
-    const reminder = (await settingsFor(contact.pipeline_owner)).reminders[activity.type];
-    if (!reminder?.enabled) continue;
+    if (!contact) continue;
     const [hour, minute] = String(activity.due_time).split(":").map(Number);
     const dueMinutes = (activity.due_date === tomorrow ? 1440 : 0) + hour * 60 + minute;
     const diff = dueMinutes - now.minutes;
-    if (diff > reminder.minutesBefore || diff < -5) continue;
     const time = String(activity.due_time).slice(0, 5);
-    reminders += await sendCrmPushOnce(
-      `reminder:${activity.id}:${activity.due_date}:${time}`,
-      contact.pipeline_owner,
-      {
+    // Nowy (nieprzypisany) lead → administratorzy; klient w lejku → tylko właściciel.
+    for (const email of crmPushRecipients(contact)) {
+      const reminder = (await settingsFor(email)).reminders[activity.type];
+      if (!reminder?.enabled) continue;
+      if (diff > reminder.minutesBefore || diff < -5) continue;
+      reminders += await sendCrmPushOnce(`reminder:${activity.id}:${activity.due_date}:${time}:${email}`, email, {
         title: `${leadText(diff, time)}: ${activity.title}`,
         body: `${contact.name || "Klient"} · ${activity.type} · ${time}`,
         url: `/crm/kontakt/${activity.contact_id}`,
         tag: `reminder-${activity.id}`,
-      },
-    );
+      });
+    }
   }
 
   // 2. Poranne podsumowanie – o godzinie ustawionej przez daną osobę
@@ -138,14 +138,10 @@ export async function notifyPresentationActivity(
   if (!list || !contactId) return;
   const { data: contact } = await supabaseServer
     .from("crm_contacts")
-    .select("id,name,pipeline_owner")
+    .select("id,name,pipeline_owner,lead_inbox")
     .eq("id", contactId)
     .maybeSingle();
-  if (!contact?.pipeline_owner) return;
-  const presentationSettings = (await getCrmUserSettings(contact.pipeline_owner)).presentation;
-  const wanted =
-    type === "interest" ? presentationSettings.interest : type === "offer_view" ? presentationSettings.offerView : presentationSettings.open;
-  if (!wanted) return;
+  if (!contact) return;
   const name = contact.name || "Klient";
   const title =
     type === "interest"
@@ -157,11 +153,18 @@ export async function notifyPresentationActivity(
     type === "open"
       ? `Prezentacja: ${list.presentation_name || "bez nazwy"}`
       : offerTitle || `Prezentacja: ${list.presentation_name || "bez nazwy"}`;
-  await sendCrmPush(contact.pipeline_owner, {
-    title,
-    body,
-    url: `/crm/kontakt/${contact.id}`,
-    // Unikalny tag: każde wejście to osobne powiadomienie (iPhone przy tym samym tagu podmienia je po cichu).
-    tag: `presentation-${contact.id}-${Date.now()}`,
-  });
+  // Nowy (nieprzypisany) lead → administratorzy; klient w lejku → tylko właściciel. Każdy wg własnych ustawień.
+  for (const email of crmPushRecipients(contact)) {
+    const presentationSettings = (await getCrmUserSettings(email)).presentation;
+    const wanted =
+      type === "interest" ? presentationSettings.interest : type === "offer_view" ? presentationSettings.offerView : presentationSettings.open;
+    if (!wanted) continue;
+    await sendCrmPush(email, {
+      title,
+      body,
+      url: `/crm/kontakt/${contact.id}`,
+      // Unikalny tag: każde wejście to osobne powiadomienie (iPhone przy tym samym tagu podmienia je po cichu).
+      tag: `presentation-${contact.id}-${Date.now()}`,
+    });
+  }
 }

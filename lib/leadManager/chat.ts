@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabaseClient";
 import { sendCrmPush } from "@/lib/crmPush";
+import { crmPushRecipients } from "@/lib/crmPushRecipients";
 import { insertLmEvent, readLmTrackingToken } from "./tracking";
 import { hasTrackingConsent, recordConsent, TRACKING_CONSENT_WORDING } from "@/lib/consents";
 
@@ -135,7 +136,7 @@ async function contactFromToken(token: string) {
   if (!payload || payload.offerKey !== "chat") return null;
   const { data: contact } = await supabaseServer
     .from("crm_contacts")
-    .select("id,name,phone,note,pipeline_owner")
+    .select("id,name,phone,note,pipeline_owner,lead_inbox")
     .eq("id", payload.contactId)
     .maybeSingle();
   return contact ? { contact, leadId: payload.leadId } : null;
@@ -195,8 +196,8 @@ export async function recordChatOpen(token: string, cookieConsent: boolean) {
     title: "Otworzył(a) czat ofertowy z SMS-a",
     detail: "Link „wygeneruj oferty” z SMS-a powitalnego.",
   });
-  if (linked.contact.pipeline_owner) {
-    await sendCrmPush(linked.contact.pipeline_owner, {
+  for (const email of crmPushRecipients(linked.contact as any)) {
+    await sendCrmPush(email, {
       title: `💬 ${linked.contact.name || "Lead"} otworzył(a) czat ofertowy`,
       body: "Odpowiada na pytania o budżet i region.",
       url: `/crm/kontakt/${linked.contact.id}`,
@@ -282,8 +283,8 @@ export async function completeChat(token: string, answerIds: string[], trackingC
     }`,
   });
 
-  if (linked.contact.pipeline_owner) {
-    await sendCrmPush(linked.contact.pipeline_owner, {
+  for (const email of crmPushRecipients(linked.contact as any)) {
+    await sendCrmPush(email, {
       title: `🎯 ${contactName || "Lead"}: ${chosen.map((item) => item.answer).join(", ")}`,
       body: `Dostał(a) prezentację „${String(source.presentation_name || "").trim()}”`,
       url: `/crm/kontakt/${linked.contact.id}`,

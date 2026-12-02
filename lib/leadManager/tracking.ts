@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabaseClient";
 import { sendCrmPush } from "@/lib/crmPush";
+import { crmPushRecipients } from "@/lib/crmPushRecipients";
 import { hasTrackingConsent } from "@/lib/consents";
 
 // Linki śledzące z SMS-a (onesta.com.pl/r/<token> → /cbtop#lm=<token>) i aktywność leada na /cbtop.
@@ -195,7 +196,7 @@ export async function recordLmTrackingEvent(input: {
 
   const { data: contact } = await supabaseServer
     .from("crm_contacts")
-    .select("id,name,phone,pipeline_owner")
+    .select("id,name,phone,pipeline_owner,lead_inbox")
     .eq("id", payload.contactId)
     .maybeSingle();
   if (!contact) return null;
@@ -246,16 +247,18 @@ export async function recordLmTrackingEvent(input: {
   if (error) throw error;
 
   const pushText = LM_EVENT_PUSH[event];
-  if (pushText && contact.pipeline_owner) {
-    try {
-      await sendCrmPush(contact.pipeline_owner, {
-        title: `${event === "urgent_contact_request" ? "🚨 " : ""}${contact.name || "Lead"} ${pushText.replace(/^🚨 /, "")}`,
-        body: event === "urgent_contact_request" ? `Zadzwoń: ${contact.phone}` : copy[event].detail,
-        url: `/crm/kontakt/${contact.id}`,
-        tag: `lm-${contact.id}-${Date.now()}`,
-      });
-    } catch (pushError) {
-      console.error("lead manager tracking: push", pushError);
+  if (pushText) {
+    for (const email of crmPushRecipients(contact as any)) {
+      try {
+        await sendCrmPush(email, {
+          title: `${event === "urgent_contact_request" ? "🚨 " : ""}${contact.name || "Lead"} ${pushText.replace(/^🚨 /, "")}`,
+          body: event === "urgent_contact_request" ? `Zadzwoń: ${contact.phone}` : copy[event].detail,
+          url: `/crm/kontakt/${contact.id}`,
+          tag: `lm-${contact.id}-${Date.now()}`,
+        });
+      } catch (pushError) {
+        console.error("lead manager tracking: push", pushError);
+      }
     }
   }
   return {
