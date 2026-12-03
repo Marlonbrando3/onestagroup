@@ -1,0 +1,75 @@
+// Szybki wybór terminu: Dzisiaj / Jutro / Pojutrze – podstawia datę jednym kliknięciem.
+export function crmDateInDays(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const QUICK_DATES = [
+  { label: "Dzisiaj", days: 0 },
+  { label: "Jutro", days: 1 },
+  { label: "Pojutrze", days: 2 },
+];
+
+export function CrmQuickDates({
+  value,
+  onChange,
+  accent = "#3c61c4",
+}: {
+  value: string;
+  onChange: (date: string) => void;
+  accent?: string;
+}) {
+  return (
+    <div className="crmQuickDates" role="group" aria-label="Szybki wybór daty">
+      {QUICK_DATES.map((item) => {
+        const date = crmDateInDays(item.days);
+        const active = value === date;
+        return (
+          <button
+            aria-pressed={active}
+            className={active ? "active" : ""}
+            key={item.label}
+            type="button"
+            onClick={() => onChange(date)}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+      <style jsx>{`
+        .crmQuickDates {
+          display: inline-flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        button {
+          background: #ffffff;
+          border: 1px solid #d5d9de;
+          border-radius: 6px;
+          color: #3b3e45;
+          cursor: pointer;
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.2;
+          padding: 7px 11px;
+          white-space: nowrap;
+        }
+        button:hover {
+          background: #f4f6f8;
+          border-color: #b9bfc7;
+        }
+        button.active {
+          background: color-mix(in srgb, ${accent} 10%, #ffffff);
+          border-color: ${accent};
+          box-shadow: 0 0 0 1px ${accent};
+          color: ${accent};
+        }
+      `}</style>
+    </div>
+  );
+}

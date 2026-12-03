@@ -1,3 +1,4 @@
+import { CrmQuickDates } from "@/components/crm/CrmQuickDates";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -1176,6 +1177,7 @@ export default function CRMContactCardPage() {
                           </svg>
                         </span>
                         <div className="crmComposerWhen">
+                          <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
                           <input
                             aria-label="Data"
                             type="date"
@@ -1649,6 +1651,10 @@ export default function CRMContactCardPage() {
                   </svg>
                 </span>
                 <div className="crmComposerWhen">
+                  <CrmQuickDates
+                    value={activityEditForm.dueDate}
+                    onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
+                  />
                   <input
                     aria-label="Data"
                     type="date"
@@ -2343,6 +2349,7 @@ export default function CRMContactCardPage() {
           color: #1f7a48;
         }
         .crmComposerWhen {
+          align-items: center;
           display: flex;
           flex-wrap: wrap;
           gap: 8px;

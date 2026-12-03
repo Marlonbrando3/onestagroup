@@ -1,3 +1,4 @@
+import { CrmQuickDates } from "@/components/crm/CrmQuickDates";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -1997,6 +1998,11 @@ export default function CRMPipelinePage() {
                   onChange={(event) =>
                     setActivityForm({ ...activityForm, title: event.target.value })
                   }
+                />
+                <CrmQuickDates
+                  accent="#216e63"
+                  value={activityForm.dueDate}
+                  onChange={(dueDate) => setActivityForm({ ...activityForm, dueDate })}
                 />
                 <div className="crmPipelineActivityDate">
                   <input
