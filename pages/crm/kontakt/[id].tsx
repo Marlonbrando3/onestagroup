@@ -1184,10 +1184,19 @@ export default function CRMContactCardPage() {
                           />
                           <input
                             aria-label="Godzina"
+                            disabled={!form.dueTime}
                             type="time"
                             value={form.dueTime}
                             onChange={(event) => setForm({ ...form, dueTime: event.target.value })}
                           />
+                          <label className="crmNoTime">
+                            <input
+                              checked={!form.dueTime}
+                              type="checkbox"
+                              onChange={(event) => setForm({ ...form, dueTime: event.target.checked ? "" : crmNowTime() })}
+                            />
+                            Bez godziny
+                          </label>
                         </div>
                       </div>
                       <div className="crmComposerRow">
@@ -1648,10 +1657,21 @@ export default function CRMContactCardPage() {
                   />
                   <input
                     aria-label="Godzina"
+                    disabled={!activityEditForm.dueTime}
                     type="time"
                     value={activityEditForm.dueTime}
                     onChange={(event) => setActivityEditForm({ ...activityEditForm, dueTime: event.target.value })}
                   />
+                  <label className="crmNoTime">
+                    <input
+                      checked={!activityEditForm.dueTime}
+                      type="checkbox"
+                      onChange={(event) =>
+                        setActivityEditForm({ ...activityEditForm, dueTime: event.target.checked ? "" : crmNowTime() })
+                      }
+                    />
+                    Bez godziny
+                  </label>
                 </div>
               </div>
               <div className="crmComposerRow">
@@ -2332,6 +2352,32 @@ export default function CRMContactCardPage() {
         }
         .crmComposerWhen input[type="time"] {
           min-width: 110px;
+        }
+        .crmComposerWhen input[type="time"]:disabled {
+          background: #f4f6f8;
+          color: #a0a6ad;
+        }
+        .crmNoTime {
+          align-items: center;
+          color: #3b3e45;
+          cursor: pointer;
+          display: inline-flex;
+          font-size: 13px;
+          font-weight: 600;
+          gap: 7px;
+          user-select: none;
+          white-space: nowrap;
+        }
+        .crmComposerWhen .crmNoTime input {
+          accent-color: #3c61c4;
+          appearance: auto;
+          background: none;
+          border: 0;
+          height: 16px;
+          margin: 0;
+          min-width: 0;
+          padding: 0;
+          width: 16px;
         }
         .crmComposerNote {
           background: #fff8d8;

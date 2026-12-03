@@ -2007,12 +2007,24 @@ export default function CRMPipelinePage() {
                     }
                   />
                   <input
+                    aria-label="Godzina"
+                    disabled={!activityForm.dueTime}
                     type="time"
                     value={activityForm.dueTime}
                     onChange={(event) =>
                       setActivityForm({ ...activityForm, dueTime: event.target.value })
                     }
                   />
+                  <label className="crmPipelineNoTime">
+                    <input
+                      checked={!activityForm.dueTime}
+                      type="checkbox"
+                      onChange={(event) =>
+                        setActivityForm({ ...activityForm, dueTime: event.target.checked ? "" : crmNowTime() })
+                      }
+                    />
+                    Bez godziny
+                  </label>
                 </div>
                 <textarea
                   placeholder="Notatka, opis, ustalenia..."
@@ -4382,9 +4394,37 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityDate {
+          align-items: center;
           display: grid;
           gap: 8px;
-          grid-template-columns: 1fr 120px;
+          grid-template-columns: 1fr 110px auto;
+        }
+
+        .crmPipelineActivityDate input[type="time"]:disabled {
+          color: #a0a6ad;
+        }
+
+        .crmPipelineNoTime {
+          align-items: center;
+          color: #3b3e45;
+          cursor: pointer;
+          display: inline-flex;
+          font-size: 12px;
+          font-weight: 600;
+          gap: 6px;
+          white-space: nowrap;
+        }
+
+        .crmPipelineActivityForm .crmPipelineNoTime input {
+          accent-color: #216e63;
+          appearance: auto;
+          background: none;
+          border: 0;
+          height: 15px;
+          margin: 0;
+          min-height: 0;
+          padding: 0;
+          width: 15px;
         }
 
         .crmPipelineActivityForm button {
