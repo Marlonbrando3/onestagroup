@@ -1126,7 +1126,8 @@ export default function CRMPipelinePage() {
       type: activity.type,
       title: activity.title,
       dueDate: activity.dueDate || today,
-      dueTime: activity.dueTime ? activity.dueTime.slice(0, 5) : "",
+      // Przy edycji godzina ustawia się na bieżącą (data zostaje z zadania)
+      dueTime: crmNowTime(),
       note: activity.note || "",
       completed: activity.status === "done",
     });
