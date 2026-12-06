@@ -104,6 +104,13 @@ export function parseMetaFieldData(fieldData: MetaField[]) {
     const values = (field.values || []).map(String).map(answerValue).filter(Boolean);
     return values.length ? [{ label: answerLabel(field.name), values }] : [];
   });
+  // Pełne imię i nazwisko (pole Meta, wypełniane z profilu) idzie na nazwę szansy,
+  // a imię wpisane osobno przez klienta – do odpowiedzi z ankiety.
+  const fullName = first(fields, NAME_FULL);
+  const typedFirstName = first(fields, NAME_FIRST);
+  if (fullName && typedFirstName && typedFirstName.toLocaleLowerCase("pl-PL") !== fullName.toLocaleLowerCase("pl-PL")) {
+    formAnswers.unshift({ label: "Imię podane w formularzu", values: [typedFirstName] });
+  }
   return { name, phone: first(fields, PHONE), email: first(fields, EMAIL), formAnswers };
 }
 
