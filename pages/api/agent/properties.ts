@@ -50,7 +50,11 @@ export default async function handler(
   const province = queryText(req.query.province);
   const regions = queryList(req.query.regions);
   const towns = queryList(req.query.towns);
-  const type = queryText(req.query.type);
+  // Typy nieruchomości – wiele naraz (?type=Villa&type=Bungalow); „all” = bez filtra.
+  const types = queryList(req.query.type)
+    .map(safeSearchValue)
+    .filter((item) => item && item !== "all")
+    .slice(0, 20);
   const market = queryText(req.query.market);
   const bedsMin = queryNumber(req.query.bedsMin);
   const priceMin = queryNumber(req.query.priceMin);
@@ -90,7 +94,8 @@ export default async function handler(
     const conditions = agentLocationConditions(regions, towns);
     if (conditions.length) query = query.or(conditions.join(","));
   }
-  if (type && type !== "all") query = query.ilike("type", type);
+  if (types.length === 1) query = query.ilike("type", types[0]);
+  else if (types.length > 1) query = query.or(types.map((item) => `type.ilike."${item}"`).join(","));
   if (market === "primary") query = query.eq("new_build", true);
   if (market === "secondary") query = query.eq("new_build", false);
   if (bedsMin !== null && bedsMin > 0) query = query.gte("beds", bedsMin);

@@ -22,6 +22,7 @@ import { HomeMontserratSans } from "@/fonts/homeFonts";
 import { AgentOffer, agentOfferLabel } from "@/lib/agentOffers";
 import { supabase } from "@/lib/supabaseClient";
 import LocationMultiSelect, { type AgentCoast } from "@/components/agent/LocationMultiSelect";
+import TypeMultiSelect from "@/components/agent/TypeMultiSelect";
 
 type AgentIdentity = {
   id: string;
@@ -35,7 +36,7 @@ type Filters = {
   country: string;
   regions: string[];
   towns: string[];
-  type: string;
+  type: string[];
   market: string;
   bedsMin: string;
   priceMin: string;
@@ -50,7 +51,7 @@ const emptyFilters: Filters = {
   country: "all",
   regions: [],
   towns: [],
-  type: "all",
+  type: [],
   market: "all",
   bedsMin: "",
   priceMin: "",
@@ -345,9 +346,11 @@ export default function AgentPage() {
                   towns={filters.towns}
                   onChange={(next) => setFilters((current) => ({ ...current, ...next }))}
                 />
-                <select value={filters.type} onChange={(event) => setFilters((current) => ({ ...current, type: event.target.value }))} className="agentFilterInput">
-                  <option value="all">Wszystkie typy</option>{typeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
+                <TypeMultiSelect
+                  options={typeOptions}
+                  value={filters.type}
+                  onChange={(type) => setFilters((current) => ({ ...current, type }))}
+                />
                 <select value={filters.market} onChange={(event) => setFilters((current) => ({ ...current, market: event.target.value }))} className="agentFilterInput">
                   <option value="all">Każdy rynek</option><option value="primary">Rynek pierwotny</option><option value="secondary">Rynek wtórny</option>
                 </select>
