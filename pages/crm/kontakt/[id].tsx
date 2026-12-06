@@ -253,6 +253,9 @@ export default function CRMContactCardPage() {
     return result;
   }
 
+  // Wejście w kartę gasi sygnał prezentacji; ten stan pozwala zapalić go ponownie.
+  const [presentationSignalOn, setPresentationSignalOn] = useState(false);
+
   async function loadContactPresentations(markSeen = false) {
     if (!contactId) return;
     try {
@@ -820,6 +823,18 @@ export default function CRMContactCardPage() {
                     onTogglePartnerRegistered={(partnerRegistered) => updateContact({ id: contact.id, partnerRegistered })}
                     onChangeFlags={(flagIds) => updateContact({ id: contact.id, flagIds })}
                     onToggleHighPotential={(highPotential) => updateContact({ id: contact.id, highPotential })}
+                    presentationSignal={
+                      contact.lastPresentationEventAt
+                        ? {
+                            active: presentationSignalOn,
+                            onToggle: async (value) => {
+                              setPresentationSignalOn(value);
+                              const updated = await updateContact({ id: contact.id, presentationSignal: value });
+                              if (!updated) setPresentationSignalOn(!value);
+                            },
+                          }
+                        : undefined
+                    }
                   />
                 </div>
                 <div className="crmDealHeaderRight">

@@ -187,6 +187,7 @@ export function CrmFlagPicker({
   onChangeFlags,
   onToggleHighPotential,
   onTogglePartnerRegistered,
+  presentationSignal,
 }: {
   flagIds: string[];
   highPotential: boolean;
@@ -195,6 +196,8 @@ export function CrmFlagPicker({
   onChangeFlags: (flagIds: string[]) => void;
   onToggleHighPotential: (value: boolean) => void;
   onTogglePartnerRegistered: (value: boolean) => void;
+  // Tylko gdy klient ma aktywność w prezentacji – pozwala ponownie zapalić sygnał w lejku.
+  presentationSignal?: { active: boolean; onToggle: (value: boolean) => void };
 }) {
   const { flags, userEmail, error, createFlag, deleteFlag } = useCrmFlags();
   const [isOpen, setIsOpen] = useState(false);
@@ -280,6 +283,23 @@ export function CrmFlagPicker({
         </svg>
         Wysoki potencjał
       </button>
+
+      {presentationSignal ? (
+        <button
+          aria-pressed={presentationSignal.active}
+          className={`crmSignalToggle ${presentationSignal.active ? "on" : ""}`}
+          title={
+            presentationSignal.active
+              ? "Sygnał świeci w lejku – kliknij, aby go wyłączyć"
+              : "Zapal ponownie w lejku sygnał „klient oglądał prezentację”"
+          }
+          type="button"
+          onClick={() => presentationSignal.onToggle(!presentationSignal.active)}
+        >
+          <span className="crmSignalDot" aria-hidden="true" />
+          {presentationSignal.active ? "Sygnał prezentacji włączony" : "Włącz ponownie sygnał prezentacji"}
+        </button>
+      ) : null}
 
       {assigned.map((flag) => (
         <span className="crmFlagTag" key={flag.id} style={{ background: flag.color }}>
@@ -408,6 +428,51 @@ export function CrmFlagPicker({
         .crmFlagAdd:hover {
           border-color: #9aa3ae;
           color: #21232c;
+        }
+        .crmSignalToggle {
+          align-items: center;
+          background: #ffffff;
+          border: 1px solid #d5d9df;
+          border-radius: 999px;
+          color: #4b5563;
+          cursor: pointer;
+          display: inline-flex;
+          font-size: 12px;
+          font-weight: 600;
+          gap: 7px;
+          height: 28px;
+          padding: 0 11px 0 9px;
+        }
+        .crmSignalToggle:hover {
+          border-color: #9aa3ae;
+          color: #21232c;
+        }
+        .crmSignalDot {
+          background: #b9bfc7;
+          border-radius: 999px;
+          height: 8px;
+          width: 8px;
+        }
+        .crmSignalToggle.on {
+          background: #eef2fc;
+          border-color: #3c61c4;
+          color: #2b4fae;
+        }
+        .crmSignalToggle.on .crmSignalDot {
+          animation: crmSignalToggleSiren 2.8s ease-in-out infinite;
+          background: #3c61c4;
+          box-shadow: 0 0 6px 1px rgba(60, 97, 196, 0.55);
+        }
+        @keyframes crmSignalToggleSiren {
+          0%,
+          100% {
+            background: #3c61c4;
+            box-shadow: 0 0 6px 1px rgba(60, 97, 196, 0.55);
+          }
+          50% {
+            background: #e5484d;
+            box-shadow: 0 0 6px 1px rgba(229, 72, 77, 0.55);
+          }
         }
         .crmPartnerToggle {
           align-items: center;

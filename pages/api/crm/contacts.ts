@@ -358,7 +358,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Same flagi / „wysoki potencjał” nie są kontaktem z klientem – nie przesuwamy daty ostatniego kontaktu.
-    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered"]);
+    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal"]);
     const isFlagOnly = Object.keys(req.body || {}).every((key) => flagOnlyKeys.has(key));
     const payload: Record<string, string | number | boolean | string[] | null> = isFlagOnly
       ? {}
@@ -386,6 +386,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.lead_assigned_to = payload.pipeline_owner;
       payload.pipeline_id = null;
       payload.status = "Zakwalifikowano";
+    }
+
+    // Ponowne włączenie sygnału „klient oglądał prezentację” (gaśnie po wejściu w kartę).
+    if (typeof req.body?.presentationSignal !== "undefined") {
+      payload.presentation_seen_at = req.body.presentationSignal ? null : new Date().toISOString();
     }
 
     if (typeof req.body?.partnerRegistered !== "undefined") {
@@ -487,7 +492,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return handleSupabaseError(res, error);
     }
 
-    return res.status(200).json({ contact: mapContact(data) });
+    return res.status(200).json({ contact: { ...mapContact(data), presentationSeenAt: data.presentation_seen_at || null } });
   }
 
   if (req.method === "DELETE") {
