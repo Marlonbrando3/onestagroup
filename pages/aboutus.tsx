@@ -113,7 +113,7 @@ export default function AboutUs() {
                   Ludzie, którzy prowadzą Cię <em>przez zakup w&nbsp;Hiszpanii</em>
                 </h1>
                 <p className={hero.claim}>
-                  Polska spółka z biurami we Wrocławiu, Opolu i San Javier oraz biurem partnerskim w Esteponie. Pomagamy podjąć dobrą
+                  Polska spółka z biurami we Wrocławiu, Opolu, San Javier i Esteponie. Pomagamy podjąć dobrą
                   decyzję — i bezpiecznie ją przeprowadzić.
                 </p>
                 <div className={hero.actions}>
@@ -174,7 +174,7 @@ export default function AboutUs() {
               </p>
               <p>
                 Skupiamy się na hiszpańskim wybrzeżu — Costa Blanca, Costa Cálida, Costa del Sol
-                i Costa de Almería. Własne biuro w San Javier i biuro partnerskie w Esteponie pozwalają nam oglądać inwestycje,
+                i Costa de Almería. Własne biura w San Javier i Esteponie pozwalają nam oglądać inwestycje,
                 znać okolice i być na miejscu, gdy klient przylatuje na prezentacje.
               </p>
             </div>

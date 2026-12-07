@@ -392,7 +392,7 @@ export default function FirstView() {
               </h3>
               <p className="mt-5 max-w-2xl text-base leading-7 text-[#d9e1ec]">
                 Najwięcej naszych klientów kupuje na hiszpańskim wybrzeżu. Mamy
-                biuro w San Javier i biuro partnerskie w Esteponie, prowadzimy cały zakup po polsku — od
+                biura w San Javier i Esteponie, prowadzimy cały zakup po polsku — od
                 selekcji ofert i prezentacji na miejscu po odbiór kluczy — a
                 kupujący nie płaci nam prowizji.
               </p>

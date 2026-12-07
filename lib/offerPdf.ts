@@ -584,7 +584,7 @@ export async function createOfferPdf({ offer, contact, publicUrl }: PdfInput) {
   font(10, false, "#d9e1ec");
   doc.text(`·   ${contact.email || "biuro@onesta.com.pl"}`, MARGIN + 8 + phoneW + 3, y + 29);
   font(8, false, "#aeb9c8");
-  doc.text("Biura: Opole  ·  San Javier (Costa Blanca)  ·  Estepona – biuro partnerskie (Costa del Sol)  ·  onesta.com.pl", MARGIN + 8, y + 35);
+  doc.text("Biura: Opole  ·  San Javier (Costa Blanca)  ·  Estepona (Costa del Sol)  ·  onesta.com.pl", MARGIN + 8, y + 35);
   if (publicUrl) {
     const label = "Zobacz ofertę online";
     font(9, true, INK);
