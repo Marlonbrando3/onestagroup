@@ -132,12 +132,24 @@ type SearchState = {
 };
 
 const SEARCH_TYPES = PROPERTY_TYPES.filter((type) => type.seoEnabled);
-const typeSlugs = (value: string) => {
-  const values = new Set(value.split(",").filter(Boolean).map((item) => item.toLowerCase()));
-  return SEARCH_TYPES.filter((type) => type.dbValues.every((item) => values.has(item.toLowerCase()))).map((type) => type.slug);
-};
+// W stanie wyszukiwarki trzymamy wybrane typy (slugi), w adresie – wartości z bazy.
+// „Dom” obejmuje też wille i domy szeregowe, ale każdy checkbox zaznacza się osobno.
+const typeSlugs = (value: string) => value.split(",").filter((slug) => SEARCH_TYPES.some((type) => type.slug === slug));
 const typeValue = (slugs: string[]) =>
-  SEARCH_TYPES.filter((type) => slugs.includes(type.slug)).flatMap((type) => type.dbValues).join(",");
+  [...new Set(SEARCH_TYPES.filter((type) => slugs.includes(type.slug)).flatMap((type) => type.dbValues))].join(",");
+// Adres → typy: najpierw typy o najszerszym zakresie, każdy „zużywa” swoje wartości.
+function slugsFromValues(values: string[]) {
+  const left = new Set(values.map((value) => value.toLowerCase()));
+  const picked: string[] = [];
+  for (const type of [...SEARCH_TYPES].sort((a, b) => b.dbValues.length - a.dbValues.length)) {
+    const own = type.dbValues.map((value) => value.toLowerCase());
+    if (own.every((value) => left.has(value))) {
+      picked.push(type.slug);
+      own.forEach((value) => left.delete(value));
+    }
+  }
+  return SEARCH_TYPES.filter((type) => picked.includes(type.slug)).map((type) => type.slug);
+}
 
 /** Typ nieruchomości: rozwijana lista z checkboxami (wiele typów naraz). */
 function TypePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
@@ -155,7 +167,7 @@ function TypePicker({ value, onChange }: { value: string; onChange: (value: stri
   const labels = SEARCH_TYPES.filter((type) => selected.includes(type.slug)).map((type) => type.label.pl);
   const summary = labels.length ? labels.slice(0, 2).join(", ") + (labels.length > 2 ? ` +${labels.length - 2}` : "") : "Każdy typ";
   const toggle = (slug: string) =>
-    onChange(typeValue(selected.includes(slug) ? selected.filter((item) => item !== slug) : [...selected, slug]));
+    onChange((selected.includes(slug) ? selected.filter((item) => item !== slug) : [...selected, slug]).join(","));
   return (
     <div ref={root} className={styles.select}>
       <button type="button" className={styles.pickerButton} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -176,7 +188,7 @@ function TypePicker({ value, onChange }: { value: string; onChange: (value: stri
           </div>
         </div>
       )}
-      <input type="hidden" name="type" value={value} disabled={!value} />
+      <input type="hidden" name="type" value={typeValue(selected)} disabled={!selected.length} />
     </div>
   );
 }
@@ -216,10 +228,7 @@ function stateFromUrl(asPath: string): SearchState {
   }
   // Typy: wiele naraz (?type=Apartment,Bungalow) – zaznaczony typ to ten, którego wszystkie wartości są w adresie.
   const single = typeForQuery(query.type);
-  const typeValues = new Set(csv(query.type).map((value) => value.toLowerCase()));
-  const pickedTypes = SEARCH_TYPES.filter((item) =>
-    single ? item.slug === single.slug : item.dbValues.every((value) => typeValues.has(value.toLowerCase())),
-  );
+  const pickedTypes = single?.seoEnabled ? [single.slug] : slugsFromValues(csv(query.type));
   const priceMin = first(query.priceMin);
   const priceMax = first(query.priceMax);
   const market = first(query.market);
@@ -228,7 +237,7 @@ function stateFromUrl(asPath: string): SearchState {
     town: first(query.town),
     city,
     market: ["true", "false"].includes(market) ? market : "",
-    type: pickedTypes.flatMap((item) => item.dbValues).join(","),
+    type: pickedTypes.join(","),
     beds: first(query.bedsMin) || first(query.beds),
     bedsMax: first(query.bedsMax),
     price: priceMin || priceMax ? `${priceMin}-${priceMax}` : "",
@@ -279,7 +288,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
       region: current.region,
       location: current.city,
       town: PROVINCE_REGIONS.includes(current.region) ? current.town : "",
-      type: current.type,
+      type: typeValue(typeSlugs(current.type)),
       priceMin: min,
       priceMax: max,
       market: current.market,
