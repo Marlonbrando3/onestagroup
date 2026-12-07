@@ -166,7 +166,7 @@
   padding: 10px 10px 6px;
   border-radius: 26px;
   background: #fff;
-  box-shadow: 0 30px 70px #0a162a59;
+  box-shadow: 0 12px 30px #0a162a2e;
 }
 .markets { display: inline-flex; gap: 4px; margin: 0 0 10px; padding: 4px; border: 0; border-radius: 999px; background: #f1ede5; }
 .markets label {
