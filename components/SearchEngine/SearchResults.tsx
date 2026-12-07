@@ -134,7 +134,7 @@ export default function SearchResults(props: any) {
           </a>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {loader
           ? Array.from({ length: 6 }).map((_, i) => (
               <PropertyCardSkeleton key={`sk-${i}`} />

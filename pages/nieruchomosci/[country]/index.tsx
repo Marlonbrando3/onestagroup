@@ -440,12 +440,13 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   const page = Number(rawPage || 1);
   if (
     !Number.isSafeInteger(page) ||
-    page > Math.floor(Number.MAX_SAFE_INTEGER / 21)
+    page > Math.floor(Number.MAX_SAFE_INTEGER / 24)
   )
     return { notFound: true };
   if (!validFilters(filterQuery)) return { notFound: true };
 
-  const limit = 21;
+  // 24 = pełne wiersze przy 2, 3 i 4 ofertach w rzędzie.
+  const limit = 24;
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
