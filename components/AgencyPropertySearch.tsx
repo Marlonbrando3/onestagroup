@@ -247,7 +247,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
   }
 
   // Licznik „Znaleziono N ogłoszeń” – odświeżany przy każdej zmianie filtrów (z opóźnieniem 300 ms).
-  const countUrl = destinationFor(state, false);
+  const countUrl = destinationFor(state, true);
   const [count, setCount] = useState<number | null>(null);
   const [counting, setCounting] = useState(false);
   useEffect(() => {

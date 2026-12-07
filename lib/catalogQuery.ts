@@ -56,7 +56,7 @@ export function validFilters(query: Record<string, any>) {
       return false;
     if (
       key === "sort" &&
-      !["recommended", "price_asc", "price_desc"].includes(value)
+      !["recommended", "price_asc", "price_desc", "primary_price_asc", "secondary_price_asc"].includes(value)
     )
       return false;
     if (["market", "pool"].includes(key) && !["true", "false"].includes(value))
@@ -157,6 +157,9 @@ export function applyCatalogFilters<Q extends any>(
   const seaMax = Number(filterQuery.seaMax);
   if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
     query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
+  // Sortowanie „Tylko rynek pierwotny / wtórny – od najniższej ceny” zawęża też rynek.
+  if (filterQuery.sort === "primary_price_asc") query = query.eq("new_build", true);
+  if (filterQuery.sort === "secondary_price_asc") query = query.eq("new_build", false);
   if (filterQuery.town) {
     const names = String(filterQuery.town).split("|").map((name) => name.trim()).filter(Boolean).slice(0, 10);
     if (names.length) query = query.in("town", names);

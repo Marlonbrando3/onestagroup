@@ -467,7 +467,8 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   let query = filtered;
 
   // Rank the full filtered result set before pagination.
-  if (sort !== "price_asc" && sort !== "price_desc") {
+  const priceSort = ["price_asc", "price_desc", "primary_price_asc", "secondary_price_asc"].includes(String(sort));
+  if (!priceSort) {
     query = query.order("onesta_featured", {
       ascending: false,
       nullsFirst: false,

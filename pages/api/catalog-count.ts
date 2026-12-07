@@ -16,7 +16,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!route || !country) return res.status(400).json({ error: "Nieznany katalog." });
   const query = queryFromUrl(url);
   delete query.page;
-  delete query.sort;
+  // Sortowanie zostaje: „Tylko rynek pierwotny/wtórny” zmienia liczbę ofert.
   const filterQuery = effectiveCatalogQuery(route, query);
   if (!validFilters(filterQuery)) return res.status(400).json({ error: "Nieprawidłowe filtry." });
   const regionScope = route.region ? findRegion(route.region) : undefined;

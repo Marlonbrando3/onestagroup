@@ -34,7 +34,8 @@ export default function SearchResults(props: any) {
   useEffect(() => {
     if (router.isReady) {
       const sortParam =
-        router.query.sort === "price_asc" || router.query.sort === "price_desc"
+        typeof router.query.sort === "string" &&
+        ["price_asc", "price_desc", "primary_price_asc", "secondary_price_asc"].includes(router.query.sort)
           ? router.query.sort
           : "recommended";
       setSort(sortParam);
@@ -108,6 +109,12 @@ export default function SearchResults(props: any) {
             </option>
             <option value="price_desc">
               {isEn ? "Highest price first" : "Od najwyższej ceny"}
+            </option>
+            <option value="primary_price_asc">
+              {isEn ? "New builds only – lowest price" : "Tylko rynek pierwotny – od najniższej ceny"}
+            </option>
+            <option value="secondary_price_asc">
+              {isEn ? "Resale only – lowest price" : "Tylko rynek wtórny – od najniższej ceny"}
             </option>
           </select>
         </div>
