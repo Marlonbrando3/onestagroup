@@ -23,6 +23,7 @@ import {
 } from "@/lib/propertyNavigation";
 import { loadLive } from "@/components/PropertiesNavigation";
 import styles from "@/styles/polishAgencyHero.module.css";
+import { AMENITIES, parseAmenities } from "@/lib/amenities";
 
 // Rynek i odległość od morza są w „Więcej filtrów”; domyślnie pokazujemy wszystkie oferty.
 const MARKETS = [
@@ -51,7 +52,7 @@ const PRICE_RANGES = [
   { value: "1000000-", label: "powyżej 1 mln €" },
 ];
 
-const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "pool"];
+const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "amenities"];
 
 const coastId = (regionSlug: string) => regionSlug.replace(/-/g, "_");
 const fallbackTowns = () =>
@@ -81,7 +82,7 @@ type SearchState = {
   beds: string;
   price: string;
   baths: string;
-  pool: string;
+  amenities: string[];
   sea: string;
 };
 
@@ -120,12 +121,13 @@ function stateFromUrl(asPath: string): SearchState {
     beds: first(query.bedsMin) || first(query.beds),
     price: priceMin || priceMax ? `${priceMin}-${priceMax}` : "",
     baths: first(query.bathsMin) || first(query.baths),
-    pool: first(query.pool),
+    // Stary parametr ?pool=true to teraz udogodnienie „Basen”.
+    amenities: parseAmenities([...csv(query.amenities), ...(first(query.pool) === "true" ? ["pool"] : [])]),
     sea: first(query.seaMax),
   };
 }
 
-const EMPTY: SearchState = { region: "", city: "", market: "", type: "", beds: "", price: "", baths: "", pool: "", sea: "" };
+const EMPTY: SearchState = { region: "", city: "", market: "", type: "", beds: "", price: "", baths: "", amenities: [], sea: "" };
 
 type Props = {
   /** Catalogue pages: start from the filters in the current URL instead of the defaults. */
@@ -145,7 +147,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
   useEffect(() => setState(fromUrl), [fromUrl]);
   const set = (patch: Partial<SearchState>) => setState((current) => ({ ...current, ...patch }));
   const { region, city, market, price } = state;
-  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.pool || fromUrl.market || fromUrl.sea));
+  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.amenities.length || fromUrl.market || fromUrl.sea));
   const [priceMin, priceMax] = price ? price.split("-") : ["", ""];
   const customPrice = price && !PRICE_RANGES.some((range) => range.value === price);
   // The town from the current URL stays selectable even when it is outside the list.
@@ -322,17 +324,27 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={styles.field}>
-            <span>Basen</span>
-            <div className={styles.select}>
-              <select name="pool" value={state.pool} onChange={(event) => set({ pool: event.target.value })}>
-                <option value="">Bez znaczenia</option>
-                <option value="true">Z basenem</option>
-                <option value="false">Bez basenu</option>
-              </select>
-              <FiChevronDown aria-hidden="true" />
+          <fieldset className={styles.amenities}>
+            <legend>Udogodnienia</legend>
+            <div>
+              {AMENITIES.map(({ id, label }) => {
+                const checked = state.amenities.includes(id);
+                return (
+                  <label key={id} className={checked ? styles.amenityActive : undefined}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        set({ amenities: checked ? state.amenities.filter((item) => item !== id) : [...state.amenities, id] })
+                      }
+                    />
+                    {label}
+                  </label>
+                );
+              })}
             </div>
-          </label>
+            <input type="hidden" name="amenities" value={state.amenities.join(",")} disabled={!state.amenities.length} />
+          </fieldset>
         </div>
       </form>
     </div>

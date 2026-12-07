@@ -34,6 +34,7 @@ import Consultation from "@/components/consulatation/consultation";
 import RecommendedOffersPopup from "../../../components/SearchEngine/RecommendedOffersPopup";
 import SpainCatalogContent from "@/components/SpainCatalogContent";
 import AgencyPropertySearch from "@/components/AgencyPropertySearch";
+import { amenityOrFilter, AMENITY_IDS, parseAmenities } from "@/lib/amenities";
 import { attachDevelopmentTitles } from "@/lib/developmentTitles";
 import { Red_Hat_DisplayFont } from "@/fonts/fonts";
 import { SiteLocale } from "@/lib/i18n";
@@ -549,6 +550,15 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   const seaMax = Number(filterQuery.seaMax);
   if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
     query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
+  // Udogodnienia: każde zaznaczone musi wystąpić (dowolny wariant nazwy cechy z feedu).
+  for (const amenity of parseAmenities(filterQuery.amenities)) {
+    if (amenity === "pool") {
+      query = query.eq("pool", true);
+      continue;
+    }
+    const condition = amenityOrFilter(amenity);
+    if (condition) query = query.or(condition);
+  }
 
   if (regionScope)
     query = query
@@ -658,6 +668,8 @@ function validFilters(query: Record<string, any>) {
     )
       return false;
     if (["baths", "beds"].includes(key) && !/^\d+(,\d+)*$/.test(value))
+      return false;
+    if (key === "amenities" && value.split(",").some((item) => !AMENITY_IDS.includes(item)))
       return false;
     if (
       (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax") &&
