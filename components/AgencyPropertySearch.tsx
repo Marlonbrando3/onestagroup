@@ -293,7 +293,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             <span>Region</span>
             <div className={styles.select}>
               <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "", town: "" })}>
-                <option value="">Całe wybrzeże</option>
+                <option value="">Wszystkie</option>
                 {SEARCH_REGIONS.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
               </select>
               <FiChevronDown aria-hidden="true" />
