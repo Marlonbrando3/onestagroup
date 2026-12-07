@@ -545,6 +545,10 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   if (filterQuery.pool !== undefined)
     query = query.eq("pool", filterQuery.pool === "true");
   if (marketType !== null) query = query.eq("new_build", marketType === "true");
+  // Odległość od morza (z feedu dewelopera) – oferty bez tej informacji odpadają.
+  const seaMax = Number(filterQuery.seaMax);
+  if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
+    query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
 
   if (regionScope)
     query = query
@@ -656,7 +660,7 @@ function validFilters(query: Record<string, any>) {
     if (["baths", "beds"].includes(key) && !/^\d+(,\d+)*$/.test(value))
       return false;
     if (
-      /^(price|beds|baths)(Min|Max)$/.test(key) &&
+      (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax") &&
       (!/^\d+(\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))
     )
       return false;

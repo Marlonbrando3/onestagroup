@@ -21,6 +21,7 @@ export const FILTER_KEYS = [
   "minPrice",
   "maxPrice",
   "pool",
+  "seaMax",
 ];
 export function slugify(value: unknown) {
   return String(value || "")

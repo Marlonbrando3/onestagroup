@@ -24,11 +24,20 @@ import {
 import { loadLive } from "@/components/PropertiesNavigation";
 import styles from "@/styles/polishAgencyHero.module.css";
 
-// Rynek pierwotny jest domyślny — to priorytet sprzedażowy (oferty wiszą miesiącami).
+// Rynek i odległość od morza są w „Więcej filtrów”; domyślnie pokazujemy wszystkie oferty.
 const MARKETS = [
-  { value: "true", label: "Nowe inwestycje" },
+  { value: "", label: "Każdy rynek" },
+  { value: "true", label: "Rynek pierwotny" },
   { value: "false", label: "Rynek wtórny" },
-  { value: "", label: "Wszystkie" },
+];
+
+// Odległość od morza mamy tylko dla ofert z rynku pierwotnego (feed dewelopera).
+const SEA_DISTANCES = [
+  { value: "300", label: "do 300 m" },
+  { value: "500", label: "do 500 m" },
+  { value: "1000", label: "do 1 km" },
+  { value: "2000", label: "do 2 km" },
+  { value: "5000", label: "do 5 km" },
 ];
 
 // Widełki cenowe dobrane do rozkładu ofert w Hiszpanii (każdy przedział ma kilkaset ofert).
@@ -42,7 +51,7 @@ const PRICE_RANGES = [
   { value: "1000000-", label: "powyżej 1 mln €" },
 ];
 
-const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "bedsMin", "bathsMin", "pool"];
+const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "pool"];
 
 const coastId = (regionSlug: string) => regionSlug.replace(/-/g, "_");
 const fallbackTowns = () =>
@@ -73,6 +82,7 @@ type SearchState = {
   price: string;
   baths: string;
   pool: string;
+  sea: string;
 };
 
 const first = (value: string | string[] | undefined) => csv(value)[0] || "";
@@ -82,7 +92,7 @@ const bracketLabel = (price: string) => {
 };
 
 /** Filters currently applied in a catalogue URL, mapped onto this form's fields. */
-function stateFromUrl(asPath: string, fallbackMarket: string): SearchState {
+function stateFromUrl(asPath: string): SearchState {
   const route = parseCatalogPath(asPath) || { country: "hiszpania" };
   const query = effectiveCatalogQuery(route, queryFromUrl(asPath));
   let region = route.region || first(query.region);
@@ -105,16 +115,17 @@ function stateFromUrl(asPath: string, fallbackMarket: string): SearchState {
   return {
     region: agencyRegions.some(({ slug }) => slug === region) ? region : "",
     city,
-    market: ["true", "false"].includes(market) ? market : asPath.includes("?") || route.region || route.city || route.propertyType ? "" : fallbackMarket,
+    market: ["true", "false"].includes(market) ? market : "",
     type: type?.seoEnabled ? type.dbValues.join(",") : "",
     beds: first(query.bedsMin) || first(query.beds),
     price: priceMin || priceMax ? `${priceMin}-${priceMax}` : "",
     baths: first(query.bathsMin) || first(query.baths),
     pool: first(query.pool),
+    sea: first(query.seaMax),
   };
 }
 
-const EMPTY: SearchState = { region: "", city: "", market: "true", type: "", beds: "", price: "", baths: "", pool: "" };
+const EMPTY: SearchState = { region: "", city: "", market: "", type: "", beds: "", price: "", baths: "", pool: "", sea: "" };
 
 type Props = {
   /** Catalogue pages: start from the filters in the current URL instead of the defaults. */
@@ -127,14 +138,14 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
   const router = useRouter();
   const towns = useSearchTowns();
   const fromUrl = useMemo(
-    () => (syncWithUrl ? stateFromUrl(router.asPath, "") : EMPTY),
+    () => (syncWithUrl ? stateFromUrl(router.asPath) : EMPTY),
     [syncWithUrl, router.asPath],
   );
   const [state, setState] = useState<SearchState>(fromUrl);
   useEffect(() => setState(fromUrl), [fromUrl]);
   const set = (patch: Partial<SearchState>) => setState((current) => ({ ...current, ...patch }));
   const { region, city, market, price } = state;
-  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.pool));
+  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.pool || fromUrl.market || fromUrl.sea));
   const [priceMin, priceMax] = price ? price.split("-") : ["", ""];
   const customPrice = price && !PRICE_RANGES.some((range) => range.value === price);
   // The town from the current URL stays selectable even when it is outside the list.
@@ -180,26 +191,10 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
         action="/nieruchomosci/hiszpania"
         method="get"
         onSubmit={search}
-        onReset={(event) => { event.preventDefault(); setState(syncWithUrl ? { ...EMPTY, market: "" } : EMPTY); setAdvanced(false); }}
+        onReset={(event) => { event.preventDefault(); setState(EMPTY); setAdvanced(false); }}
         className={styles.search}
         aria-label="Wyszukaj nieruchomość w Hiszpanii"
       >
-        <fieldset className={styles.markets}>
-          <legend className={styles.srOnly}>Rynek</legend>
-          {MARKETS.map(({ value, label }) => (
-            <label key={label} className={market === value ? styles.marketActive : undefined}>
-              <input
-                type="radio"
-                name="market"
-                value={value}
-                checked={market === value}
-                onChange={() => set({ market: value })}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-
         <div className={styles.fields}>
           <label className={styles.field}>
             <span>Region</span>
@@ -288,6 +283,35 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
         </div>
 
         <div id="agency-search-advanced" className={styles.advanced} hidden={!advanced}>
+          <label className={styles.field}>
+            <span>Rynek</span>
+            <div className={styles.select}>
+              <select
+                name="market"
+                value={market}
+                onChange={(event) => set({ market: event.target.value, ...(event.target.value === "false" ? { sea: "" } : {}) })}
+              >
+                {MARKETS.map(({ value, label }) => <option key={label} value={value}>{label}</option>)}
+              </select>
+              <FiChevronDown aria-hidden="true" />
+            </div>
+          </label>
+          <label className={styles.field}>
+            <span>Odległość od morza *</span>
+            <div className={styles.select}>
+              <select
+                name="seaMax"
+                value={state.sea}
+                disabled={market === "false"}
+                onChange={(event) => set({ sea: event.target.value })}
+              >
+                <option value="">Dowolna</option>
+                {SEA_DISTANCES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </select>
+              <FiChevronDown aria-hidden="true" />
+            </div>
+            <small className={styles.fieldHint}>* tylko rynek pierwotny</small>
+          </label>
           <label className={styles.field}>
             <span>Łazienki</span>
             <div className={styles.select}>

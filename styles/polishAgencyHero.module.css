@@ -254,8 +254,10 @@
 .reset:hover, .advancedToggle:hover { color: #8a6a35; }
 .reset svg { width: 14px; height: 14px; }
 
-.advanced { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 0 8px; border: 1px solid #e8e3da; border-radius: 18px; }
+.advanced { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 6px 0 8px; border: 1px solid #e8e3da; border-radius: 18px; }
 .advanced[hidden] { display: none; }
+.fieldHint { margin-top: 2px; color: #8b93a0; font-size: 11px; line-height: 1.3; }
+.field select:disabled { color: #a7adb6; cursor: not-allowed; }
 .advanced > .field + .field { border-left: 1px solid #ece7de; }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -291,6 +293,9 @@
   .fields > .field:nth-child(n+3) { border-top: 1px solid #ece7de; }
   .fields > .field:nth-child(5) { grid-column: 1 / -1; }
   .submit { grid-column: 1 / -1; min-height: 54px; }
+  .advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advanced > .field:nth-child(odd) { border-left: 0; }
+  .advanced > .field:nth-child(n+3) { border-top: 1px solid #ece7de; }
 }
 
 @media (max-width: 899px) {
