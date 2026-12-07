@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import { FiChevronDown, FiRotateCcw, FiSearch, FiSliders } from "react-icons/fi";
 import { agencyRegions } from "@/data/polishAgency";
@@ -131,6 +131,56 @@ type SearchState = {
   sea: string;
 };
 
+const SEARCH_TYPES = PROPERTY_TYPES.filter((type) => type.seoEnabled);
+const typeSlugs = (value: string) => {
+  const values = new Set(value.split(",").filter(Boolean).map((item) => item.toLowerCase()));
+  return SEARCH_TYPES.filter((type) => type.dbValues.every((item) => values.has(item.toLowerCase()))).map((type) => type.slug);
+};
+const typeValue = (slugs: string[]) =>
+  SEARCH_TYPES.filter((type) => slugs.includes(type.slug)).flatMap((type) => type.dbValues).join(",");
+
+/** Typ nieruchomości: rozwijana lista z checkboxami (wiele typów naraz). */
+function TypePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const selected = typeSlugs(value);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const labels = SEARCH_TYPES.filter((type) => selected.includes(type.slug)).map((type) => type.label.pl);
+  const summary = labels.length ? labels.slice(0, 2).join(", ") + (labels.length > 2 ? ` +${labels.length - 2}` : "") : "Każdy typ";
+  const toggle = (slug: string) =>
+    onChange(typeValue(selected.includes(slug) ? selected.filter((item) => item !== slug) : [...selected, slug]));
+  return (
+    <div ref={root} className={styles.select}>
+      <button type="button" className={styles.pickerButton} aria-expanded={open} onClick={() => setOpen(!open)}>
+        {summary}
+      </button>
+      <FiChevronDown aria-hidden="true" />
+      {open && (
+        <div className={styles.pickerPanel}>
+          {SEARCH_TYPES.map((type) => (
+            <label key={type.slug} className={styles.pickerOption}>
+              <input type="checkbox" checked={selected.includes(type.slug)} onChange={() => toggle(type.slug)} />
+              {type.label.pl}
+            </label>
+          ))}
+          <div className={styles.pickerFooter}>
+            <button type="button" onClick={() => onChange("")} disabled={!selected.length}>Wyczyść</button>
+            <button type="button" onClick={() => setOpen(false)}>Gotowe</button>
+          </div>
+        </div>
+      )}
+      <input type="hidden" name="type" value={value} disabled={!value} />
+    </div>
+  );
+}
+
 // Pole z wybraną wartością dostaje delikatne, ciepłe tło – od razu widać, co zawęża wyniki.
 const fieldClass = (active: unknown) => (active ? `${styles.field} ${styles.fieldActive}` : styles.field);
 
@@ -164,7 +214,12 @@ function stateFromUrl(asPath: string): SearchState {
     const match = agencyRegions.find(({ slug }) => coastId(slug) === parent);
     if (match) region = match.slug;
   }
-  const type = typeForQuery(query.type);
+  // Typy: wiele naraz (?type=Apartment,Bungalow) – zaznaczony typ to ten, którego wszystkie wartości są w adresie.
+  const single = typeForQuery(query.type);
+  const typeValues = new Set(csv(query.type).map((value) => value.toLowerCase()));
+  const pickedTypes = SEARCH_TYPES.filter((item) =>
+    single ? item.slug === single.slug : item.dbValues.every((value) => typeValues.has(value.toLowerCase())),
+  );
   const priceMin = first(query.priceMin);
   const priceMax = first(query.priceMax);
   const market = first(query.market);
@@ -173,7 +228,7 @@ function stateFromUrl(asPath: string): SearchState {
     town: first(query.town),
     city,
     market: ["true", "false"].includes(market) ? market : "",
-    type: type?.seoEnabled ? type.dbValues.join(",") : "",
+    type: pickedTypes.flatMap((item) => item.dbValues).join(","),
     beds: first(query.bedsMin) || first(query.beds),
     bedsMax: first(query.bedsMax),
     price: priceMin || priceMax ? `${priceMin}-${priceMax}` : "",
@@ -331,18 +386,10 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={fieldClass(state.type)}>
+          <div className={fieldClass(state.type)}>
             <span>Typ</span>
-            <div className={styles.select}>
-              <select name="type" value={state.type} onChange={(event) => set({ type: event.target.value })}>
-                <option value="">Każdy typ</option>
-                {PROPERTY_TYPES.filter((type) => type.seoEnabled).map((type) => (
-                  <option key={type.slug} value={type.dbValues.join(",")}>{type.label.pl}</option>
-                ))}
-              </select>
-              <FiChevronDown aria-hidden="true" />
-            </div>
-          </label>
+            <TypePicker value={state.type} onChange={(type) => set({ type })} />
+          </div>
           {/* Sypialnie od–do; gdy „od” > „do”, drugie pole dopasowuje się samo. */}
           <div className={fieldClass(state.beds || state.bedsMax)} role="group" aria-label="Sypialnie od – do">
             <span>Sypialnie</span>
