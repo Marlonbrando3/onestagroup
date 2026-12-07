@@ -24,6 +24,20 @@ import {
 import { loadLive } from "@/components/PropertiesNavigation";
 import styles from "@/styles/polishAgencyHero.module.css";
 import { AMENITIES, parseAmenities } from "@/lib/amenities";
+import type { IconType } from "react-icons";
+import { LuCar, LuDumbbell, LuFlagTriangleRight, LuPackage, LuShieldCheck, LuSun, LuSunset, LuTrees, LuWaves } from "react-icons/lu";
+
+const AMENITY_ICONS: Record<string, IconType> = {
+  pool: LuWaves,
+  seaview: LuSunset,
+  garden: LuTrees,
+  gated: LuShieldCheck,
+  golf: LuFlagTriangleRight,
+  solarium: LuSun,
+  parking: LuCar,
+  gym: LuDumbbell,
+  storage: LuPackage,
+};
 
 // Rynek i odległość od morza są w „Więcej filtrów”; domyślnie pokazujemy wszystkie oferty.
 const MARKETS = [
@@ -329,6 +343,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             <div>
               {AMENITIES.map(({ id, label }) => {
                 const checked = state.amenities.includes(id);
+                const Icon = AMENITY_ICONS[id];
                 return (
                   <label key={id} className={checked ? styles.amenityActive : undefined}>
                     <input
@@ -338,6 +353,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
                         set({ amenities: checked ? state.amenities.filter((item) => item !== id) : [...state.amenities, id] })
                       }
                     />
+                    {Icon ? <Icon aria-hidden="true" className={styles.amenityIcon} /> : null}
                     {label}
                   </label>
                 );
