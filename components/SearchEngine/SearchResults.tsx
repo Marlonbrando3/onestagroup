@@ -68,7 +68,7 @@ export default function SearchResults(props: any) {
     >
       <div
         id="summary"
-        className={`mb-6 flex flex-col gap-4 border-b border-[#e5dac7] p-4 shadow-sm md:flex-row md:items-center md:justify-between`}
+        className={`mb-6 flex flex-col gap-4 border-b border-[#e5dac7] p-4 shadow-sm md:flex-row md:items-center md:justify-between ${hideResultsCount ? "mt-[10px]" : ""}`}
       >
         {hideResultsCount ? (
           resultsHeading ? (
