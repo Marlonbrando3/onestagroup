@@ -255,9 +255,12 @@ type Props = {
   syncWithUrl?: boolean;
   /** Called right before navigating (e.g. to show the catalogue's loader). */
   onNavigate?: () => void;
+  /** Druga kopia wyszukiwarki (mobilna belka) musi mieć inne id. */
+  anchorId?: string;
 };
 
-export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }: Props) {
+export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, anchorId = "wyszukiwarka" }: Props) {
+  const advancedId = `${anchorId}-advanced`;
   const router = useRouter();
   const towns = useSearchTowns();
   const fromUrl = useMemo(
@@ -353,7 +356,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
   }
 
   return (
-    <div id="wyszukiwarka" className={styles.searchWrap}>
+    <div id={anchorId} className={styles.searchWrap}>
       <form
         action="/nieruchomosci/hiszpania"
         method="get"
@@ -464,7 +467,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             type="button"
             className={styles.advancedToggle}
             aria-expanded={advanced}
-            aria-controls="agency-search-advanced"
+            aria-controls={advancedId}
             onClick={() => setAdvanced(!advanced)}
           >
             <FiSliders aria-hidden="true" />
@@ -486,7 +489,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
           </p>
         </div>
 
-        <div id="agency-search-advanced" className={styles.advanced} hidden={!advanced}>
+        <div id={advancedId} className={styles.advanced} hidden={!advanced}>
           <label className={fieldClass(market)}>
             <span>Rynek</span>
             <div className={styles.select}>

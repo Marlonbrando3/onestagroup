@@ -33,6 +33,7 @@ import Consultation from "@/components/consulatation/consultation";
 import RecommendedOffersPopup from "../../../components/SearchEngine/RecommendedOffersPopup";
 import SpainCatalogContent from "@/components/SpainCatalogContent";
 import AgencyPropertySearch from "@/components/AgencyPropertySearch";
+import MobileSearchBar from "@/components/MobileSearchBar";
 import { applyCatalogFilters, validFilters } from "@/lib/catalogQuery";
 import { attachDevelopmentTitles } from "@/lib/developmentTitles";
 import { Red_Hat_DisplayFont } from "@/fonts/fonts";
@@ -102,6 +103,7 @@ export default function ListingsPage(props: PageProps) {
   const mobileButtonSearchEngine = useRef<HTMLButtonElement>(null);
 
   const [loader, setLoader] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [propertiesState, setPropertiesState] = useState<Property[]>(
     props.properties ?? [],
   );
@@ -330,9 +332,17 @@ export default function ListingsPage(props: PageProps) {
         </header>
       </MiniHomeView>
       {spainSearch && (
-        <div className="relative z-30 mx-auto w-[90vw] max-w-[1300px] lg:w-[calc(100%-50px)] lg:max-w-[1760px] lg:-mt-[60px]">
+        <div ref={searchRef} className="relative z-30 mx-auto w-[90vw] max-w-[1300px] lg:w-[calc(100%-50px)] lg:max-w-[1760px] lg:-mt-[60px]">
           <AgencyPropertySearch syncWithUrl onNavigate={() => setLoader(true)} />
         </div>
+      )}
+      {spainSearch && (
+        <MobileSearchBar
+          watchRef={searchRef}
+          title={resultsHeading}
+          subtitle={offersCountLabel(Number(props.totalCount || 0))}
+          onNavigate={() => setLoader(true)}
+        />
       )}
       <RecommendedOffersPopup
         locale={locale}
@@ -389,6 +399,13 @@ export default function ListingsPage(props: PageProps) {
       <Footer locale={locale} />
     </div>
   );
+}
+
+function offersCountLabel(n: number) {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  const word = n === 1 ? "ogłoszenie" : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? "ogłoszenia" : "ogłoszeń";
+  return `${n.toLocaleString("pl-PL")} ${word}`;
 }
 
 const listingsServerSideProps: GetServerSideProps<PageProps> = async (
