@@ -2,32 +2,40 @@ import { supabase } from "../lib/supabaseClient";
 import { canAccessCrm, getCrmUser } from "../components/crm/users";
 import CrmWelcomeScreen from "../components/crm/CrmWelcomeScreen";
 import { pickCrmGreeting, rememberLoginGreeting } from "../components/crm/greetings";
+import AuthShell, { AuthAlert, authButtonClass, authInputClass, authLabelClass, authLinkClass } from "../components/auth/AuthShell";
+import ForgotPasswordForm from "../components/auth/ForgotPasswordForm";
 import { useRouter } from "next/router";
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { FaChartLine, FaLock } from "react-icons/fa";
 
 export default function LoginCrm() {
   const router = useRouter();
-  const email = useRef();
-  const password = useRef();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [forgot, setForgot] = useState(false);
   // Po udanym logowaniu: animowane powitanie, potem przejście do CRM (lejka).
   const [welcome, setWelcome] = useState(null);
 
-  const handleLogin = async () => {
-    const emailValue = email.current.value.trim();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: emailValue,
-      password: password.current.value,
-    });
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMessage("");
+    const emailValue = email.trim();
+    const { error } = await supabase.auth.signInWithPassword({ email: emailValue, password });
 
     if (error) {
-      setErrorMessage("Błąd logowania");
+      setSubmitting(false);
+      setErrorMessage("Nieprawidłowy adres e-mail lub hasło.");
       return;
     }
 
     if (!canAccessCrm(emailValue)) {
       await supabase.auth.signOut();
-      setErrorMessage("Brak dostępu do CRM dla tego konta.");
+      setSubmitting(false);
+      setErrorMessage("To konto nie ma dostępu do CRM.");
       return;
     }
 
@@ -70,37 +78,61 @@ export default function LoginCrm() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
-      <div className="bg-white w-full max-w-[420px] flex flex-col p-6 rounded-lg shadow-lg">
-        <div className="text-center text-xl pb-5 font-bold">Logowanie CRM</div>
-        {errorMessage ? (
-          <div className="w-full min-h-10 bg-red-600 text-white text-center leading-10 mb-3 rounded-md">
-            {errorMessage}
-          </div>
-        ) : null}
-        <label id="logincrm-email">Adres e-mail</label>
-        <input
-          ref={email}
-          name="email"
-          type="email"
-          className="border-2 rounded-md mb-3 h-10 px-2"
-        />
-        <label id="logincrm-pass">Hasło</label>
-        <input
-          ref={password}
-          name="pass"
-          type="password"
-          className="border-2 rounded-md h-10 px-2"
-        />
-        <button
-          type="submit"
-          onClick={handleLogin}
-          name="submit"
-          className="mt-6 h-10 bg-green-700 text-white rounded-md font-bold"
-        >
-          Zaloguj do CRM
-        </button>
-      </div>
-    </div>
+    <AuthShell
+      pageTitle="Logowanie CRM | Onesta Group"
+      icon={<FaChartLine aria-hidden="true" />}
+      panelEyebrow="Panel zespołu"
+      panelTitle="CRM Onesta"
+      panelText="Lejek sprzedaży, kontakty, zadania i prezentacje dla klientów – w jednym miejscu, dla zespołu Onesta."
+      eyebrow="CRM"
+      title={forgot ? "Nowe hasło" : "Zaloguj się"}
+      description={
+        forgot
+          ? "Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła."
+          : "Zaloguj się kontem zespołu Onesta."
+      }
+      footer={forgot ? null : "Nie ma możliwości samodzielnej rejestracji konta."}
+    >
+      {forgot ? (
+        <ForgotPasswordForm initialEmail={email} next="/crm" onBack={() => setForgot(false)} />
+      ) : (
+        <form className="mt-9 grid gap-5" onSubmit={handleLogin}>
+          <label className={authLabelClass}>
+            Adres e-mail
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className={authInputClass}
+              placeholder="imie@onesta.com.pl"
+            />
+          </label>
+          <label className={authLabelClass}>
+            Hasło
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={authInputClass}
+              placeholder="Wpisz hasło"
+            />
+          </label>
+          <button type="button" onClick={() => setForgot(true)} className={`${authLinkClass} -mt-2 justify-self-end`}>
+            Nie pamiętasz hasła?
+          </button>
+          {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
+          <button type="submit" disabled={submitting} className={authButtonClass}>
+            <FaLock aria-hidden="true" />
+            {submitting ? "Logowanie..." : "Zaloguj do CRM"}
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 }

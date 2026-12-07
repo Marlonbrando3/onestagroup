@@ -6,6 +6,7 @@ import { FormEvent, useState } from "react";
 import { FaArrowLeft, FaLock, FaRegUser } from "react-icons/fa";
 import { HomeMontserratSans, HomePlayfairSans } from "@/fonts/homeFonts";
 import { supabase } from "@/lib/supabaseClient";
+import ForgotPasswordForm from "@/components/auth/ForgotPasswordForm";
 
 export default function AgentLoginPage() {
   const router = useRouter();
@@ -13,6 +14,7 @@ export default function AgentLoginPage() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const accessError =
     router.isReady && router.query.error === "access"
@@ -145,6 +147,9 @@ export default function AgentLoginPage() {
                   Wprowadź dane konta utworzonego przez administratora.
                 </p>
 
+                {forgot ? (
+                  <ForgotPasswordForm initialEmail={email} next="/agent" onBack={() => setForgot(false)} />
+                ) : (
                 <form className="mt-9 grid gap-5" onSubmit={handleSubmit}>
                   <label className="grid gap-2 text-[12px] font-bold text-[#334155]">
                     Adres e-mail
@@ -174,6 +179,14 @@ export default function AgentLoginPage() {
                     />
                   </label>
 
+                  <button
+                    type="button"
+                    onClick={() => setForgot(true)}
+                    className="-mt-2 justify-self-end text-[12px] font-bold text-[#7b6844] underline-offset-4 transition hover:text-[#182334] hover:underline"
+                  >
+                    Nie pamiętasz hasła?
+                  </button>
+
                   {errorMessage || accessError ? (
                     <p
                       role="alert"
@@ -192,6 +205,7 @@ export default function AgentLoginPage() {
                     {isSubmitting ? "Logowanie..." : "Zaloguj się"}
                   </button>
                 </form>
+                )}
 
                 <p className="mt-7 text-center text-[11px] leading-5 text-slate-400">
                   Nie ma możliwości samodzielnej rejestracji konta.
