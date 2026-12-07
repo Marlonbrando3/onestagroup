@@ -7,7 +7,7 @@ export async function getServerSideProps({ res }) {
   // Filtry katalogu mają noindex,follow; ich kombinacje to praktycznie nieskończona liczba
   // adresów generowanych przez funkcję serwera. Czyste adresy (regiony, miasta, typy),
   // zwykła paginacja (?page=) i oferty (?id=) pozostają dostępne.
-  const filterParams = ["location", "region", "type", "priceMin", "priceMax", "minPrice", "maxPrice", "bedsMin", "bathsMin", "pool", "market", "seaMax", "amenities", "sort"];
+  const filterParams = ["location", "region", "type", "priceMin", "priceMax", "minPrice", "maxPrice", "bedsMin", "bathsMin", "pool", "market", "seaMax", "amenities", "town", "sort"];
   const filterRules = filterParams.map((param) => `Disallow: /*?*${param}=`).join("\n");
   // Boty zbierające dane do trenowania modeli i narzędzia SEO — nie wpływają na Google.
   // Boty wyszukiwarek AI (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot) zostają wpuszczone.

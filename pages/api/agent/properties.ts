@@ -91,7 +91,7 @@ export default async function handler(
   if (province && province !== "all") query = query.ilike("province", province);
   // Regiony i miasta: oferta pasuje, jeśli leży w którymś z zaznaczonych wybrzeży LUB miast.
   if (regions.length || towns.length) {
-    const conditions = agentLocationConditions(regions, towns);
+    const conditions = await agentLocationConditions(regions, towns);
     if (conditions.length) query = query.or(conditions.join(","));
   }
   if (types.length === 1) query = query.ilike("type", types[0]);

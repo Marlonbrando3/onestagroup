@@ -66,16 +66,35 @@ const PRICE_RANGES = [
   { value: "1000000-", label: "powyżej 1 mln €" },
 ];
 
-const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "amenities"];
+const FIELDS = ["region", "location", "town", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "amenities"];
 
 // Pole „Region”: 4 wybrzeża ze stronami regionów + mniejsze kierunki filtrowane po prowincji (?region=Baleares).
 const SEARCH_REGIONS = [
   ...agencyRegions.map(({ name, slug }) => ({ name, slug })),
-  { name: "Cádiz (Sotogrande, San Roque)", slug: "Cádiz" },
+  { name: "Cádiz", slug: "Cádiz" },
   { name: "Mallorca", slug: "Baleares" },
   { name: "Costa Azahar (Castellón)", slug: "Castellón" },
   { name: "Costa Tropical (Granada)", slug: "Granada" },
 ];
+
+const PROVINCE_REGIONS = SEARCH_REGIONS.filter(({ slug }) => !agencyRegions.some((item) => item.slug === slug)).map(({ slug }) => slug);
+
+type ProvinceTown = { name: string; value: string; count: number };
+/** Miejscowości regionu filtrowanego po prowincji (np. Cádiz) – z bazy, z liczbą ofert. */
+function useProvinceTowns(region: string) {
+  const [towns, setTowns] = useState<ProvinceTown[]>([]);
+  useEffect(() => {
+    setTowns([]);
+    if (!PROVINCE_REGIONS.includes(region)) return;
+    let active = true;
+    fetch(`/api/region-towns?region=${encodeURIComponent(region)}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result) => { if (active && Array.isArray(result?.towns)) setTowns(result.towns); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [region]);
+  return towns;
+}
 
 const coastId = (regionSlug: string) => regionSlug.replace(/-/g, "_");
 const fallbackTowns = () =>
@@ -100,6 +119,8 @@ function useSearchTowns() {
 type SearchState = {
   region: string;
   city: string;
+  // Miejscowość w regionie filtrowanym po prowincji (Cádiz, Mallorca…): pisownie z bazy, rozdzielone „|”.
+  town: string;
   market: string;
   type: string;
   beds: string;
@@ -145,6 +166,7 @@ function stateFromUrl(asPath: string): SearchState {
   const market = first(query.market);
   return {
     region: SEARCH_REGIONS.some(({ slug }) => slug === region) ? region : "",
+    town: first(query.town),
     city,
     market: ["true", "false"].includes(market) ? market : "",
     type: type?.seoEnabled ? type.dbValues.join(",") : "",
@@ -157,7 +179,7 @@ function stateFromUrl(asPath: string): SearchState {
   };
 }
 
-const EMPTY: SearchState = { region: "", city: "", market: "", type: "", beds: "", price: "", baths: "", amenities: [], sea: "" };
+const EMPTY: SearchState = { region: "", city: "", town: "", market: "", type: "", beds: "", price: "", baths: "", amenities: [], sea: "" };
 
 type Props = {
   /** Catalogue pages: start from the filters in the current URL instead of the defaults. */
@@ -177,6 +199,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
   useEffect(() => setState(fromUrl), [fromUrl]);
   const set = (patch: Partial<SearchState>) => setState((current) => ({ ...current, ...patch }));
   const { region, city, market, price } = state;
+  const provinceTowns = useProvinceTowns(region);
   const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.amenities.length || fromUrl.market || fromUrl.sea));
   const [priceMin, priceMax] = price ? price.split("-") : ["", ""];
   const customPrice = price && !PRICE_RANGES.some((range) => range.value === price);
@@ -195,6 +218,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
     const values: Record<string, string> = {
       region: current.region,
       location: current.city,
+      town: PROVINCE_REGIONS.includes(current.region) ? current.town : "",
       type: current.type,
       priceMin: min,
       priceMax: max,
@@ -268,7 +292,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
           <label className={styles.field}>
             <span>Region</span>
             <div className={styles.select}>
-              <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "" })}>
+              <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "", town: "" })}>
                 <option value="">Całe wybrzeże</option>
                 {SEARCH_REGIONS.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
               </select>
@@ -278,6 +302,15 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
           <label className={styles.field}>
             <span>Miasto</span>
             <div className={styles.select}>
+              {PROVINCE_REGIONS.includes(region) ? (
+                <select name="town" value={state.town} onChange={(event) => set({ town: event.target.value })}>
+                  <option value="">Dowolne</option>
+                  {state.town && !provinceTowns.some((town) => town.value === state.town) ? (
+                    <option value={state.town}>{state.town.split("|")[0]}</option>
+                  ) : null}
+                  {provinceTowns.map((town) => <option key={town.value} value={town.value}>{town.name}</option>)}
+                </select>
+              ) : (
               <select name="location" value={city} onChange={(event) => set({ city: event.target.value })}>
                 <option value="">Dowolne</option>
                 {region
@@ -288,6 +321,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
                       </optgroup>
                     ))}
               </select>
+              )}
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>

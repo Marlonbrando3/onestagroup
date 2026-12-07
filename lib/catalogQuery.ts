@@ -47,6 +47,8 @@ export function validFilters(query: Record<string, any>) {
       return false;
     if (key === "amenities" && value.split(",").some((item) => !AMENITY_IDS.includes(item)))
       return false;
+    // Miejscowość z regionu filtrowanego po prowincji; warianty pisowni rozdzielone „|”.
+    if (key === "town" && (value.length > 300 || !/^[\p{L}0-9 ,'()./|_-]+$/u.test(value))) return false;
     if (
       (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax") &&
       (!/^\d+(\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))
@@ -155,6 +157,10 @@ export function applyCatalogFilters<Q extends any>(
   const seaMax = Number(filterQuery.seaMax);
   if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
     query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
+  if (filterQuery.town) {
+    const names = String(filterQuery.town).split("|").map((name) => name.trim()).filter(Boolean).slice(0, 10);
+    if (names.length) query = query.in("town", names);
+  }
   // Udogodnienia: każde zaznaczone musi wystąpić (dowolny wariant nazwy cechy z feedu).
   for (const amenity of parseAmenities(filterQuery.amenities)) {
     if (amenity === "pool") {
