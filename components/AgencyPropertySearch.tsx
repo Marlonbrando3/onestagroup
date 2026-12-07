@@ -100,6 +100,13 @@ type SearchState = {
   sea: string;
 };
 
+const offersLabel = (n: number) => {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  if (n === 1) return "ogłoszenie";
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? "ogłoszenia" : "ogłoszeń";
+};
+
 const first = (value: string | string[] | undefined) => csv(value)[0] || "";
 const bracketLabel = (price: string) => {
   const [min, max] = price.split("-").map((v) => (v ? Number(v).toLocaleString("pl-PL") : ""));
@@ -173,15 +180,25 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
       : list;
   };
 
-  function search(event: FormEvent<HTMLFormElement>) {
-    const fields = new FormData(event.currentTarget);
-    const query = Object.fromEntries(
-      FIELDS.flatMap((key) => {
-        const value = String(fields.get(key) || "");
-        return value ? [[key, value]] : [];
-      }),
+  // Adres katalogu dla bieżących filtrów – do wyszukiwania i do licznika ofert.
+  function destinationFor(current: SearchState, withSort: boolean) {
+    const [min, max] = current.price ? current.price.split("-") : ["", ""];
+    const values: Record<string, string> = {
+      region: current.region,
+      location: current.city,
+      type: current.type,
+      priceMin: min,
+      priceMax: max,
+      market: current.market,
+      seaMax: current.market === "false" ? "" : current.sea,
+      bedsMin: current.beds,
+      bathsMin: current.baths,
+      amenities: current.amenities.join(","),
+    };
+    const query: Record<string, string> = Object.fromEntries(
+      FIELDS.flatMap((key) => (values[key] ? [[key, values[key]]] : [])),
     );
-    if (syncWithUrl) {
+    if (withSort && syncWithUrl) {
       const sort = first(queryFromUrl(router.asPath).sort);
       if (sort) query.sort = sort;
     }
@@ -193,7 +210,34 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
       const landing = town && cityLandingScope("hiszpania", town);
       if (landing) { scope = landing; delete query.location; }
     }
-    const destination = buildCatalogUrl("hiszpania", query, "pl", scope);
+    return buildCatalogUrl("hiszpania", query, "pl", scope);
+  }
+
+  // Licznik „Znaleziono N ogłoszeń” – odświeżany przy każdej zmianie filtrów (z opóźnieniem 300 ms).
+  const countUrl = destinationFor(state, false);
+  const [count, setCount] = useState<number | null>(null);
+  const [counting, setCounting] = useState(false);
+  useEffect(() => {
+    if (!countUrl) return;
+    const controller = new AbortController();
+    setCounting(true);
+    const timer = setTimeout(() => {
+      fetch(`/api/catalog-count?url=${encodeURIComponent(countUrl)}`, { signal: controller.signal })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((result) => {
+          if (result && typeof result.count === "number") setCount(result.count);
+          setCounting(false);
+        })
+        .catch(() => {});
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [countUrl]);
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    const destination = destinationFor(state, true);
     if (!destination) return;
     event.preventDefault();
     if (destination === router.asPath) return;
@@ -296,6 +340,15 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             <FiRotateCcw aria-hidden="true" />
             Wyczyść
           </button>
+          <p className={`${styles.resultCount} ${counting ? styles.resultCountLoading : ""}`} aria-live="polite">
+            {count === null ? (
+              "Liczę ogłoszenia…"
+            ) : (
+              <>
+                Znaleziono <strong>{count.toLocaleString("pl-PL")}</strong> {offersLabel(count)}
+              </>
+            )}
+          </p>
         </div>
 
         <div id="agency-search-advanced" className={styles.advanced} hidden={!advanced}>

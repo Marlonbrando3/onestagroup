@@ -16,14 +16,12 @@ import { publicCache,
   hasFilters,
   publicCountry,
   noStore,
-  FILTER_KEYS,
   logPublicRender,
 } from "@/lib/publicSeo";
 import { useState, useRef, useEffect } from "react";
 import { GetServerSideProps } from "next";
 import { supabaseServer } from "@/lib/supabaseClient";
 import { useRouter } from "next/router";
-import locationsData from "@/data/locations.json";
 import MiniHomeView from "../../../components/SearchEngine/MiniHomeView";
 import Header from "../../../components/Header";
 import SearchEngine from "../../../components/SearchEngine/SearchEngine";
@@ -34,15 +32,10 @@ import Consultation from "@/components/consulatation/consultation";
 import RecommendedOffersPopup from "../../../components/SearchEngine/RecommendedOffersPopup";
 import SpainCatalogContent from "@/components/SpainCatalogContent";
 import AgencyPropertySearch from "@/components/AgencyPropertySearch";
-import { amenityOrFilter, AMENITY_IDS, parseAmenities } from "@/lib/amenities";
+import { applyCatalogFilters, validFilters } from "@/lib/catalogQuery";
 import { attachDevelopmentTitles } from "@/lib/developmentTitles";
 import { Red_Hat_DisplayFont } from "@/fonts/fonts";
 import { SiteLocale } from "@/lib/i18n";
-import {
-  expandLocationSelection,
-  getLocationCountry,
-  type LocationEntry,
-} from "@/lib/locations";
 
 const PROPERTY_LIST_COLUMNS = [
   "external_id",
@@ -388,28 +381,6 @@ export default function ListingsPage(props: PageProps) {
   );
 }
 
-function parseCsvParam(val: unknown): string[] {
-  if (!val) return [];
-  const raw = Array.isArray(val) ? val.join(",") : String(val);
-  return raw
-    .split(",")
-    .map((v) => v.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-function parseNumList(val: unknown): number[] {
-  if (!val) return [];
-  const raw = Array.isArray(val) ? val.join(",") : String(val);
-  return raw
-    .split(",")
-    .map((v) => Number(v.trim()))
-    .filter((n) => Number.isFinite(n));
-}
-
-function escapeLikeValue(value: string): string {
-  return String(value).replace(/[%_,]/g, "").trim();
-}
-
 const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   context,
 ) => {
@@ -468,146 +439,22 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
-  const {
-    type,
-    region,
-    market,
-    baths,
-    bathsMin,
-    bathsMax,
-    beds,
-    bedsMin,
-    bedsMax,
-    priceMin,
-    priceMax,
-    location,
-    sort,
-  } = filterQuery;
-
-  const provincesParam = region
-    ? Array.isArray(region)
-      ? region
-      : [region]
-    : undefined;
-
-  const bathsFrom = bathsMin ? Number(bathsMin) : 0;
-  const bathsTo = bathsMax ? Number(bathsMax) : 99;
-  const bedsFrom = bedsMin ? Number(bedsMin) : 0;
-  const bedsTo = bedsMax ? Number(bedsMax) : 99;
-  const priceFrom = priceMin ? Number(priceMin) : 0;
-  const priceTo = priceMax ? Number(priceMax) : 99_999_999;
-  const marketType = market ?? null;
-
-  const typeList = parseCsvParam(type);
-  const bathsExact = parseNumList(baths);
-  const bedsExact = parseNumList(beds);
-  const hasBathsFilter =
-    baths !== undefined || bathsMin !== undefined || bathsMax !== undefined;
-  const hasBedsFilter =
-    beds !== undefined || bedsMin !== undefined || bedsMax !== undefined;
-
-  const locationParam = location ? String(location).split(",") : [];
-  const countryLocations = (locationsData as LocationEntry[]).filter(
-    (entry) => getLocationCountry(entry) === countryOption.slug,
-  );
-  if (
-    locationParam.some(
-      (id) => !countryLocations.some((entry) => entry.id === id),
-    )
-  )
-    return { notFound: true };
-  const expandedLocations = expandLocationSelection(
-    locationParam,
-    countryLocations,
-  );
-
-  const selectedTowns = expandedLocations
-    .filter((l) => l?.type === "town" || l?.type === "city")
-    .map((l) => l!.name);
-
-  const selectedProvinces = expandedLocations
-    .filter((l) => l?.type === "province")
-    .map((l) => l!.name);
-
-  const selectedCoasts = expandedLocations
-    .filter((l) => l?.type === "coast")
-    .map((l) => l!.name);
-
+  const { sort } = filterQuery;
   if (!supabaseServer) throw new Error("Property database unavailable");
-
-  let query = publicListings(
-    supabaseServer
-      .from("properties")
-      .select(PROPERTY_LIST_COLUMNS, { count: "exact" }),
-    countryOption.dbValues,
-  )
-    .gte("price", priceFrom)
-    .lte("price", priceTo);
-  if (filterQuery.pool !== undefined)
-    query = query.eq("pool", filterQuery.pool === "true");
-  if (marketType !== null) query = query.eq("new_build", marketType === "true");
-  // Odległość od morza (z feedu dewelopera) – oferty bez tej informacji odpadają.
-  const seaMax = Number(filterQuery.seaMax);
-  if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
-    query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
-  // Udogodnienia: każde zaznaczone musi wystąpić (dowolny wariant nazwy cechy z feedu).
-  for (const amenity of parseAmenities(filterQuery.amenities)) {
-    if (amenity === "pool") {
-      query = query.eq("pool", true);
-      continue;
-    }
-    const condition = amenityOrFilter(amenity);
-    if (condition) query = query.or(condition);
-  }
-
-  if (regionScope)
-    query = query
-      .in("province", regionScope.provinces)
-      .in("town", cityScope ? cityScope.aliases : regionScope.towns);
-  if (locationParam.length && !expandedLocations.length)
-    return { notFound: true };
-
-  if (typeList.length === 1) {
-    query = query.ilike("type", typeList[0]);
-  } else if (typeList.length > 1) {
-    query = query.or(typeList.map((t) => `type.ilike.${t}`).join(","));
-  }
-  //asas
-  if (hasBathsFilter) {
-    if (bathsExact.length > 0) {
-      query = query.in("baths", bathsExact);
-    } else {
-      query = query.gte("baths", bathsFrom).lte("baths", bathsTo);
-    }
-  }
-
-  if (hasBedsFilter) {
-    if (bedsExact.length > 0) {
-      query = query.in("beds", bedsExact);
-    } else {
-      query = query.gte("beds", bedsFrom).lte("beds", bedsTo);
-    }
-  }
-
-  if (locationParam.length > 0) {
-    const townLikeClauses = selectedTowns
-      .map((t) => escapeLikeValue(t))
-      .filter(Boolean)
-      .map((t) => `town.ilike.${t}`);
-
-    const regionNames = [...selectedProvinces, ...selectedCoasts];
-
-    if (selectedTowns.length > 0 && regionNames.length > 0) {
-      const provinceClause = `province.in.(${regionNames.map((p) => `"${p}"`).join(",")})`;
-      query = query.or([...townLikeClauses, provinceClause].join(","));
-    } else if (selectedTowns.length > 0) {
-      query = query.or(townLikeClauses.join(","));
-    } else if (regionNames.length > 0) {
-      query = query.in("province", regionNames);
-    }
-  } else if (provincesParam?.length) {
-    query = query.in("province", provincesParam);
-  }
+  const filtered = applyCatalogFilters(
+    publicListings(
+      supabaseServer
+        .from("properties")
+        .select(PROPERTY_LIST_COLUMNS, { count: "exact" }),
+      countryOption.dbValues,
+    ),
+    filterQuery,
+    countryOption,
+    regionScope,
+    cityScope,
+  );
+  if (!filtered) return { notFound: true };
+  let query = filtered;
 
   // Rank the full filtered result set before pagination.
   if (sort !== "price_asc" && sort !== "price_desc") {
@@ -615,6 +462,8 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
       ascending: false,
       nullsFirst: false,
     });
+    // Kolejność „Rekomendowane”: najpierw polecane, potem rynek pierwotny, na końcu wtórny.
+    query = query.order("new_build", { ascending: false, nullsFirst: false });
   }
 
   query = query
@@ -654,48 +503,6 @@ const listingsServerSideProps: GetServerSideProps<PageProps> = async (
   };
 };
 
-function validFilters(query: Record<string, any>) {
-  for (const [key, value] of Object.entries(query)) {
-    if (
-      ["country", "title", "city", "page"].includes(key) ||
-      /^(utm_[a-z_]+|gclid|fbclid|msclkid|_gl)$/.test(key)
-    )
-      continue;
-    if (
-      !FILTER_KEYS.includes(key) ||
-      typeof value !== "string" ||
-      value.length > 500
-    )
-      return false;
-    if (["baths", "beds"].includes(key) && !/^\d+(,\d+)*$/.test(value))
-      return false;
-    if (key === "amenities" && value.split(",").some((item) => !AMENITY_IDS.includes(item)))
-      return false;
-    if (
-      (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax") &&
-      (!/^\d+(\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))
-    )
-      return false;
-    if (
-      key === "sort" &&
-      !["recommended", "price_asc", "price_desc"].includes(value)
-    )
-      return false;
-    if (["market", "pool"].includes(key) && !["true", "false"].includes(value))
-      return false;
-    if (key === "type" && !/^[a-zA-Z ,/-]+$/.test(value)) return false;
-    if (key === "location" && !/^[a-zA-Z0-9_, -]+$/.test(value)) return false;
-  }
-  for (const key of ["price", "beds", "baths"]) {
-    if (
-      query[key + "Min"] !== undefined &&
-      query[key + "Max"] !== undefined &&
-      Number(query[key + "Min"]) > Number(query[key + "Max"])
-    )
-      return false;
-  }
-  return true;
-}
 
 // Catalogue pages are public and identical for every visitor: keep them on Netlify's CDN
 // for 24 h (query string is part of the key). Errors, 404s and redirects stay uncached.
