@@ -71,6 +71,7 @@ const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", 
 // Pole „Region”: 4 wybrzeża ze stronami regionów + mniejsze kierunki filtrowane po prowincji (?region=Baleares).
 const SEARCH_REGIONS = [
   ...agencyRegions.map(({ name, slug }) => ({ name, slug })),
+  { name: "Cádiz (Sotogrande, San Roque)", slug: "Cádiz" },
   { name: "Mallorca", slug: "Baleares" },
   { name: "Costa Azahar (Castellón)", slug: "Castellón" },
   { name: "Costa Tropical (Granada)", slug: "Granada" },

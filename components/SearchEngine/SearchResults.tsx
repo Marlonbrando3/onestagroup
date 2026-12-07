@@ -75,7 +75,7 @@ export default function SearchResults(props: any) {
             {isEn ? "Search results" : "Wyniki wyszukiwania"}
           </p>
           <div className="mt-1 text-[18px] font-bold text-[#182334]">
-            {isEn ? `Found ${count} listings` : `Znaleziono ${count} ogłoszeń`}
+            {isEn ? `Found ${count} listings` : `Znaleziono ${count} ${plOffersLabel(Number(count))}`}
           </div>
         </div>
 
@@ -137,4 +137,12 @@ export default function SearchResults(props: any) {
       </div>
     </div>
   );
+}
+
+// 1 ogłoszenie, 2–4 ogłoszenia (ale 12–14 ogłoszeń), 5+ ogłoszeń.
+function plOffersLabel(n: number) {
+  const last = n % 10;
+  const lastTwo = n % 100;
+  if (n === 1) return "ogłoszenie";
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? "ogłoszenia" : "ogłoszeń";
 }
