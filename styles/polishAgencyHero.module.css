@@ -250,14 +250,15 @@
 .submitPending {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(110deg, #10213a 0%, #2c2a33 45%, #5b4321 100%);
+  background: #d6b66f;
+  color: #182334;
 }
-.submitPending:hover { background: linear-gradient(110deg, #182c4a 0%, #36313a 45%, #6b4e26 100%); }
+.submitPending:hover { background: #cba75a; }
 .submitPending::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 28%, #e8b86a73 46%, #ffe1a8a6 52%, transparent 72%);
+  background: linear-gradient(110deg, transparent 28%, #fff3d659 46%, #ffffffb3 52%, transparent 72%);
   transform: translateX(-120%);
   animation: searchShine 2.2s ease-in-out infinite;
   pointer-events: none;
