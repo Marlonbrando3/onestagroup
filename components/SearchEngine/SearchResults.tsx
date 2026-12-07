@@ -65,7 +65,7 @@ export default function SearchResults(props: any) {
 
   return (
     <div
-      className={`${Red_Hat_DisplayFont.className} w-[90vw] max-w-[1300px] mx-auto`}
+      className={`${Red_Hat_DisplayFont.className} w-[90vw] max-w-[1300px] mx-auto ${hideResultsCount ? "lg:w-[calc(100%-24px)] lg:max-w-[1760px]" : ""}`}
     >
       <div
         id="summary"

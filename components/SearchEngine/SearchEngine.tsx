@@ -69,6 +69,7 @@ export default function SearchEngine({
         <Pagination
           currentPage={restProps.current}
           totalPages={restProps.totalPages}
+          wide={Boolean((restProps as any).hideResultsCount)}
         />
       </div>
     </>
