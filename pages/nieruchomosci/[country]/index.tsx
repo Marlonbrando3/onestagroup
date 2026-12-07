@@ -310,7 +310,7 @@ export default function ListingsPage(props: PageProps) {
           {!filtered && content.intro ? (
             <p className="mt-3 max-w-4xl leading-7">{content.intro}</p>
           ) : isSpainLanding && !filtered ? (
-            <p className="mt-3 w-full text-sm leading-5 text-[#4a5568] lg:text-white/90 lg:drop-shadow-sm">
+            <p className="mt-3 w-full max-w-[1000px] text-sm leading-5 text-[#4a5568] lg:text-white/90 lg:drop-shadow-sm">
               Szukasz nieruchomości w Hiszpanii? W Onesta znajdziesz{" "}
               <strong>apartamenty, mieszkania, domy i wille na sprzedaż</strong>{" "}
               w najpopularniejszych regionach hiszpańskiego wybrzeża, między

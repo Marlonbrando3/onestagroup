@@ -180,7 +180,7 @@ export default function Header({
       <header
         className={`${MontserratSans.className} fixed left-0 top-0 z-40 w-full border-b border-[#ebe7e0] bg-white/95 text-[#182334] shadow-[0_10px_30px_rgba(24,35,52,0.08)] backdrop-blur-xl`}
       >
-        <div className="mx-auto flex h-[74px] w-11/12 max-w-7xl items-center justify-between gap-5 xl:h-[82px] xl:w-[calc(100%-50px)] xl:max-w-[1760px] xl:gap-4 2xl:gap-8">
+        <div className="mx-auto flex h-[74px] w-11/12 max-w-7xl items-center justify-between gap-5 xl:h-[82px] xl:w-[calc(100%-50px)] xl:max-w-[1760px] xl:justify-start xl:gap-4 2xl:gap-6">
           <Link
             href={paths.home}
             onClick={handleBackToMainPage}
@@ -198,7 +198,7 @@ export default function Header({
             />
           </Link>
 
-          <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-1 xl:flex">
+          <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-1 xl:ml-auto xl:flex">
             <PropertiesNavigation key={router.asPath} locale={locale} scope={menuScope(router.asPath)} onConsultation={handleConsultationClick} />
             {navItems.map((item) =>
               item.children ? (
