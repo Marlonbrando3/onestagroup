@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import crypto from "crypto";
 import { upsertImportRun } from "../../lib/onesariImportRuns";
+import { pruneDeadImagesForRows } from "../../lib/imageHealth";
 import { isOnesariCronRequest } from "../../lib/onesariImportAuth";
 import { XMLParser } from "fast-xml-parser";
 import { supabaseServer } from "../../lib/supabaseClient";
@@ -436,6 +437,13 @@ export default async function handler(
       };
     });
 
+    // Martwe linki do zdjęć (404 na serwerze agencji) – oferta bez działającego zdjęcia znika ze strony.
+    stage = "check_images";
+    sendProgress(stage, `Sprawdzam zdjęcia ofert: 0/${mapped.length}`, 40, 0, mapped.length);
+    const imageCheck = await pruneDeadImagesForRows(mapped as any[], (done, total) =>
+      sendProgress(stage, `Sprawdzam zdjęcia ofert: ${done}/${total}`, 40 + Math.round((done / total) * 9), done, total),
+    );
+
     stage = "insert_rows";
     const chunkSize = SECONDARY_CHUNK_SIZE;
     let insertedRows = 0;
@@ -495,6 +503,8 @@ export default async function handler(
       min_price_eur: SECONDARY_MIN_PRICE_EUR,
       total_saved: insertedRows,
       total_deleted_sec: deletedRows,
+      offers_without_working_images: imageCheck.deadOffers,
+      offers_with_trimmed_images: imageCheck.trimmedOffers,
       duplicate_id_rows: duplicateIdRows,
       xml_url: SECONDARY_XML_URL,
       table: SECONDARY_TABLE,
