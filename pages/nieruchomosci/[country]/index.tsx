@@ -340,6 +340,8 @@ export default function ListingsPage(props: PageProps) {
           searchEngine={searchEngine}
           mobileButtonSearchEngine={mobileButtonSearchEngine}
           count={props.totalCount}
+          // Liczba ofert jest już w wyszukiwarce nad wynikami („Znaleziono N ogłoszeń”).
+          hideResultsCount={spainSearch}
           {...props}
           properties={propertiesState}
           isMobileFiltersOpen={isMobileFiltersOpen}

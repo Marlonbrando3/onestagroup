@@ -24,6 +24,8 @@ type FunctionProps = {
   locale?: "pl" | "en";
   /** Spanish PL catalogue renders its own search above the results. */
   hideFilters?: boolean;
+  /** Liczba ofert pokazywana w wyszukiwarce nad wynikami – bez drugiego „Znaleziono N”. */
+  hideResultsCount?: boolean;
 };
 
 type SearchEngineProps = FunctionProps & ServerSideProps;
