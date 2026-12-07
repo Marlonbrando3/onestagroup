@@ -180,14 +180,14 @@ export default function Header({
       <header
         className={`${MontserratSans.className} fixed left-0 top-0 z-40 w-full border-b border-[#ebe7e0] bg-white/95 text-[#182334] shadow-[0_10px_30px_rgba(24,35,52,0.08)] backdrop-blur-xl`}
       >
-        <div className="mx-auto flex h-[74px] w-11/12 max-w-7xl items-center justify-between gap-5 xl:h-[82px]">
+        <div className="mx-auto flex h-[74px] w-11/12 max-w-7xl items-center justify-between gap-5 xl:h-[82px] xl:w-[calc(100%-50px)] xl:max-w-[1760px] xl:gap-4 2xl:gap-8">
           <Link
             href={paths.home}
             onClick={handleBackToMainPage}
             aria-label={
               isEn ? "Onesta Group - homepage" : "Onesta Group - strona główna"
             }
-            className="relative block h-[45px] w-[139px] shrink-0 xl:h-[50px] xl:w-[162px]"
+            className="relative block h-[45px] w-[139px] shrink-0 xl:mr-5 xl:h-[50px] xl:w-[162px]"
           >
             <Image
               src="/logotype_full_new.svg"
@@ -207,7 +207,7 @@ export default function Header({
                     href={item.href}
                     onClick={closeMenu}
                     aria-haspopup="true"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36] group-hover:text-[#9b7a36]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-3 text-[12px] font-semibold uppercase tracking-[0.08em] 2xl:px-4 2xl:text-[13px] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36] group-hover:text-[#9b7a36]"
                   >
                     {item.label}
                     <FiChevronDown aria-hidden="true" className="h-4 w-4 transition group-hover:rotate-180" />
@@ -233,7 +233,8 @@ export default function Header({
                   key={item.href}
                   href={item.href}
                   onClick={closeMenu}
-                  className="whitespace-nowrap rounded-full px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36]"
+                  // Newsletter chowamy na węższych laptopach (do 1439 px), żeby menu mieściło się w jednym rzędzie.
+                  className={`whitespace-nowrap rounded-full px-3 py-3 text-[12px] font-semibold uppercase tracking-[0.08em] 2xl:px-4 2xl:text-[13px] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36] ${item.href === "/newsletter" ? "max-[1439px]:hidden" : ""}`}
                 >
                   {item.label}
                 </Link>
@@ -246,7 +247,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={handleOffersClick}
-                className="h-11 whitespace-nowrap rounded-full border border-[#d7c8ad] bg-white px-5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#9b7a36] transition hover:border-[#b8954c] hover:bg-[#fffaf0]"
+                className="h-11 whitespace-nowrap rounded-full border border-[#d7c8ad] bg-white px-4 2xl:px-5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#9b7a36] transition hover:border-[#b8954c] hover:bg-[#fffaf0]"
               >
                 {isEn ? "TOP 10 offers" : "TOP 10 ofert"}
               </button>
@@ -254,14 +255,14 @@ export default function Header({
             <button
               type="button"
               onClick={handleConsultationClick}
-              className="h-11 whitespace-nowrap rounded-full border border-[#b8954c] bg-[#182334] px-5 text-[12px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_12px_26px_rgba(24,35,52,0.18)] transition hover:border-[#182334] hover:bg-[#b8954c]"
+              className="h-11 whitespace-nowrap rounded-full border border-[#b8954c] bg-[#182334] px-4 2xl:px-5 text-[12px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_12px_26px_rgba(24,35,52,0.18)] transition hover:border-[#182334] hover:bg-[#b8954c]"
             >
               {isEn ? "Book a consultation" : "Umów konsultację"}
             </button>
             <Link
               href="#contact"
               scroll={false}
-              className="whitespace-nowrap px-4 py-3 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:text-[#9b7a36]"
+              className="whitespace-nowrap px-3 py-3 text-[12px] 2xl:px-4 2xl:text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:text-[#9b7a36]"
             >
               {isEn ? "Contact" : "Kontakt"}
             </Link>
