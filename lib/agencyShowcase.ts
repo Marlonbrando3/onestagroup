@@ -4,7 +4,7 @@
 import { supabaseServer } from "./supabaseClient";
 import { publicListings } from "./publicListings";
 import { publicCountry } from "./publicSeo";
-import { SEO_REGIONS } from "./seoLocations";
+import { regionOrFilter, SEO_REGIONS } from "./seoLocations";
 import { attachDevelopmentTitles } from "./developmentTitles";
 
 export type AgencyShowcase = {
@@ -89,9 +89,7 @@ export async function loadAgencyShowcase(): Promise<AgencyShowcase> {
       // Rekomendowane (onesta_featured) z rynku pierwotnego w budżecie 320–480 tys. €.
       spain(LIST_COLUMNS).eq("new_build", true).eq("onesta_featured", true).gte("price", FEATURED_PRICE[0]).lte("price", FEATURED_PRICE[1]).order("updated_at", { ascending: false }).limit(200),
       ...SEO_REGIONS.filter((region) => region.country === "hiszpania").map((region) =>
-        spain("external_id", { count: "exact", head: true })
-          .in("province", region.provinces)
-          .in("town", region.towns),
+        spain("external_id", { count: "exact", head: true }).or(regionOrFilter(region)),
       ),
     ]);
 

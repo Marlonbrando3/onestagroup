@@ -3,8 +3,9 @@ import locationsData from "@/data/locations.json";
 import { expandLocationSelection, getLocationCountry, type LocationEntry } from "@/lib/locations";
 import { FILTER_KEYS } from "@/lib/publicSeo";
 import { amenityOrFilter, AMENITY_IDS, parseAmenities } from "@/lib/amenities";
+import { regionOrFilter, type SeoRegion } from "@/lib/seoLocations";
 
-type Scope = { provinces: string[]; towns: string[] } | undefined;
+type Scope = SeoRegion | undefined;
 type CityScope = { aliases: string[] } | undefined;
 
 export function parseCsvParam(val: unknown): string[] {
@@ -164,10 +165,10 @@ export function applyCatalogFilters<Q extends any>(
     if (condition) query = query.or(condition);
   }
 
-  if (regionScope)
-    query = query
-      .in("province", regionScope.provinces)
-      .in("town", cityScope ? cityScope.aliases : regionScope.towns);
+  // Strona miasta: dokładne nazwy z landingu. Strona regionu: cała prowincja (+ dodatkowe miejscowości).
+  if (regionScope && cityScope)
+    query = query.in("province", regionScope.provinces).in("town", cityScope.aliases);
+  else if (regionScope) query = query.or(regionOrFilter(regionScope));
   if (locationParam.length && !expandedLocations.length)
     return null;
 

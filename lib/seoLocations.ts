@@ -9,12 +9,17 @@ export type SeoRegion = {
   seoEnabled: boolean;
   locationId: string;
   provinces: string[];
+  // Miasta z landingami i menu. Do regionu należą WSZYSTKIE oferty z jego prowincji
+  // (np. Finestrat, Algorfa, Polop), a nie tylko te z listy.
   towns: string[];
+  // Miejscowości z innej prowincji zaliczane do wybrzeża (np. Sotogrande w Kadyksie → Costa del Sol).
+  extraLocalities?: { province: string; towns: string[] }[];
   copy: Record<SiteLocale, Copy>;
   source: string;
 };
-// Conservative, explicit locality mapping. A province alone is not a coastal assignment.
-// Unverified feed localities remain discoverable in the country catalogue.
+// 07.12.2026: region = cała prowincja (Alicante → Costa Blanca, Murcja → Costa Cálida,
+// Malaga → Costa del Sol, Almería → Costa de Almería). Wcześniej region obejmował tylko miasta
+// z listy i ok. 28% ofert (Finestrat, Algorfa, Polop, Torre Pacheco…) nie trafiało do żadnego regionu.
 export const SEO_REGIONS: SeoRegion[] = [
   {
     slug: "costa-blanca",
@@ -99,6 +104,15 @@ export const SEO_REGIONS: SeoRegion[] = [
     locationId: "costa_del_sol",
     name: "Costa del Sol",
     provinces: ["Málaga", "Malaga", "Costa del Sol"],
+    extraLocalities: [
+      {
+        province: "Cádiz",
+        towns: [
+          "San Roque", "San Roque Golf", "Sotogrande", "La Linea De La Concepcion", "La Línea de la Concepción",
+          "Guadiaro", "Torreguadiaro", "San Enrique De Guadiaro", "San Martín de Tesorillo",
+        ],
+      },
+    ],
     towns: [
       "Málaga",
       "Malaga",
@@ -451,10 +465,27 @@ export const findRegion = (slug: unknown) =>
   SEO_REGIONS.find((r) => r.slug === slug);
 export const findCity = (region: unknown, slug: unknown) =>
   SEO_CITIES.find((c) => c.region === region && c.slug === slug);
-export function regionForProperty(p: any) {
-  return SEO_REGIONS.find(
-    (r) =>
-      r.provinces.some((x) => slugify(x) === slugify(p.province)) &&
-      r.towns.some((x) => slugify(x) === slugify(p.town)),
+export function regionMatchesProperty(r: SeoRegion, p: { province?: unknown; town?: unknown }) {
+  if (r.provinces.some((x) => slugify(x) === slugify(p.province))) return true;
+  return Boolean(
+    r.extraLocalities?.some(
+      (extra) =>
+        slugify(extra.province) === slugify(p.province) && extra.towns.some((x) => slugify(x) === slugify(p.town)),
+    ),
   );
+}
+
+export function regionForProperty(p: any) {
+  return SEO_REGIONS.find((r) => regionMatchesProperty(r, p));
+}
+
+// Warunek PostgREST (.or) dla całego regionu: jego prowincje + dodatkowe miejscowości.
+export function regionOrFilter(r: SeoRegion) {
+  const list = (values: string[]) => `(${values.map((v) => `"${v.replace(/["\\]/g, "")}"`).join(",")})`;
+  return [
+    `province.in.${list(r.provinces)}`,
+    ...(r.extraLocalities || []).map(
+      (extra) => `and(province.eq.${list([extra.province]).slice(1, -1)},town.in.${list(extra.towns)})`,
+    ),
+  ].join(",");
 }
