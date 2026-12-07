@@ -99,5 +99,7 @@ export function descriptionValue(value: unknown): string {
     .replace(/&gt;/gi, ">")
     .replace(/\r/g, "")
     .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .trim()
+    // Numer naszego konta w REDSP doklejany przez feed na końcu opisu, np. „(1127)”.
+    .replace(/\s*\(\d{3,6}\)$/, "");
 }

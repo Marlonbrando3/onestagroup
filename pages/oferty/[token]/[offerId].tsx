@@ -18,7 +18,9 @@ import {
   FaRulerCombined,
   FaSwimmingPool,
   FaTimes,
+  FaRegCalendarCheck,
 } from "react-icons/fa";
+import { offerDelivery } from "@/lib/deliveryDate";
 import { IoBedOutline } from "react-icons/io5";
 import { HomeMontserratSans, HomePlayfairSans } from "@/fonts/homeFonts";
 import { AGENT_OFFER_COLUMNS, type AgentOffer } from "@/lib/agentOffers";
@@ -51,6 +53,7 @@ type PresentationOfferProps = {
   offer: AgentOffer;
   images: string[];
   description: string;
+  delivery: { short: string; long: string } | null;
   features: string[];
   contact: OfferPdfContact;
   projectUnits: ProjectUnit[];
@@ -71,6 +74,7 @@ export default function PresentationOfferPage({
   offer,
   images,
   description,
+  delivery,
   features,
   contact,
   projectUnits,
@@ -177,6 +181,7 @@ export default function PresentationOfferPage({
       Icon: FaMapMarkerAlt,
     },
   ];
+  if (delivery) facts.push({ label: "Oddanie", value: delivery.short, Icon: FaRegCalendarCheck });
 
   return (
     <>
@@ -264,7 +269,7 @@ export default function PresentationOfferPage({
             ) : null}
           </section>
 
-          <section className="relative z-10 mx-auto -mt-5 grid max-w-[1240px] grid-cols-2 overflow-hidden rounded-2xl border border-[#ded5c8] bg-white shadow-[0_18px_45px_rgba(24,35,52,0.10)] sm:grid-cols-3 lg:grid-cols-6">
+          <section className={`relative z-10 mx-auto -mt-5 grid max-w-[1240px] grid-cols-2 overflow-hidden rounded-2xl border border-[#ded5c8] bg-white shadow-[0_18px_45px_rgba(24,35,52,0.10)] sm:grid-cols-3 ${facts.length > 6 ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
             {facts.map(({ label, value, Icon }) => (
               <div key={label} className="flex min-h-[100px] items-center gap-3 border-b border-r border-[#e8e0d5] px-4 py-4 last:border-r-0 sm:px-5 lg:border-b-0">
                 <Icon className="shrink-0 text-[20px] text-[#b8954c]" aria-hidden="true" />
@@ -355,6 +360,7 @@ export default function PresentationOfferPage({
                     }`}
                   >
                     {description || "Szczegółowy opis tej nieruchomości nie został jeszcze uzupełniony."}
+                    {delivery ? <strong className="mt-5 block text-[#26364b]">{delivery.long}</strong> : null}
                   </div>
                   {descriptionIsLong && !descriptionExpanded ? (
                     <div
@@ -608,6 +614,16 @@ export const getServerSideProps: GetServerSideProps<PresentationOfferProps> = as
       offer,
       images: imageUrls(offer.images),
       description: descriptionValue(offer.descriptions),
+      // Termin oddania zawsze z bieżących danych (feed REDSP), a nie z zapisanej kopii oferty.
+      delivery: offerDelivery(
+        await supabaseServer
+          .from("properties")
+          .select("new_build,delivery_date,key_ready")
+          .eq("external_id", offerId)
+          .maybeSingle()
+          .then(({ data }) => (data || {}) as any),
+        "pl",
+      ),
       // Atuty po polsku — wspólny słownik cech (lib/propertyFeatures.ts), jak na stronach ofert.
       features: normalizeFeatures(offer.features, "pl", offer).map((feature) => feature.label),
       projectUnits: await getProjectUnits(offer),
