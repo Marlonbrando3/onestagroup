@@ -65,9 +65,11 @@ export default function SearchInput({
               locale={locale}
             />
           )}
-          <h2 className="mx-auto w-[90vw] max-w-[1300px] text-[28px] mt-[10px]">
-            {isEn ? "Property listings" : "Oferty nieruchomości"}
-          </h2>
+          {!hideFilters && (
+            <h2 className="mx-auto w-[90vw] max-w-[1300px] text-[28px] mt-[10px]">
+              {isEn ? "Property listings" : "Oferty nieruchomości"}
+            </h2>
+          )}
         </div>
       </form>
 

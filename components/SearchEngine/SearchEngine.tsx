@@ -26,6 +26,8 @@ type FunctionProps = {
   hideFilters?: boolean;
   /** Liczba ofert pokazywana w wyszukiwarce nad wynikami – bez drugiego „Znaleziono N”. */
   hideResultsCount?: boolean;
+  /** Nagłówek H2 nad listą ofert zamiast „Oferty nieruchomości”. */
+  resultsHeading?: string;
 };
 
 type SearchEngineProps = FunctionProps & ServerSideProps;

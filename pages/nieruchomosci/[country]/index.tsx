@@ -4,6 +4,7 @@ import {
   effectiveCatalogQuery,
   catalogRoutePath,
   type CatalogRoute,
+  PROPERTY_TYPES,
 } from "@/lib/catalogRouting";
 import { landingContent, catalogBreadcrumbs } from "@/lib/catalogContent";
 import { publicListings } from "@/lib/publicListings";
@@ -237,6 +238,12 @@ export default function ListingsPage(props: PageProps) {
   const filtered = hasFilters(props.query);
   // Spanish catalogue (PL) uses the same search as /polskie-biuro-nieruchomosci-w-hiszpanii.
   const spainSearch = country === "hiszpania" && locale === "pl";
+  // Nagłówek nad listą ofert (SEO): „Nieruchomości Hiszpania”, „Nieruchomości Costa Blanca”…
+  const listingType = PROPERTY_TYPES.find((type) => type.slug === props.catalogRoute.propertyType);
+  const listingPlace = city?.name || region?.name || "Hiszpania";
+  const resultsHeading = listingType
+    ? `${listingType.label.pl} na sprzedaż – ${listingPlace}`
+    : `Nieruchomości ${listingPlace}`;
   const isSpainLanding =
     country === "hiszpania" &&
     !region &&
@@ -342,6 +349,7 @@ export default function ListingsPage(props: PageProps) {
           count={props.totalCount}
           // Liczba ofert jest już w wyszukiwarce nad wynikami („Znaleziono N ogłoszeń”).
           hideResultsCount={spainSearch}
+          resultsHeading={spainSearch ? resultsHeading : undefined}
           {...props}
           properties={propertiesState}
           isMobileFiltersOpen={isMobileFiltersOpen}

@@ -9,7 +9,7 @@ import { MdOutlineIosShare } from "react-icons/md";
 export default function SearchResults(props: any) {
   const router = useRouter();
 
-  const { properties, loader, setLoader, count, locale = "pl", hideResultsCount = false } = props;
+  const { properties, loader, setLoader, count, locale = "pl", hideResultsCount = false, resultsHeading } = props;
   const isEn = locale === "en";
   const [sort, setSort] = useState<string>("recommended");
 
@@ -68,9 +68,13 @@ export default function SearchResults(props: any) {
     >
       <div
         id="summary"
-        className={`mb-6 flex flex-col gap-4 border-b border-[#e5dac7] p-4 shadow-sm md:flex-row md:items-center ${hideResultsCount ? "items-end md:justify-end" : "md:justify-between"}`}
+        className={`mb-6 flex flex-col gap-4 border-b border-[#e5dac7] p-4 shadow-sm md:flex-row md:items-center md:justify-between`}
       >
-        {hideResultsCount ? null : (
+        {hideResultsCount ? (
+          resultsHeading ? (
+            <h2 className="text-[22px] font-bold text-[#182334] md:text-[26px]">{resultsHeading}</h2>
+          ) : <span />
+        ) : (
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9b7a36]">
             {isEn ? "Search results" : "Wyniki wyszukiwania"}
