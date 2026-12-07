@@ -37,9 +37,9 @@ const contactItems = [
     valueEn: "Calle Abel 19, 30720 San Javier, Spain",
   },
   {
-    label: "Biuro Costa del Sol",
-    value: "Avenida España 244, 29680 Estepona, Málaga, Hiszpania",
-    valueEn: "Avenida España 244, 29680 Estepona, Málaga, Spain",
+    label: "Biuro partnerskie Costa del Sol",
+    value: "Costa Delux, Avenida España 244, 29680 Estepona, Málaga, Hiszpania",
+    valueEn: "Costa Delux, Avenida España 244, 29680 Estepona, Málaga, Spain",
   },
   {
     label: "Biuro w Polsce",
@@ -57,8 +57,8 @@ export default function Footer({ locale = "pl" }: { locale?: SiteLocale }) {
         ? "Phone"
         : isEn && item.label === "Biuro Costa Blanca"
           ? "Costa Blanca office"
-          : isEn && item.label === "Biuro Costa del Sol"
-          ? "Costa del Sol office"
+          : isEn && item.label === "Biuro partnerskie Costa del Sol"
+          ? "Costa del Sol partner office"
           : isEn && item.label === "Biuro w Polsce"
             ? "Office in Poland"
             : item.label,

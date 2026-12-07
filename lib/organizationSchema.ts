@@ -34,7 +34,6 @@ export function organizationJsonLd() {
         department: [
           { "@id": `${SITE_URL}/#biuro-opole` },
           { "@id": `${SITE_URL}/#biuro-san-javier` },
-          { "@id": `${SITE_URL}/#biuro-estepona` },
         ],
       },
       {
@@ -62,20 +61,6 @@ export function organizationJsonLd() {
           postalCode: "30720",
           addressLocality: "San Javier",
           addressRegion: "Murcia",
-          addressCountry: "ES",
-        },
-      },
-      {
-        "@type": "RealEstateAgent",
-        "@id": `${SITE_URL}/#biuro-estepona`,
-        name: "Onesta Group – biuro Costa del Sol (Estepona)",
-        parentOrganization: { "@id": ORGANIZATION_ID },
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "Avenida España 244",
-          postalCode: "29680",
-          addressLocality: "Estepona",
-          addressRegion: "Málaga",
           addressCountry: "ES",
         },
       },

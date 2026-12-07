@@ -16,7 +16,7 @@ export const companyFacts = [
   { label: "Siedziba", value: "ul. Wolbromska 18/1b, 53-148 Wrocław" },
   { label: "Biuro dla klientów", value: "ul. Niemodlińska 58a, 45-865 Opole" },
   { label: "Biuro Costa Blanca", value: "Calle Abel 19, 30720 San Javier (Murcja)" },
-  { label: "Biuro Costa del Sol", value: "Avenida España 244, 29680 Estepona (Málaga)" },
+  { label: "Biuro partnerskie Costa del Sol", value: "Costa Delux, Avenida España 244, 29680 Estepona (Málaga)" },
   { label: "Telefon", value: "+48 576 65 25 25", href: "tel:+48576652525" },
   { label: "E-mail", value: "biuro@onesta.com.pl", href: "mailto:biuro@onesta.com.pl" },
 ];
@@ -112,7 +112,7 @@ export const aboutFaqs = [
   {
     question: "Gdzie mogę spotkać się z Wami osobiście?",
     answer:
-      "W Polsce w biurze dla klientów w Opolu (ul. Niemodlińska 58a), w Hiszpanii w San Javier (Calle Abel 19) dla Costa Blanca oraz w Esteponie (Avenida España 244) dla Costa del Sol. Spotkanie warto umówić wcześniej telefonicznie lub przez formularz — część zespołu pracuje w terenie, podczas prezentacji.",
+      "W Polsce w biurze dla klientów w Opolu (ul. Niemodlińska 58a), w Hiszpanii w San Javier (Calle Abel 19) dla Costa Blanca oraz w biurze partnerskim Costa Delux w Esteponie (Avenida España 244) dla Costa del Sol. Spotkanie warto umówić wcześniej telefonicznie lub przez formularz — część zespołu pracuje w terenie, podczas prezentacji.",
   },
   {
     question: "Kto odpowiada za bezpieczeństwo prawne transakcji?",

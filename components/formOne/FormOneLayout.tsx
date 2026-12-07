@@ -418,8 +418,10 @@ function SiteFooter() {
           </p>
         </div>
         <div>
-          <h4>Biuro Costa del Sol</h4>
+          <h4>Biuro partnerskie Costa del Sol</h4>
           <p>
+            Costa Delux
+            <br />
             Avenida España 244
             <br />
             29680 Estepona, Málaga, Hiszpania

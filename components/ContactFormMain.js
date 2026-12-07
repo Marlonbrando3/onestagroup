@@ -137,8 +137,9 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
               </div>
               <div>
                 <p className="font-bold text-white">
-                  {isEn ? "Costa del Sol office" : "Biuro Costa del Sol"}
+                  {isEn ? "Costa del Sol partner office" : "Biuro partnerskie Costa del Sol"}
                 </p>
+                <p>Costa Delux</p>
                 <p>Avenida España 244</p>
                 <p>29680 Estepona, Málaga</p>
                 <p>{isEn ? "Spain" : "Hiszpania"}</p>
