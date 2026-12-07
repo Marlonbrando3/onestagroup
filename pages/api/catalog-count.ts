@@ -33,5 +33,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const { count, error } = await (filtered as any);
   if (error) return res.status(500).json({ error: "Nie udało się policzyć ofert." });
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  // Bez tego Netlify trzyma jedną odpowiedź dla wszystkich adresów (klucz cache bez parametrów).
+  res.setHeader("Netlify-Vary", "query=url");
   return res.status(200).json({ count: count ?? 0 });
 }

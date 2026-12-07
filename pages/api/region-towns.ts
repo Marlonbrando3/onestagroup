@@ -31,5 +31,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     })
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
   res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+  res.setHeader("Netlify-Vary", "query=region");
   return res.status(200).json({ towns });
 }
