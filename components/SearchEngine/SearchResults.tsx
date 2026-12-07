@@ -102,7 +102,7 @@ export default function SearchResults(props: any) {
             style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b7a36' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
           >
             <option value="recommended">
-              {isEn ? "Recommended" : "Rekomendowane"}
+              {isEn ? "Recommended listings" : "Rekomendowane oferty"}
             </option>
             <option value="price_asc">
               {isEn ? "Lowest price first" : "Od najniższej ceny"}
