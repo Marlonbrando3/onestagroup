@@ -131,6 +131,9 @@ type SearchState = {
   sea: string;
 };
 
+// Pole z wybraną wartością dostaje delikatne, ciepłe tło – od razu widać, co zawęża wyniki.
+const fieldClass = (active: unknown) => (active ? `${styles.field} ${styles.fieldActive}` : styles.field);
+
 const offersLabel = (n: number) => {
   const last = n % 10;
   const lastTwo = n % 100;
@@ -292,7 +295,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
         aria-label="Wyszukaj nieruchomość w Hiszpanii"
       >
         <div className={styles.fields}>
-          <label className={styles.field}>
+          <label className={fieldClass(region)}>
             <span>Region</span>
             <div className={styles.select}>
               <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "", town: "" })}>
@@ -302,7 +305,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={styles.field}>
+          <label className={fieldClass(city || state.town)}>
             <span>Miasto</span>
             <div className={styles.select}>
               {PROVINCE_REGIONS.includes(region) ? (
@@ -328,7 +331,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={styles.field}>
+          <label className={fieldClass(state.type)}>
             <span>Typ</span>
             <div className={styles.select}>
               <select name="type" value={state.type} onChange={(event) => set({ type: event.target.value })}>
@@ -341,7 +344,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             </div>
           </label>
           {/* Sypialnie od–do; gdy „od” > „do”, drugie pole dopasowuje się samo. */}
-          <div className={styles.field} role="group" aria-label="Sypialnie od – do">
+          <div className={fieldClass(state.beds || state.bedsMax)} role="group" aria-label="Sypialnie od – do">
             <span>Sypialnie</span>
             <div className={styles.range}>
               <div className={styles.select}>
@@ -376,7 +379,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               </div>
             </div>
           </div>
-          <label className={styles.field}>
+          <label className={fieldClass(price)}>
             <span>Cena</span>
             <div className={styles.select}>
               <select value={price} onChange={(event) => set({ price: event.target.value })}>
@@ -424,7 +427,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
         </div>
 
         <div id="agency-search-advanced" className={styles.advanced} hidden={!advanced}>
-          <label className={styles.field}>
+          <label className={fieldClass(market)}>
             <span>Rynek</span>
             <div className={styles.select}>
               <select
@@ -437,7 +440,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={styles.field}>
+          <label className={fieldClass(state.sea && market !== "false")}>
             <span>Odległość od morza *</span>
             <div className={styles.select}>
               <select
@@ -453,7 +456,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             </div>
             <small className={styles.fieldHint}>* tylko rynek pierwotny</small>
           </label>
-          <label className={styles.field}>
+          <label className={fieldClass(state.baths)}>
             <span>Łazienki</span>
             <div className={styles.select}>
               <select name="bathsMin" value={state.baths} onChange={(event) => set({ baths: event.target.value })}>
