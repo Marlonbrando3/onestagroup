@@ -410,11 +410,19 @@ function SiteFooter() {
           </p>
         </div>
         <div>
-          <h4>Biuro w Hiszpanii</h4>
+          <h4>Biuro Costa Blanca</h4>
           <p>
             Calle Abel 19
             <br />
             30720 San Javier, Hiszpania
+          </p>
+        </div>
+        <div>
+          <h4>Biuro Costa del Sol</h4>
+          <p>
+            Avenida España 244
+            <br />
+            29680 Estepona, Málaga, Hiszpania
           </p>
         </div>
         <div>

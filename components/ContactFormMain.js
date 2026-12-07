@@ -129,10 +129,18 @@ export default function ContactFormMain({ locale = "pl", contained = false, refe
               </div>
               <div>
                 <p className="font-bold text-white">
-                  {isEn ? "Office in Spain" : "Biuro w Hiszpanii"}
+                  {isEn ? "Costa Blanca office" : "Biuro Costa Blanca"}
                 </p>
                 <p>Calle Abel 19</p>
                 <p>30720 San Javier</p>
+                <p>{isEn ? "Spain" : "Hiszpania"}</p>
+              </div>
+              <div>
+                <p className="font-bold text-white">
+                  {isEn ? "Costa del Sol office" : "Biuro Costa del Sol"}
+                </p>
+                <p>Avenida España 244</p>
+                <p>29680 Estepona, Málaga</p>
                 <p>{isEn ? "Spain" : "Hiszpania"}</p>
               </div>
               <div>

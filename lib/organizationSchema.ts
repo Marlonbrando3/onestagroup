@@ -31,7 +31,11 @@ export function organizationJsonLd() {
           (name) => ({ "@type": "Place", name }),
         ),
         sameAs: ["https://www.facebook.com/profile.php?id=100071864003899"],
-        department: [{ "@id": `${SITE_URL}/#biuro-opole` }, { "@id": `${SITE_URL}/#biuro-san-javier` }],
+        department: [
+          { "@id": `${SITE_URL}/#biuro-opole` },
+          { "@id": `${SITE_URL}/#biuro-san-javier` },
+          { "@id": `${SITE_URL}/#biuro-estepona` },
+        ],
       },
       {
         "@type": "RealEstateAgent",
@@ -50,7 +54,7 @@ export function organizationJsonLd() {
       {
         "@type": "RealEstateAgent",
         "@id": `${SITE_URL}/#biuro-san-javier`,
-        name: "Onesta Group – biuro w Hiszpanii (San Javier)",
+        name: "Onesta Group – biuro Costa Blanca (San Javier)",
         parentOrganization: { "@id": ORGANIZATION_ID },
         address: {
           "@type": "PostalAddress",
@@ -58,6 +62,20 @@ export function organizationJsonLd() {
           postalCode: "30720",
           addressLocality: "San Javier",
           addressRegion: "Murcia",
+          addressCountry: "ES",
+        },
+      },
+      {
+        "@type": "RealEstateAgent",
+        "@id": `${SITE_URL}/#biuro-estepona`,
+        name: "Onesta Group – biuro Costa del Sol (Estepona)",
+        parentOrganization: { "@id": ORGANIZATION_ID },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Avenida España 244",
+          postalCode: "29680",
+          addressLocality: "Estepona",
+          addressRegion: "Málaga",
           addressCountry: "ES",
         },
       },
