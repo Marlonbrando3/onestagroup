@@ -198,7 +198,7 @@ export default function Header({
             />
           </Link>
 
-          <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-1 xl:ml-auto xl:flex">
+          <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-0 xl:ml-auto xl:flex 2xl:gap-1">
             <PropertiesNavigation key={router.asPath} locale={locale} scope={menuScope(router.asPath)} onConsultation={handleConsultationClick} />
             {navItems.map((item) =>
               item.children ? (
@@ -242,7 +242,7 @@ export default function Header({
             )}
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-3 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
             {handleShowOffersPopup && (
               <button
                 type="button"
@@ -267,21 +267,16 @@ export default function Header({
               {isEn ? "Contact" : "Kontakt"}
             </Link>
             <LanguageSwitcher />
-            {isHomepage && (
-              <Link
-                href="/agentlogin"
-                aria-label={
-                  isEn ? "Agent account login" : "Logowanie do konta agenta"
-                }
-                title={isEn ? "Agent account" : "Konto agenta"}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#b8954c] bg-white text-[18px] text-[#182334] shadow-sm transition hover:bg-[#182334] hover:text-white"
-              >
-                <FaRegUser aria-hidden="true" />
-                <span className="sr-only">
-                  {isEn ? "Agent account" : "Konto agenta"}
-                </span>
-              </Link>
-            )}
+            {/* Strefa agenta – ikona na każdej podstronie. */}
+            <Link
+              href="/agentlogin"
+              aria-label={isEn ? "Agent zone" : "Strefa agenta"}
+              title={isEn ? "Agent zone" : "Strefa agenta"}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#b8954c] bg-white text-[18px] text-[#182334] shadow-sm transition hover:bg-[#182334] hover:text-white"
+            >
+              <FaRegUser aria-hidden="true" />
+              <span className="sr-only">{isEn ? "Agent zone" : "Strefa agenta"}</span>
+            </Link>
           </div>
 
           <button
@@ -354,7 +349,7 @@ export default function Header({
                 </Link>
               ),
             )}
-            {isHomepage && (
+            {(
               <Link
                 href="/agentlogin"
                 onClick={closeMenu}
@@ -363,7 +358,7 @@ export default function Header({
                 <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#b8954c] bg-white text-[#182334]">
                   <FaRegUser aria-hidden="true" />
                 </span>
-                {isEn ? "Agent account" : "Konto agenta"}
+                {isEn ? "Agent zone" : "Strefa agenta"}
               </Link>
             )}
             <LanguageSwitcher mobile />
