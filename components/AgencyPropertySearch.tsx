@@ -330,6 +330,10 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
     };
   }, [countUrl]);
 
+  // Filtry zmienione względem tego, co jest wyświetlane → przycisk „Szukaj” mieni się i zachęca do kliknięcia.
+  const shownUrl = syncWithUrl ? destinationFor(fromUrl, true) : destinationFor(EMPTY, true);
+  const pending = Boolean(countUrl) && destinationFor(state, true) !== shownUrl;
+
   function search(event: FormEvent<HTMLFormElement>) {
     const destination = destinationFor(state, true);
     if (!destination) return;
@@ -440,7 +444,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             <input type="hidden" name="priceMin" value={priceMin} disabled={!priceMin} />
             <input type="hidden" name="priceMax" value={priceMax} disabled={!priceMax} />
           </label>
-          <button type="submit" className={styles.submit}>
+          <button type="submit" className={pending ? `${styles.submit} ${styles.submitPending}` : styles.submit}>
             <FiSearch aria-hidden="true" />
             Szukaj
           </button>

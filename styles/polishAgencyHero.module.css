@@ -246,6 +246,22 @@
   transition: background .2s;
 }
 .submit:hover { background: #22395c; }
+/* Zmienione filtry: złoty połysk przechodzi przez przycisk co ok. 2 s. */
+.submitPending { position: relative; overflow: hidden; box-shadow: 0 0 0 3px #d4a85a59; }
+.submitPending::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, #f3d49a8c 48%, #ffffffb3 52%, transparent 70%);
+  transform: translateX(-120%);
+  animation: searchShine 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes searchShine {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) { .submitPending::after { animation: none; } }
 .submit svg { width: 19px; height: 19px; }
 
 .searchFooter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 4px 10px 0; }
