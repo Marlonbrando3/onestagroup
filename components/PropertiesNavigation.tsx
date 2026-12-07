@@ -299,10 +299,8 @@ export function PropertiesNavigation({ locale, scope = "all", onConsultation }: 
   }, [open]);
 
   return (
+    // Panel otwiera się tylko po kliknięciu (nie po najechaniu); zamyka go klik poza nim, Esc albo ponowny klik.
     <div ref={root} className={styles.root}
-      onPointerEnter={(event) => { cancelClose(); if (event.pointerType === "mouse") setOpen(true); }}
-      // Generous delay: moving the cursor diagonally across the header must not close the panel.
-      onPointerLeave={() => { cancelClose(); closeTimer.current = setTimeout(() => { if (!root.current?.contains(document.activeElement)) setOpen(false); }, 350); }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
       <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open} aria-controls={id}
         onClick={() => { cancelClose(); setOpen((value) => !value); }}
