@@ -66,7 +66,7 @@ const PRICE_RANGES = [
   { value: "1000000-", label: "powyżej 1 mln €" },
 ];
 
-const FIELDS = ["region", "location", "town", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "amenities"];
+const FIELDS = ["region", "location", "town", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bedsMax", "bathsMin", "amenities"];
 
 // Pole „Region”: 4 wybrzeża ze stronami regionów + mniejsze kierunki filtrowane po prowincji (?region=Baleares).
 const SEARCH_REGIONS = [
@@ -124,6 +124,7 @@ type SearchState = {
   market: string;
   type: string;
   beds: string;
+  bedsMax: string;
   price: string;
   baths: string;
   amenities: string[];
@@ -171,6 +172,7 @@ function stateFromUrl(asPath: string): SearchState {
     market: ["true", "false"].includes(market) ? market : "",
     type: type?.seoEnabled ? type.dbValues.join(",") : "",
     beds: first(query.bedsMin) || first(query.beds),
+    bedsMax: first(query.bedsMax),
     price: priceMin || priceMax ? `${priceMin}-${priceMax}` : "",
     baths: first(query.bathsMin) || first(query.baths),
     // Stary parametr ?pool=true to teraz udogodnienie „Basen”.
@@ -179,7 +181,7 @@ function stateFromUrl(asPath: string): SearchState {
   };
 }
 
-const EMPTY: SearchState = { region: "", city: "", town: "", market: "", type: "", beds: "", price: "", baths: "", amenities: [], sea: "" };
+const EMPTY: SearchState = { region: "", city: "", town: "", market: "", type: "", beds: "", bedsMax: "", price: "", baths: "", amenities: [], sea: "" };
 
 type Props = {
   /** Catalogue pages: start from the filters in the current URL instead of the defaults. */
@@ -225,6 +227,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
       market: current.market,
       seaMax: current.market === "false" ? "" : current.sea,
       bedsMin: current.beds,
+      bedsMax: current.bedsMax,
       bathsMin: current.baths,
       amenities: current.amenities.join(","),
     };
@@ -337,16 +340,42 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
               <FiChevronDown aria-hidden="true" />
             </div>
           </label>
-          <label className={styles.field}>
+          {/* Sypialnie od–do; gdy „od” > „do”, drugie pole dopasowuje się samo. */}
+          <div className={styles.field} role="group" aria-label="Sypialnie od – do">
             <span>Sypialnie</span>
-            <div className={styles.select}>
-              <select name="bedsMin" value={state.beds} onChange={(event) => set({ beds: event.target.value })}>
-                <option value="">Dowolnie</option>
-                {[1, 2, 3, 4, 5].map((count) => <option key={count} value={count}>{count}+</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
+            <div className={styles.range}>
+              <div className={styles.select}>
+                <select
+                  name="bedsMin"
+                  aria-label="Sypialnie od"
+                  value={state.beds}
+                  onChange={(event) => {
+                    const beds = event.target.value;
+                    set({ beds, ...(beds && state.bedsMax && Number(beds) > Number(state.bedsMax) ? { bedsMax: beds } : {}) });
+                  }}
+                >
+                  <option value="">od</option>
+                  {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>od {count}</option>)}
+                </select>
+                <FiChevronDown aria-hidden="true" />
+              </div>
+              <div className={styles.select}>
+                <select
+                  name="bedsMax"
+                  aria-label="Sypialnie do"
+                  value={state.bedsMax}
+                  onChange={(event) => {
+                    const bedsMax = event.target.value;
+                    set({ bedsMax, ...(bedsMax && state.beds && Number(state.beds) > Number(bedsMax) ? { beds: bedsMax } : {}) });
+                  }}
+                >
+                  <option value="">do</option>
+                  {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>do {count}</option>)}
+                </select>
+                <FiChevronDown aria-hidden="true" />
+              </div>
             </div>
-          </label>
+          </div>
           <label className={styles.field}>
             <span>Cena</span>
             <div className={styles.select}>
