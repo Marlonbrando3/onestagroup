@@ -61,10 +61,13 @@ export default function OfferDescription({
   description,
   descriptionEN,
   locale = "pl",
+  deliveryNote,
 }: {
   description?: string | null;
   descriptionEN?: string | null;
   locale?: "pl" | "en";
+  // Termin oddania (feed REDSP) – dopisywany pod opisem.
+  deliveryNote?: string | null;
 }) {
   const isEn = locale === "en";
   const hasPl = Boolean(description && String(description).trim());
@@ -137,6 +140,9 @@ export default function OfferDescription({
         className={`${styles.description} ${long && !expanded ? styles.collapsed : ""}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      {deliveryNote ? (
+        <p style={{ fontWeight: 700, marginTop: 14 }}>{deliveryNote}</p>
+      ) : null}
       {long && (
         <button
           type="button"

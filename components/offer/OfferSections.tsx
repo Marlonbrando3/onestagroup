@@ -40,7 +40,9 @@ import {
   LuWifi,
   LuZap,
   LuUmbrella,
+  LuCalendarCheck,
 } from "react-icons/lu";
+import { offerDelivery } from "@/lib/deliveryDate";
 import PropertyDetailImage from "@/components/PropertyDetailImage";
 import {
   type FeatureIcon,
@@ -206,6 +208,8 @@ export function factsFor(p: any, terrace: number | null, typeLabel: string, loca
     value: p.new_build ? (en ? "New build" : "Pierwotny") : en ? "Resale" : "Wtórny",
     icon: <LuKeyRound />,
   });
+  const delivery = offerDelivery(p, locale);
+  if (delivery) facts.push({ label: en ? "Completion" : "Oddanie", value: delivery.short, icon: <LuCalendarCheck /> });
   return facts;
 }
 

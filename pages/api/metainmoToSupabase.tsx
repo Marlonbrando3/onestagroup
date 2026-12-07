@@ -149,7 +149,12 @@ function buildMetainmoExternalId(property: any): string | null {
   return rawId ? `MTI-${rawId}` : null;
 }
 
-type DevelopmentInfo = { development_ref: string | null; floor: number | null };
+type DevelopmentInfo = {
+  development_ref: string | null;
+  floor: number | null;
+  delivery_date: string | null;
+  key_ready: boolean | null;
+};
 
 // Mapa ref → { development_ref, floor } z feedu v4. Gdy feed jest niedostępny, zwraca null
 // i import zapisuje oferty bez zmiany tych pól (nie kasujemy ich).
@@ -167,7 +172,14 @@ async function loadDevelopmentInfo(): Promise<Map<string, DevelopmentInfo> | nul
       const ref = tag(block, "ref");
       if (!ref) continue;
       const floor = tag(block, "floor");
+      const delivery = tag(block, "delivery_date").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const keyReady = tag(block, "key_ready");
       info.set(ref, {
+        delivery_date:
+          delivery && Number(delivery[1]) >= 2000 && Number(delivery[2]) >= 1 && Number(delivery[2]) <= 12
+            ? `${delivery[1]}-${delivery[2]}-${delivery[3] === "00" ? "01" : delivery[3]}`
+            : null,
+        key_ready: keyReady === "1" ? true : keyReady === "0" ? false : null,
         development_ref: tag(block, "development_ref") || null,
         floor: floor !== "" && Number.isFinite(Number(floor)) ? Number(floor) : null,
       });
@@ -594,13 +606,15 @@ export default async function handler(
     // 🔹 mapowanie XML → struktura do Supabase
     const mapped = properties.map(mapMetainmoProperty);
 
-    sendProgress("development_info", "Dopisuję numery projektów i piętra (feed v4)...", 40);
+    sendProgress("development_info", "Dopisuję numery projektów, piętra i terminy oddania (feed v4)...", 40);
     const developmentInfo = await developmentInfoPromise;
     if (developmentInfo) {
       for (const row of mapped as Array<Record<string, any>>) {
         const info = row?.ref ? developmentInfo.get(String(row.ref)) : undefined;
         row.development_ref = info?.development_ref ?? null;
         row.floor = info?.floor ?? null;
+        row.delivery_date = info?.delivery_date ?? null;
+        row.key_ready = info?.key_ready ?? null;
       }
     }
 

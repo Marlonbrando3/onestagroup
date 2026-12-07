@@ -34,6 +34,7 @@ import { typeDictionarySingular } from "@/lib/titlesDictionary";
 import { propertyTypeLabel, SiteLocale } from "@/lib/i18n";
 import { normalizeFeatures, terraceArea } from "@/lib/propertyFeatures";
 import OfferDescription from "@/components/offer/OfferDescription";
+import { offerDelivery } from "@/lib/deliveryDate";
 import ProjectUnits from "@/components/offer/ProjectUnits";
 import { getProjectUnits, type ProjectUnit } from "@/lib/projectUnits";
 import {
@@ -71,6 +72,8 @@ const PROPERTY_DETAIL_COLUMNS = [
   "latitude",
   "longitude",
   "distance_to_sea_m",
+  "delivery_date",
+  "key_ready",
   "description_pl:descriptions->>pl",
   "description_en:descriptions->>en",
 ].join(",");
@@ -242,6 +245,7 @@ function Property({
                 description={p.descriptions?.pl}
                 descriptionEN={p.descriptions?.en}
                 locale={locale}
+                deliveryNote={offerDelivery(p, locale)?.long}
               />
               <ProjectUnits
                 units={projectUnits}
