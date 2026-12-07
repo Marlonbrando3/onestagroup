@@ -19,7 +19,7 @@ export default function MiniHomeView({ children, wide = false }: { children?: Re
         <div className="absolute inset-0 bg-gradient-to-t from-[#102131]/15 via-transparent to-white/5" />
       </div>
 
-      <div className={`relative mx-auto flex h-full w-[90vw] max-w-[1300px] ${wide ? "lg:w-[calc(100%-24px)] lg:max-w-[1760px]" : ""} flex-col justify-center py-5 text-[#182334] lg:pt-8 lg:pb-24 lg:text-white lg:drop-shadow-[0_2px_5px_rgba(0,0,0,0.62)]`}>
+      <div className={`relative mx-auto flex h-full w-[90vw] max-w-[1300px] ${wide ? "lg:w-[calc(100%-50px)] lg:max-w-[1760px]" : ""} flex-col justify-center py-5 text-[#182334] lg:pt-8 lg:pb-24 lg:text-white lg:drop-shadow-[0_2px_5px_rgba(0,0,0,0.62)]`}>
         {children}
       </div>
     </section>

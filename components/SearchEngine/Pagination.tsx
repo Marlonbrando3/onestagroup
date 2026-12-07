@@ -52,7 +52,7 @@ export default function Pagination({ totalPages, currentPage, wide = false }: Pr
   const items = getItems();
 
   return (
-    <nav className={`w-[90vw] max-w-[1300px] ${wide ? "lg:w-[calc(100%-24px)] lg:max-w-[1760px]" : ""} mx-auto mt-6 mb-8 flex items-center justify-center gap-2 flex-wrap`}>
+    <nav className={`w-[90vw] max-w-[1300px] ${wide ? "lg:w-[calc(100%-50px)] lg:max-w-[1760px]" : ""} mx-auto mt-6 mb-8 flex items-center justify-center gap-2 flex-wrap`}>
       <Link
         href={buildHref(Math.max(1, safeCurrent - 1))}
         prefetch={false}
