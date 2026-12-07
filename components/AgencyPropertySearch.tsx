@@ -68,6 +68,14 @@ const PRICE_RANGES = [
 
 const FIELDS = ["region", "location", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bathsMin", "amenities"];
 
+// Pole „Region”: 4 wybrzeża ze stronami regionów + mniejsze kierunki filtrowane po prowincji (?region=Baleares).
+const SEARCH_REGIONS = [
+  ...agencyRegions.map(({ name, slug }) => ({ name, slug })),
+  { name: "Mallorca", slug: "Baleares" },
+  { name: "Costa Azahar (Castellón)", slug: "Castellón" },
+  { name: "Costa Tropical (Granada)", slug: "Granada" },
+];
+
 const coastId = (regionSlug: string) => regionSlug.replace(/-/g, "_");
 const fallbackTowns = () =>
   Object.fromEntries(agencyRegions.map(({ slug }) => [coastId(slug), staticMenuTowns(coastId(slug))]));
@@ -135,7 +143,7 @@ function stateFromUrl(asPath: string): SearchState {
   const priceMax = first(query.priceMax);
   const market = first(query.market);
   return {
-    region: agencyRegions.some(({ slug }) => slug === region) ? region : "",
+    region: SEARCH_REGIONS.some(({ slug }) => slug === region) ? region : "",
     city,
     market: ["true", "false"].includes(market) ? market : "",
     type: type?.seoEnabled ? type.dbValues.join(",") : "",
@@ -261,7 +269,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate }
             <div className={styles.select}>
               <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "" })}>
                 <option value="">Całe wybrzeże</option>
-                {agencyRegions.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
+                {SEARCH_REGIONS.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
               </select>
               <FiChevronDown aria-hidden="true" />
             </div>
