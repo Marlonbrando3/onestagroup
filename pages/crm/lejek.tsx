@@ -1467,7 +1467,7 @@ export default function CRMPipelinePage() {
               setIsDailyTasksOpen(true);
             }}
           >
-            Wyświetl zadania na dziś
+            Zadania na dziś
             {!isActivitiesLoading ? <span>{dailyTasks.length}</span> : null}
           </button>
           <label className="crmPipelineFilter">
