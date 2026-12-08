@@ -25,6 +25,7 @@ import { useRouter } from "next/router";
 import CrmConsentPanel from "@/components/crm/CrmConsentPanel";
 import CrmDataSharesPanel from "@/components/crm/CrmDataSharesPanel";
 import { CrmFlagPicker, CrmRegisteredBadge } from "@/components/crm/CrmFlags";
+import CrmContactMover from "@/components/crm/CrmContactMover";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const today = new Date().toISOString().slice(0, 10);
@@ -208,6 +209,7 @@ export default function CRMContactCardPage() {
     error: contactsError,
     updateContact,
     updateContactStatus,
+    deleteContact,
   } = useCrmContacts(contactId ? undefined : null, undefined, contactId || undefined);
   const {
     activities,
@@ -815,6 +817,7 @@ export default function CRMContactCardPage() {
                   <span className="crmDealSub">
                     {contact.phone || contact.email || "Brak danych kontaktowych"}
                   </span>
+                  <div className="crmFlagMoverRow">
                   <CrmFlagPicker
                     flagIds={contact.flagIds || []}
                     highPotential={Boolean(contact.highPotential)}
@@ -836,6 +839,19 @@ export default function CRMContactCardPage() {
                         : undefined
                     }
                   />
+                  <CrmContactMover
+                    contact={contact}
+                    onDelete={async () => {
+                      const ok = await deleteContact(contact.id);
+                      if (ok) await router.push("/crm/lejek");
+                      return ok;
+                    }}
+                    onMove={async ({ pipelineOwner, pipelineId, status }) => {
+                      const updated = await updateContact({ id: contact.id, pipelineOwner, pipelineId, status });
+                      return Boolean(updated);
+                    }}
+                  />
+                  </div>
                 </div>
                 <div className="crmDealHeaderRight">
                   <span className="crmDealOwner">
@@ -1963,6 +1979,13 @@ export default function CRMContactCardPage() {
           display: flex;
           gap: 8px;
         }
+        .crmFlagMoverRow {
+          align-items: flex-end;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
         .crmDealSub {
           color: #747678;
           font-size: 12px;
