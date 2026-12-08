@@ -1706,7 +1706,20 @@ export default function CRMPipelinePage() {
                               <span />
                             </span>
                           ) : null}
+                          {contact.transferredAt ? (
+                            <span
+                              className="crmTransferredBadge"
+                              title={`Przeniesiony${
+                                contact.transferredFrom
+                                  ? ` od: ${getCrmUser(contact.transferredFrom)?.label || contact.transferredFrom}`
+                                  : ""
+                              } · ${new Date(contact.transferredAt).toLocaleDateString("pl-PL")} – znika po dodaniu pierwszego zadania`}
+                            >
+                              Przeniesiony
+                            </span>
+                          ) : null}
                           {!isActivitiesLoading &&
+                          !contact.transferredAt &&
                           contact.hasHistory === false &&
                           !activities.some((item) => item.contactId === contact.id) ? (
                             <span className="crmNewLeadBadge">Nowy lead</span>
@@ -3787,6 +3800,19 @@ export default function CRMPipelinePage() {
             animation: none;
             opacity: 0.4;
           }
+        }
+
+        .crmTransferredBadge {
+          background: #e8892b;
+          border-radius: 999px;
+          color: #ffffff;
+          font-size: 10px;
+          font-weight: 800;
+          justify-self: start;
+          letter-spacing: 0.04em;
+          line-height: 1;
+          padding: 4px 8px;
+          text-transform: uppercase;
         }
 
         .crmNewLeadBadge {

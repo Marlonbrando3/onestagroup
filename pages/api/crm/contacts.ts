@@ -199,12 +199,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const rows = data || [];
     const ids = rows.map((row) => row.id);
     const withHistory = new Set<string>();
+    // „Przeniesiony” gaśnie, gdy ktokolwiek doda klientowi zadanie (aktywność) po przeniesieniu
+    const transferredRows = new Map(rows.filter((row) => row.transferred_at).map((row) => [row.id, row]));
+    const transferHandled = new Set<string>();
+    const checkTransfer = (row: { contact_id: string; created_at?: string; created_by?: string }) => {
+      const contact = transferredRows.get(row.contact_id);
+      if (!contact || !row.created_at) return;
+      if (Date.parse(row.created_at) > Date.parse(contact.transferred_at)) {
+        transferHandled.add(row.contact_id);
+      }
+    };
     if (ids.length) {
       const [activitiesResult, notesResult] = await Promise.all([
-        supabaseServer.from("crm_activities").select("contact_id").in("contact_id", ids),
-        supabaseServer.from("crm_notes").select("contact_id").in("contact_id", ids),
+        supabaseServer.from("crm_activities").select("contact_id,created_at,created_by").in("contact_id", ids),
+        supabaseServer.from("crm_notes").select("contact_id,created_at,created_by").in("contact_id", ids),
       ]);
-      (activitiesResult.data || []).forEach((row) => withHistory.add(row.contact_id));
+      (activitiesResult.data || []).forEach((row) => {
+        withHistory.add(row.contact_id);
+        checkTransfer(row);
+      });
       (notesResult.data || []).forEach((row) => withHistory.add(row.contact_id));
     }
 
@@ -294,6 +307,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       contacts: rows.map((row) => ({
         ...mapContact(row),
         hasHistory: withHistory.has(row.id),
+        transferredAt: row.transferred_at && !transferHandled.has(row.id) ? row.transferred_at : null,
+        transferredFrom: row.transferred_at && !transferHandled.has(row.id) ? row.transferred_from || null : null,
         lastPresentationEventAt: lastPresentationEvent.get(row.id) || null,
         presentationSeenAt: row.presentation_seen_at || null,
         presentationUnopenedSince: unopenedSince.get(row.id) || null,
@@ -467,10 +482,22 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.pipeline_id = pipelineId && pipelineId !== "default" ? pipelineId : null;
     }
 
-    if (crmUser.isAdmin && typeof req.body?.pipelineOwner !== "undefined") {
+    if (crmUser.isAdmin && typeof req.body?.pipelineOwner !== "undefined" && req.body?.takeLead !== true) {
       const owner = getVisibleCrmOwner(crmUser.email, req.body.pipelineOwner);
       if (owner !== "all") {
         payload.pipeline_owner = owner;
+        // Przeniesienie do lejka innej osoby: oznacz „Przeniesiony”, jeśli klient ma już historię
+        const { data: before } = await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle();
+        const previousOwner = normalizeCrmEmail(before?.pipeline_owner);
+        if (before && previousOwner !== normalizeCrmEmail(owner)) {
+          const [activityCount, noteCount] = await Promise.all([
+            supabaseServer.from("crm_activities").select("id", { count: "exact", head: true }).eq("contact_id", id),
+            supabaseServer.from("crm_notes").select("id", { count: "exact", head: true }).eq("contact_id", id),
+          ]);
+          const hasHistory = (activityCount.count || 0) + (noteCount.count || 0) > 0;
+          payload.transferred_at = hasHistory ? new Date().toISOString() : null;
+          payload.transferred_from = hasHistory ? previousOwner : null;
+        }
       }
     }
 
@@ -492,7 +519,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return handleSupabaseError(res, error);
     }
 
-    return res.status(200).json({ contact: { ...mapContact(data), presentationSeenAt: data.presentation_seen_at || null } });
+    return res.status(200).json({
+      contact: {
+        ...mapContact(data),
+        presentationSeenAt: data.presentation_seen_at || null,
+        transferredAt: data.transferred_at || null,
+        transferredFrom: data.transferred_from || null,
+      },
+    });
   }
 
   if (req.method === "DELETE") {

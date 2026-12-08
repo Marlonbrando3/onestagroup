@@ -33,6 +33,9 @@ export type CrmContact = {
   lastContact: string;
   createdAt?: string;
   hasHistory?: boolean;
+  // Przeniesiony z lejka innej osoby (z historią) – znaczek „Przeniesiony”, aż ktoś doda klientowi zadanie
+  transferredAt?: string | null;
+  transferredFrom?: string | null;
   lastPresentationEventAt?: string | null;
   presentationSeenAt?: string | null;
   // Prezentacja przypisana ≥30 godz. temu i link nieotwarty (od kiedy czeka)
