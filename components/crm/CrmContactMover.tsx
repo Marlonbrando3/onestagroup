@@ -52,16 +52,22 @@ export default function CrmContactMover({
         if (!response.ok) return [] as MoveTarget[];
         const result = await response.json();
         const ownerLabel = getCrmUser(owner)?.label || owner;
-        return ((result.pipelines || []) as CrmPipeline[]).map((pipeline) => ({
-          key: `${normalizeCrmEmail(owner)}|${pipeline.id}`,
-          label: pipeline.isDefault || pipeline.id === defaultCrmPipeline.id ? ownerLabel : `${ownerLabel} – ${pipeline.name}`,
-          ownerEmail: owner,
+        return ((result.pipelines || []) as CrmPipeline[]).map((pipeline) => {
+          const isDefault = pipeline.isDefault || pipeline.id === defaultCrmPipeline.id;
+          // lejek dodatkowy należy do swojego właściciela (admin dostaje wszystkie lejki przy każdym zapytaniu)
+          const pipelineOwner = isDefault ? owner : pipeline.ownerEmail || owner;
+          return {
+          key: `${normalizeCrmEmail(pipelineOwner)}|${pipeline.id}`,
+          label: isDefault ? ownerLabel : `${getCrmUser(pipelineOwner)?.label || pipelineOwner} – ${pipeline.name}`,
+          ownerEmail: pipelineOwner,
           pipelineId: pipeline.isDefault || pipeline.id === defaultCrmPipeline.id ? null : pipeline.id,
           stages: withStagnationStage(pipeline.stages.length ? pipeline.stages : defaultCrmPipeline.stages),
-        }));
+          };
+        });
       }),
     );
-    const all = lists.flat();
+    const seen = new Set<string>();
+    const all = lists.flat().filter((target) => (seen.has(target.key) ? false : (seen.add(target.key), true)));
     setTargets(all);
     setTargetKey(all.find((target) => target.key !== currentKey)?.key || "");
   }
