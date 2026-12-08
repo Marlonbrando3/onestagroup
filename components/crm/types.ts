@@ -60,25 +60,31 @@ export const crmStatuses: CrmStatus[] = [
   "Zakwalifikowano",
   "Brak kontaktu",
   "Nawiązano kontakt",
-  "Zakup w perspektywie",
+  "Wyślij oferty",
   "Wysłano pierwsze oferty",
   "Rozmowy po ofertach",
   "Deklaracja/termin przylotu",
   "Etap prezentacji",
+  "Zakup w perspektywie",
   "Stagnacja / weryfikacja",
 ];
 
 // Ostatni, ukrywany etap lejka – klienci „uśpieni” i do weryfikacji (dawniej dwa etapy). Dostępny w każdym lejku (także własnych).
 export const CRM_STAGNATION_STAGE: CrmStatus = "Stagnacja / weryfikacja";
+// Etapy chowane razem przyciskiem „Inne / zakup w perspektywie”
+export const CRM_HIDDEN_STAGES: CrmStatus[] = ["Zakup w perspektywie", CRM_STAGNATION_STAGE];
 export function withStagnationStage(stages: CrmStatus[]) {
   const merged = stages.filter((stage) => stage !== "Do weryfikacji" && stage !== "Stagnacja");
-  return merged.includes(CRM_STAGNATION_STAGE) ? merged : [...merged, CRM_STAGNATION_STAGE];
+  const visible = merged.filter((stage) => !CRM_HIDDEN_STAGES.includes(stage));
+  // „Zakup w perspektywie” (jeśli jest w lejku) i „Stagnacja / weryfikacja” zawsze na końcu
+  return [...visible, ...CRM_HIDDEN_STAGES.filter((stage) => stage === CRM_STAGNATION_STAGE || merged.includes(stage))];
 }
 
 export const crmStageProbabilities: Partial<Record<CrmStatus, number | null>> = {
   Zakwalifikowano: 5,
   "Brak kontaktu": 5,
   "Nawiązano kontakt": 10,
+  "Wyślij oferty": 15,
   "Zakup w perspektywie": 15,
   "Wysłano pierwsze oferty": 20,
   "Rozmowy po ofertach": 50,

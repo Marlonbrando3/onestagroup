@@ -12,7 +12,7 @@ import {
   CRM_NO_CONTACT_TYPE,
   crmStatuses,
   defaultCrmPipeline,
-  CRM_STAGNATION_STAGE,
+  CRM_HIDDEN_STAGES,
   withStagnationStage,
 } from "@/components/crm/types";
 import { useCrmContacts } from "@/components/crm/useCrmContacts";
@@ -305,7 +305,7 @@ export default function CRMPipelinePage() {
   const [isDailyTasksOpen, setIsDailyTasksOpen] = useState(false);
   const [activitiesReloadKey, setActivitiesReloadKey] = useState(0);
   const [dailyTasksChecked, setDailyTasksChecked] = useState(false);
-  // Etap „Stagnacja / weryfikacja” domyślnie ukryty; przycisk obok filtra go pokazuje (pamiętane w tej przeglądarce)
+  // Etapy „Zakup w perspektywie” i „Stagnacja / weryfikacja” domyślnie ukryte; przycisk obok filtra go pokazuje (pamiętane w tej przeglądarce)
   const [showStagnation, setShowStagnation] = useState(false);
   useEffect(() => {
     try {
@@ -390,10 +390,10 @@ export default function CRMPipelinePage() {
   }
 
   const stagnationCount = contacts.filter(
-    (contact) => contact.status === CRM_STAGNATION_STAGE && matchesContactFilter(contact),
+    (contact) => CRM_HIDDEN_STAGES.includes(contact.status) && pipelineStages.includes(contact.status) && matchesContactFilter(contact),
   ).length;
   const columns = pipelineStages
-    .filter((status) => showStagnation || status !== CRM_STAGNATION_STAGE)
+    .filter((status) => showStagnation || !CRM_HIDDEN_STAGES.includes(status))
     .map((status) => {
     const stageContacts = contacts.filter(
       (contact) => contact.status === status && matchesContactFilter(contact),
@@ -1487,14 +1487,14 @@ export default function CRMPipelinePage() {
           <button
             aria-pressed={showStagnation}
             className={`crmStagnationToggle ${showStagnation ? "active" : ""}`}
-            title={showStagnation ? "Ukryj etap „Stagnacja / weryfikacja”" : "Pokaż etap „Stagnacja / weryfikacja”"}
+            title={showStagnation ? "Ukryj etapy „Zakup w perspektywie” i „Stagnacja / weryfikacja”" : "Pokaż etapy „Zakup w perspektywie” i „Stagnacja / weryfikacja”"}
             type="button"
             onClick={toggleStagnation}
           >
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="16">
               <path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9" />
             </svg>
-            <span className="crmStagnationLabel">Stagnacja / weryfikacja</span>
+            <span className="crmStagnationLabel">Inne / zakup w perspektywie</span>
             <span className="crmStagnationCount">{stagnationCount}</span>
           </button>
           {canEditActivePipeline ? (
@@ -2453,11 +2453,12 @@ export default function CRMPipelinePage() {
           cursor: pointer;
           display: inline-flex;
           font: inherit;
-          font-size: 12px;
-          font-weight: 700;
-          gap: 6px;
+          font-size: 11px;
+          font-weight: 600;
+          gap: 5px;
           min-height: 34px;
-          padding: 0 12px 0 10px;
+          padding: 0 10px 0 9px;
+          white-space: nowrap;
         }
 
         .crmStagnationToggle:hover {
