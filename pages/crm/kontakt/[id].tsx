@@ -26,7 +26,7 @@ import CrmConsentPanel from "@/components/crm/CrmConsentPanel";
 import CrmDataSharesPanel from "@/components/crm/CrmDataSharesPanel";
 import { CrmFlagPicker, CrmRegisteredBadge } from "@/components/crm/CrmFlags";
 import CrmContactMover from "@/components/crm/CrmContactMover";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -520,6 +520,27 @@ export default function CRMContactCardPage() {
     setForm({ type: form.type, title: form.type, dueDate: today, dueTime: "", note: "" });
     setMarkNewActivityDone(false);
     setIsComposerOpen(false);
+  }
+
+  // Po oznaczeniu zadania jako wykonane: przewiń do góry i otwórz dodawanie kolejnej aktywności
+  const composerRef = useRef<HTMLDivElement>(null);
+  async function completeActivityAndPlanNext(activityId: string) {
+    const result = updateActivityStatus(activityId, "done");
+    setComposerTab("task");
+    if (!isComposerOpen) {
+      setForm((current) => ({ ...current, dueTime: current.dueTime || crmNowTime() }));
+      setIsComposerOpen(true);
+    }
+    window.requestAnimationFrame(() => {
+      const node = composerRef.current;
+      if (!node) return;
+      // scrollIntoView działa też, gdy przewija się wewnętrzny kontener układu CRM
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => {
+        node.querySelector<HTMLInputElement>(".crmComposerTitle")?.focus({ preventScroll: true });
+      }, 350);
+    });
+    await result;
   }
 
   function cancelComposer() {
@@ -1111,7 +1132,7 @@ export default function CRMContactCardPage() {
               </aside>
 
               <section className="crmMainColumn">
-                <div className={`crmComposer ${isComposerOpen ? "open" : ""}`.trim()}>
+                <div className={`crmComposer ${isComposerOpen ? "open" : ""}`.trim()} ref={composerRef}>
                   <div className="crmComposerTabs" role="tablist">
                     <button
                       aria-selected={composerTab === "task"}
@@ -1307,7 +1328,7 @@ export default function CRMContactCardPage() {
                               aria-label="Oznacz jako wykonane"
                               className="crmCheckCircle"
                               type="button"
-                              onClick={() => updateActivityStatus(activity.id, "done")}
+                              onClick={() => completeActivityAndPlanNext(activity.id)}
                             />
                             <div className="crmCardBody">
                               <h3>{activity.title}</h3>
@@ -1979,6 +2000,10 @@ export default function CRMContactCardPage() {
           display: flex;
           gap: 8px;
         }
+        .crmComposer {
+          scroll-margin-top: 96px;
+        }
+
         .crmFlagMoverRow {
           align-items: flex-end;
           display: flex;
