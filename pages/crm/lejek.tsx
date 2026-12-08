@@ -305,7 +305,7 @@ export default function CRMPipelinePage() {
   const [isDailyTasksOpen, setIsDailyTasksOpen] = useState(false);
   const [activitiesReloadKey, setActivitiesReloadKey] = useState(0);
   const [dailyTasksChecked, setDailyTasksChecked] = useState(false);
-  // Etap „Stagnacja” domyślnie ukryty; przycisk obok filtra go pokazuje (pamiętane w tej przeglądarce)
+  // Etap „Stagnacja / weryfikacja” domyślnie ukryty; przycisk obok filtra go pokazuje (pamiętane w tej przeglądarce)
   const [showStagnation, setShowStagnation] = useState(false);
   useEffect(() => {
     try {
@@ -1487,14 +1487,14 @@ export default function CRMPipelinePage() {
           <button
             aria-pressed={showStagnation}
             className={`crmStagnationToggle ${showStagnation ? "active" : ""}`}
-            title={showStagnation ? "Ukryj etap „Stagnacja”" : "Pokaż etap „Stagnacja”"}
+            title={showStagnation ? "Ukryj etap „Stagnacja / weryfikacja”" : "Pokaż etap „Stagnacja / weryfikacja”"}
             type="button"
             onClick={toggleStagnation}
           >
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="16">
               <path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9" />
             </svg>
-            <span className="crmStagnationLabel">Stagnacja</span>
+            <span className="crmStagnationLabel">Stagnacja / weryfikacja</span>
             <span className="crmStagnationCount">{stagnationCount}</span>
           </button>
           {canEditActivePipeline ? (

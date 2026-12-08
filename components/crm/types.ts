@@ -65,14 +65,14 @@ export const crmStatuses: CrmStatus[] = [
   "Rozmowy po ofertach",
   "Deklaracja/termin przylotu",
   "Etap prezentacji",
-  "Do weryfikacji",
-  "Stagnacja",
+  "Stagnacja / weryfikacja",
 ];
 
-// Ostatni, ukrywany etap lejka – klienci „uśpieni”. Dostępny w każdym lejku (także własnych).
-export const CRM_STAGNATION_STAGE: CrmStatus = "Stagnacja";
+// Ostatni, ukrywany etap lejka – klienci „uśpieni” i do weryfikacji (dawniej dwa etapy). Dostępny w każdym lejku (także własnych).
+export const CRM_STAGNATION_STAGE: CrmStatus = "Stagnacja / weryfikacja";
 export function withStagnationStage(stages: CrmStatus[]) {
-  return stages.includes(CRM_STAGNATION_STAGE) ? stages : [...stages, CRM_STAGNATION_STAGE];
+  const merged = stages.filter((stage) => stage !== "Do weryfikacji" && stage !== "Stagnacja");
+  return merged.includes(CRM_STAGNATION_STAGE) ? merged : [...merged, CRM_STAGNATION_STAGE];
 }
 
 export const crmStageProbabilities: Partial<Record<CrmStatus, number | null>> = {
@@ -84,8 +84,7 @@ export const crmStageProbabilities: Partial<Record<CrmStatus, number | null>> = 
   "Rozmowy po ofertach": 50,
   "Deklaracja/termin przylotu": 70,
   "Etap prezentacji": 90,
-  "Do weryfikacji": null,
-  Stagnacja: null,
+  "Stagnacja / weryfikacja": null,
 };
 
 export const crmLegacyStatusMap: Record<string, CrmStatus> = {
@@ -93,7 +92,9 @@ export const crmLegacyStatusMap: Record<string, CrmStatus> = {
   Kontakt: "Nawiązano kontakt",
   Oferta: "Wysłano pierwsze oferty",
   Negocjacje: "Rozmowy po ofertach",
-  Wygrany: "Do weryfikacji",
+  Wygrany: "Stagnacja / weryfikacja",
+  "Do weryfikacji": "Stagnacja / weryfikacja",
+  Stagnacja: "Stagnacja / weryfikacja",
 };
 export const crmActivityTypes: CrmActivityType[] = [
   "Wyślij oferty",
