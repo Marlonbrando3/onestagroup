@@ -83,9 +83,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const owner = getVisibleCrmOwner(crmUser.email, req.query.owner);
     const visibleOwner = owner === "all" ? crmUser.email : owner;
 
-    // Administratorzy widzą wszystkie lejki dodatkowe (np. „Julia” Marka widzi też Karolina).
+    // Lejki dodatkowe widać przy ich właścicielu; admin z widokiem „Wszyscy” widzi lejki wszystkich osób.
     let pipelinesQuery = supabaseServer.from(tableName).select("*").order("created_at", { ascending: true });
-    if (!crmUser.isAdmin) pipelinesQuery = pipelinesQuery.eq("owner_email", visibleOwner);
+    if (!(crmUser.isAdmin && owner === "all")) pipelinesQuery = pipelinesQuery.eq("owner_email", visibleOwner);
     const { data, error } = await pipelinesQuery;
 
     if (error) {
