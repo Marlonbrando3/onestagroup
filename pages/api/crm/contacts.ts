@@ -3,6 +3,7 @@ import { supabaseServer } from "@/lib/supabaseClient";
 import { crmLegacyStatusMap, crmStatuses } from "@/components/crm/types";
 import {
   canAccessCrm,
+  crmViewableOwners,
   getVisibleCrmOwner,
   isCrmAdmin,
   normalizeCrmEmail,
@@ -178,7 +179,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } else if (contactId) {
       // Karta klienta: własne kontakty albo nowy lead z listy „Nowe leady”.
       query = query.eq("id", contactId);
-      if (owner !== "all") query = crmUser.isAdmin ? query.or(`pipeline_owner.eq."${owner}",lead_inbox.eq.true`) : query.eq("pipeline_owner", owner);
+      if (owner !== "all") query = crmUser.isAdmin ? query.or(`pipeline_owner.eq."${owner}",lead_inbox.eq.true`) : query.in("pipeline_owner", crmViewableOwners(crmUser.email));
     } else {
       // Lejek: bez nowych leadów (te czekają na liście „Nowe leady”).
       if (owner !== "all") query = query.eq("pipeline_owner", owner);
@@ -510,7 +511,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (req.body?.takeLead === true) updateQuery = updateQuery.eq("lead_inbox", true);
 
     if (!crmUser.isAdmin) {
-      updateQuery = updateQuery.eq("pipeline_owner", crmUser.email);
+      updateQuery = updateQuery.in("pipeline_owner", crmViewableOwners(crmUser.email));
     }
 
     const { data, error } = await updateQuery.select("*").single();

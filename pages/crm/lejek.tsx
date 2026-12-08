@@ -18,6 +18,7 @@ import {
 import { useCrmContacts } from "@/components/crm/useCrmContacts";
 import {
   crmUsers,
+  crmViewableOwners,
   getCrmUser,
   isCrmAdmin,
   normalizeCrmEmail,
@@ -171,10 +172,14 @@ export default function CRMPipelinePage() {
     defaultCrmPipeline.id,
   );
   const userIsAdmin = isCrmAdmin(currentUserEmail);
+  // Zwykły użytkownik z wyjątkiem (np. Przemek ↔ Julia) może przełączać się między udostępnionymi lejkami
+  const viewableOwners = currentUserEmail && !userIsAdmin ? crmViewableOwners(currentUserEmail) : [];
   const visibleOwner = currentUserEmail
     ? userIsAdmin
       ? selectedOwner
-      : currentUserEmail
+      : viewableOwners.includes(selectedOwner)
+        ? selectedOwner
+        : currentUserEmail
     : null;
   const {
     contacts,
@@ -1425,6 +1430,20 @@ export default function CRMPipelinePage() {
                 {crmUsers.map((user) => (
                   <option key={user.email} value={user.email}>
                     {user.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : viewableOwners.length > 1 ? (
+            <label>
+              <span>Właściciel</span>
+              <select
+                value={visibleOwner || currentUserEmail}
+                onChange={(event) => setSelectedOwner(event.target.value)}
+              >
+                {viewableOwners.map((email) => (
+                  <option key={email} value={email}>
+                    {getCrmUser(email)?.label || email}
                   </option>
                 ))}
               </select>

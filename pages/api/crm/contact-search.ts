@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { getCrmUser } from "@/components/crm/users";
+import { crmViewableOwners, getCrmUser } from "@/components/crm/users";
 import { requireCrmUser } from "@/lib/crmServerAuth";
 import { supabaseServer } from "@/lib/supabaseClient";
 
@@ -18,7 +18,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     .select("id,name,phone,email,status,pipeline_owner")
     .order("created_at", { ascending: false })
     .limit(12);
-  if (!user.isAdmin) query = query.eq("pipeline_owner", user.email);
+  if (!user.isAdmin) query = query.in("pipeline_owner", crmViewableOwners(user.email));
   if (q) query = query.or(`name.ilike.%${q}%,phone.ilike.%${q}%,email.ilike.%${q}%`);
 
   const { data, error } = await query;

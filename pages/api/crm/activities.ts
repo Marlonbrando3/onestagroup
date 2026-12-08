@@ -4,6 +4,7 @@ import { crmActivityTypes } from "@/components/crm/types";
 import {
   canAccessCrm,
   getCrmUser,
+  crmViewableOwners,
   getVisibleCrmOwner,
   isCrmAdmin,
   normalizeCrmEmail,
@@ -107,7 +108,7 @@ async function canAccessContact(userEmail: string, contactId: string) {
     .from("crm_contacts")
     .select("id")
     .eq("id", contactId)
-    .eq("pipeline_owner", userEmail)
+    .in("pipeline_owner", crmViewableOwners(userEmail))
     .maybeSingle();
   return !error && Boolean(data);
 }

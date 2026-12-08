@@ -32,6 +32,18 @@ export const crmUsers: CrmUser[] = [
 
 export const crmAdminEmail = "marek.marszalek@onesta.com.pl";
 
+// Wyjątki: zwykli użytkownicy, którzy widzą też lejki wskazanych osób (i mogą w nich pracować).
+const crmSharedOwners: Record<string, string[]> = {
+  "p.krzywanski@onesta.com.pl": ["j.romaniec@onesta.com.pl"],
+  "j.romaniec@onesta.com.pl": ["p.krzywanski@onesta.com.pl"],
+};
+
+// Czyje lejki widzi użytkownik (bez admina – admin widzi wszystkich).
+export function crmViewableOwners(email?: string | null) {
+  const self = normalizeCrmEmail(email);
+  return [self, ...(crmSharedOwners[self] || [])];
+}
+
 export function normalizeCrmEmail(email?: string | null) {
   return (email || "").trim().toLowerCase();
 }
@@ -56,7 +68,8 @@ export function canAccessCrm(email?: string | null) {
 
 export function getVisibleCrmOwner(userEmail: string, requestedOwner?: string | string[]) {
   if (!isCrmAdmin(userEmail)) {
-    return normalizeCrmEmail(userEmail);
+    const requested = normalizeCrmEmail(Array.isArray(requestedOwner) ? requestedOwner[0] : requestedOwner);
+    return crmViewableOwners(userEmail).includes(requested) ? requested : normalizeCrmEmail(userEmail);
   }
 
   const owner = Array.isArray(requestedOwner) ? requestedOwner[0] : requestedOwner;

@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { supabaseServer } from "@/lib/supabaseClient";
-import { canAccessCrm, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
+import { canAccessCrm, crmViewableOwners, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
 
 const tableName = "crm_notes";
 
@@ -41,7 +41,7 @@ async function requireCrmAuth(req: NextApiRequest, res: NextApiResponse) {
 async function canAccessContact(userEmail: string, contactId: string) {
   if (!supabaseServer || !contactId) return false;
   let query = supabaseServer.from("crm_contacts").select("id").eq("id", contactId);
-  if (!isCrmAdmin(userEmail)) query = query.eq("pipeline_owner", userEmail);
+  if (!isCrmAdmin(userEmail)) query = query.in("pipeline_owner", crmViewableOwners(userEmail));
   const { data, error } = await query.maybeSingle();
   return !error && Boolean(data);
 }
