@@ -23,6 +23,11 @@ export const crmUsers: CrmUser[] = [
     label: "Karolina Bakowicz",
     role: "admin",
   },
+  {
+    email: "j.romaniec@onesta.com.pl",
+    label: "Julia Romaniec",
+    role: "user",
+  },
 ];
 
 export const crmAdminEmail = "marek.marszalek@onesta.com.pl";
