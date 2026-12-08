@@ -96,13 +96,17 @@ export default function LoginCrm() {
       {forgot ? (
         <ForgotPasswordForm initialEmail={email} next="/crm" onBack={() => setForgot(false)} />
       ) : (
-        <form className="mt-9 grid gap-5" onSubmit={handleLogin}>
-          <label className={authLabelClass}>
+        <form className="mt-8 grid gap-5" method="post" action="/logincrm" onSubmit={handleLogin}>
+          <label className={authLabelClass} htmlFor="crm-login-email">
             Adres e-mail
             <input
+              id="crm-login-email"
               type="email"
-              name="email"
-              autoComplete="email"
+              name="username"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -110,9 +114,10 @@ export default function LoginCrm() {
               placeholder="imie@onesta.com.pl"
             />
           </label>
-          <label className={authLabelClass}>
+          <label className={authLabelClass} htmlFor="crm-login-password">
             Hasło
             <input
+              id="crm-login-password"
               type="password"
               name="password"
               autoComplete="current-password"

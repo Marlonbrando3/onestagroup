@@ -36,7 +36,7 @@ export default function ForgotPasswordForm({
   };
 
   return (
-    <form className="mt-9 grid gap-5" onSubmit={submit}>
+    <form className="mt-8 grid gap-5" onSubmit={submit}>
       {sent ? (
         <AuthAlert tone="success">
           Jeśli konto o adresie {email.trim()} istnieje, wysłaliśmy na nie link do ustawienia nowego hasła. Sprawdź
@@ -48,7 +48,8 @@ export default function ForgotPasswordForm({
             Adres e-mail
             <input
               type="email"
-              autoComplete="email"
+              name="username"
+              autoComplete="username"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
