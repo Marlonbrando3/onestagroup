@@ -21,8 +21,21 @@ export default function ResetPasswordPage() {
       if (!active) return;
       if (event === "PASSWORD_RECOVERY" || (session && event === "SIGNED_IN")) setStatus("ready");
     });
+    // Link z naszego maila: ?token_hash=…&type=recovery – weryfikujemy go i logujemy na chwilę.
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    if (tokenHash) {
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ data: verified, error: verifyError }) => {
+        if (!active) return;
+        setStatus(verifyError || !verified.session ? "invalid" : "ready");
+        // usuń jednorazowy token z paska adresu
+        params.delete("token_hash");
+        params.delete("type");
+        window.history.replaceState(null, "", `${window.location.pathname}${params.toString() ? `?${params}` : ""}`);
+      });
+    }
     // Link mógł już zostać obsłużony przy ładowaniu strony; brak sesji po chwili = link nieważny.
-    const timer = setTimeout(async () => {
+    const timer = tokenHash ? undefined : setTimeout(async () => {
       const { data: current } = await supabase.auth.getSession();
       if (!active) return;
       setStatus((value) => (value === "checking" ? (current.session ? "ready" : "invalid") : value));

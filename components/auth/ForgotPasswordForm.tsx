@@ -1,6 +1,5 @@
 import { FormEvent, useState } from "react";
 import { FaEnvelope } from "react-icons/fa";
-import { supabase } from "@/lib/supabaseClient";
 import { AuthAlert, authButtonClass, authInputClass, authLabelClass, authLinkClass } from "./AuthShell";
 
 // „Nie pamiętasz hasła?” – wysyła link do ustawienia nowego hasła (strona /reset-hasla).
@@ -24,12 +23,16 @@ export default function ForgotPasswordForm({
     if (sending) return;
     setSending(true);
     setError("");
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-hasla?next=${encodeURIComponent(next)}`,
-    });
+    // Własna wysyłka przez skrzynkę Onesty – link zawsze prowadzi na naszą domenę.
+    const response = await fetch("/api/auth/password-reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), next }),
+    }).catch(() => null);
     setSending(false);
-    if (resetError && /rate|limit|seconds/i.test(resetError.message)) {
-      setError("Link został już niedawno wysłany. Spróbuj ponownie za kilka minut.");
+    if (!response || !response.ok) {
+      const result = response ? await response.json().catch(() => ({})) : {};
+      setError(result.error || "Nie udało się wysłać linku. Spróbuj ponownie za chwilę.");
       return;
     }
     setSent(true);
