@@ -332,7 +332,8 @@ export default function PropertyCard({
             </div>
           )}
 
-          <Link href={detailHref} prefetch={false} className="mb-3 block pr-9">
+          {/* Tytuł u góry; odległość do morza + REF zawsze tuż nad ikonami (wolne miejsce przy krótkim tytule – między tytułem a odległością). */}
+          <Link href={detailHref} prefetch={false} className="flex flex-1 flex-col pr-9">
             <div className="flex items-start gap-1.5 text-xs text-[#5f6b7a]">
               <IoMdPin className="mt-[2px] h-4 w-4 shrink-0 text-[#b8954c]" />
               {/* span zamiast p – style stron (np. „p + p” z odstępem) nie rozsuwają wybrzeża i miasta */}
@@ -348,7 +349,7 @@ export default function PropertyCard({
               {listingTitle}
             </h3>
 
-            <div className="mt-2 h-[40px]">
+            <div className="mt-auto h-[40px] pt-1">
               {distanceToSeaLabel && (
                 <p className="mt-1 text-[13px] font-bold text-[#5f6b7a]">
                   {distanceToSeaLabel}
@@ -361,7 +362,7 @@ export default function PropertyCard({
             </div>
           </Link>
 
-          <div className="mt-auto grid grid-cols-4 gap-1 border-y border-[#e5dac7] py-2">
+          <div className="mt-3 grid grid-cols-4 gap-1 border-y border-[#e5dac7] py-2">
             {stats.map(({ label, value, Icon }) => (
               <div
                 key={label}
