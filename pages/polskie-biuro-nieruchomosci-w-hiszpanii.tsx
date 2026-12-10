@@ -9,7 +9,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AgencyPropertySearch from "@/components/AgencyPropertySearch";
 import AgencyQuickContact from "@/components/AgencyQuickContact";
-import AgencyStats from "@/components/AgencyStats";
 import WelcomeReveal from "@/components/WelcomeReveal";
 import Team from "@/data/team.json";
 
@@ -210,7 +209,7 @@ const heroAssurances = [
 ];
 
 export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyShowcase }) {
-  const { totalOffers, newBuildOffers, coastCounts, featured } = showcase;
+  const { coastCounts, featured } = showcase;
   // Ten sam popup konsultacji dla przycisku w hero i „Umów konsultację” w menu.
   const [consultationOpen, setConsultationOpen] = useState(false);
   const toggleConsultation = () => setConsultationOpen((open) => !open);
@@ -318,14 +317,6 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
         </section>
 
         <div id="oferty" className={hero.nextScreen}>
-          {totalOffers ? (
-            <AgencyStats
-              totalOffers={totalOffers}
-              newBuildOffers={newBuildOffers}
-              containerClassName={styles.container}
-            />
-          ) : null}
-
           <section className={hero.searchBand} aria-label="Wyszukiwarka ofert">
             <div className={styles.container}>
               <AgencyPropertySearch />
