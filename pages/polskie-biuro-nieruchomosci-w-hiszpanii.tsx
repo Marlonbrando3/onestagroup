@@ -160,8 +160,8 @@ const teamIntros: Record<number, string> = {
   3: "Omawia cele zakupu, porównuje możliwości i pomaga doprecyzować kryteria wyboru nieruchomości. Przygotowuje oferty, prowadzi przez proces preselekcji i planuje prezentacje.",
   4: "Prowadzi prezentacje nieruchomości i pomaga zorganizować opiekę nad nimi po zakupie. Koordynuje bieżące sprawy na miejscu i kontakt z właścicielami.",
   5: "Łączy zarządzanie nieruchomościami, zespołem i procesami z działaniami marketingowymi, aby zwiększać efektywność i maksymalizować rentowność wynajmu dla właścicieli, z którymi współpracujemy.",
-  // TODO: docelowe opisy – na razie tekst zastępczy
-  6: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  6: "Specjalizuje się w analizie potrzeb klientów, wyborze właściwej lokalizacji oraz wyszukiwaniu nieruchomości dopasowanych nie tylko do budżetu, ale również do planowanego sposobu użytkowania. Zwolennik konkretnej i uczciwej rozmowy z klientem – również wtedy, gdy oznacza to odradzenie zakupu konkretnej nieruchomości. Prywatnie pasjonat sportu i podróży kulinarnych.",
+  // TODO: docelowy opis – na razie tekst zastępczy
   7: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
 };
 
