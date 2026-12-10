@@ -195,6 +195,7 @@ export default function PropertyCard({
             images={property?.images}
             market={market}
             recommended={property?.onesta_featured === true}
+            offPlan={property?.off_plan === true}
             deliveryDate={property?.vacantFromDate}
             propertyId={property?.external_id}
             propertyTitle={listingTitle}
@@ -285,6 +286,7 @@ export default function PropertyCard({
           images={property?.images}
           market={market}
           recommended={property?.onesta_featured === true}
+            offPlan={property?.off_plan === true}
           deliveryDate={property?.vacantFromDate}
           propertyId={property?.external_id}
           propertyTitle={listingTitle}

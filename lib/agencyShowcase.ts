@@ -25,6 +25,7 @@ const LIST_COLUMNS = [
   "images",
   "new_build",
   "onesta_featured",
+  "off_plan",
   "surface_built",
   "pool",
   "updated_at",

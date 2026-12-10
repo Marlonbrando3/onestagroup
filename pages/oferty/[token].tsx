@@ -299,6 +299,17 @@ export const getServerSideProps: GetServerSideProps<PublicOfferListProps> = asyn
     return { notFound: true };
   }
 
+  // Znacznik „Off-plan” na kafelkach – z bieżących danych ofert (kopie w prezentacji go nie mają).
+  const offerIds = (data.offers as AgentOffer[]).map((offer) => String(offer.external_id)).filter(Boolean);
+  if (offerIds.length) {
+    const { data: liveRows } = await supabaseServer
+      .from("properties")
+      .select("external_id,off_plan")
+      .in("external_id", offerIds);
+    const offPlanIds = new Set((liveRows || []).filter((row: any) => row.off_plan === true).map((row: any) => row.external_id));
+    data.offers = (data.offers as AgentOffer[]).map((offer) => ({ ...offer, off_plan: offPlanIds.has(String(offer.external_id)) })) as any;
+  }
+
   const isTemplate = Boolean((data as any).is_template);
   const lead = isTemplate && requestedKey ? await resolveLeadKey(requestedKey) : null;
   const leadKey = lead ? requestedKey : "";

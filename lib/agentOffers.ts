@@ -11,6 +11,7 @@ export const AGENT_OFFER_CARD_COLUMNS = [
   "beds",
   "baths",
   "new_build",
+  "off_plan",
   "surface_built",
   "pool",
   "images",
@@ -42,6 +43,7 @@ export type AgentOffer = {
   beds: number | null;
   baths: number | null;
   new_build: boolean;
+  off_plan?: boolean | null;
   surface_built: number | null;
   surface_plot: number | null;
   pool: boolean | null;

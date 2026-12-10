@@ -55,6 +55,7 @@ type PresentationOfferProps = {
   floorplans: string[];
   description: string;
   delivery: { short: string; long: string } | null;
+  offPlan: boolean;
   features: string[];
   contact: OfferPdfContact;
   projectUnits: ProjectUnit[];
@@ -77,6 +78,7 @@ export default function PresentationOfferPage({
   floorplans,
   description,
   delivery,
+  offPlan,
   features,
   contact,
   projectUnits,
@@ -190,6 +192,7 @@ export default function PresentationOfferPage({
       Icon: FaMapMarkerAlt,
     },
   ];
+  if (offPlan) facts.push({ label: "Etap", value: "Off-plan", Icon: FaHome });
   if (delivery) facts.push({ label: "Oddanie", value: delivery.short, Icon: FaRegCalendarCheck });
 
   return (
@@ -278,7 +281,7 @@ export default function PresentationOfferPage({
             ) : null}
           </section>
 
-          <section className={`relative z-10 mx-auto -mt-5 grid max-w-[1240px] grid-cols-2 overflow-hidden rounded-2xl border border-[#ded5c8] bg-white shadow-[0_18px_45px_rgba(24,35,52,0.10)] sm:grid-cols-3 ${facts.length > 6 ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
+          <section className={`relative z-10 mx-auto -mt-5 grid max-w-[1240px] grid-cols-2 overflow-hidden rounded-2xl border border-[#ded5c8] bg-white shadow-[0_18px_45px_rgba(24,35,52,0.10)] sm:grid-cols-3 ${facts.length > 7 ? "lg:grid-cols-4 2xl:grid-cols-8" : facts.length > 6 ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
             {facts.map(({ label, value, Icon }) => (
               <div key={label} className="flex min-h-[100px] items-center gap-3 border-b border-r border-[#e8e0d5] px-4 py-4 last:border-r-0 sm:px-5 lg:border-b-0">
                 <Icon className="shrink-0 text-[20px] text-[#b8954c]" aria-hidden="true" />
@@ -670,16 +673,16 @@ export const getServerSideProps: GetServerSideProps<PresentationOfferProps> = as
           return { images: split.photos, floorplans: split.floorplans };
         })),
       description: descriptionValue(offer.descriptions),
-      // Termin oddania zawsze z bieżących danych (feed REDSP), a nie z zapisanej kopii oferty.
-      delivery: offerDelivery(
-        await supabaseServer
-          .from("properties")
-          .select("new_build,delivery_date,key_ready")
-          .eq("external_id", offerId)
-          .maybeSingle()
-          .then(({ data }) => (data || {}) as any),
-        "pl",
-      ),
+      // Termin oddania i off-plan zawsze z bieżących danych (feed REDSP), a nie z zapisanej kopii oferty.
+      ...(await supabaseServer
+        .from("properties")
+        .select("new_build,delivery_date,key_ready,off_plan")
+        .eq("external_id", offerId)
+        .maybeSingle()
+        .then(({ data }) => ({
+          delivery: offerDelivery((data || {}) as any, "pl"),
+          offPlan: (data as any)?.off_plan === true,
+        }))),
       // Atuty po polsku — wspólny słownik cech (lib/propertyFeatures.ts), jak na stronach ofert.
       features: normalizeFeatures(offer.features, "pl", offer).map((feature) => feature.label),
       projectUnits: await getProjectUnits(offer),

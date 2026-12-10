@@ -50,6 +50,7 @@ const PROPERTY_LIST_COLUMNS = [
   "images",
   "new_build",
   "onesta_featured",
+  "off_plan",
   "surface_built",
   "pool",
   "vacantFromDate:available_from",
@@ -70,6 +71,7 @@ interface Property {
   images: string[];
   new_build: boolean;
   onesta_featured: boolean;
+  off_plan?: boolean | null;
   surface_built: number;
   pool: boolean;
   headerAdvertisement: string;

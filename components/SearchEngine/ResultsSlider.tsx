@@ -14,6 +14,7 @@ type Images = {
   images: any;
   market: string;
   recommended?: boolean;
+  offPlan?: boolean;
   countrySlug: string;
   deliveryDate: any;
   region: any;
@@ -48,6 +49,7 @@ export default function ResultsSlider({
   images,
   market,
   recommended = false,
+  offPlan = false,
   countrySlug,
   deliveryDate,
   date,
@@ -250,6 +252,16 @@ export default function ResultsSlider({
             }`}
           >
             {isEn ? "Recommended" : "Rekomendowana"}
+          </span>
+        )}
+        {offPlan && (
+          <span
+            title={isEn ? "Sold off-plan – before construction is completed" : "Sprzedaż off-plan – przed zakończeniem budowy"}
+            className={`bg-[#182334] px-3 py-2 text-white shadow-sm ${
+              isCbtopAppearance ? "rounded-full" : ""
+            }`}
+          >
+            Off-plan
           </span>
         )}
       </div>

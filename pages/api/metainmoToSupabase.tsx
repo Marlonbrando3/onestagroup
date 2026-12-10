@@ -154,6 +154,7 @@ type DevelopmentInfo = {
   floor: number | null;
   delivery_date: string | null;
   key_ready: boolean | null;
+  off_plan: boolean | null;
 };
 
 // Mapa ref → { development_ref, floor } z feedu v4. Gdy feed jest niedostępny, zwraca null
@@ -174,12 +175,14 @@ async function loadDevelopmentInfo(): Promise<Map<string, DevelopmentInfo> | nul
       const floor = tag(block, "floor");
       const delivery = tag(block, "delivery_date").match(/^(\d{4})-(\d{2})-(\d{2})/);
       const keyReady = tag(block, "key_ready");
+      const offPlan = tag(block, "off_plan");
       info.set(ref, {
         delivery_date:
           delivery && Number(delivery[1]) >= 2000 && Number(delivery[2]) >= 1 && Number(delivery[2]) <= 12
             ? `${delivery[1]}-${delivery[2]}-${delivery[3] === "00" ? "01" : delivery[3]}`
             : null,
         key_ready: keyReady === "1" ? true : keyReady === "0" ? false : null,
+        off_plan: offPlan === "1" ? true : offPlan === "0" ? false : null,
         development_ref: tag(block, "development_ref") || null,
         floor: floor !== "" && Number.isFinite(Number(floor)) ? Number(floor) : null,
       });
@@ -615,6 +618,7 @@ export default async function handler(
         row.floor = info?.floor ?? null;
         row.delivery_date = info?.delivery_date ?? null;
         row.key_ready = info?.key_ready ?? null;
+        row.off_plan = info?.off_plan ?? null;
       }
     }
 

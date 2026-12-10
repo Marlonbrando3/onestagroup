@@ -74,6 +74,7 @@ const PROPERTY_DETAIL_COLUMNS = [
   "distance_to_sea_m",
   "delivery_date",
   "key_ready",
+  "off_plan",
   "description_pl:descriptions->>pl",
   "description_en:descriptions->>en",
 ].join(",");
