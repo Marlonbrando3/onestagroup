@@ -12,7 +12,7 @@
   min-height: min(calc(100svh - 74px), 56.25vw, 900px);
   padding-block: 60px 56px;
   overflow: hidden;
-  background: #1d3f69;
+  background: #0e1626;
   color: #fff;
 }
 .photo { position: absolute; z-index: -2; inset: 0; }
@@ -21,9 +21,12 @@
   content: "";
   position: absolute;
   inset: 0;
+  /* Ciepły, prawie czarny granat tylko pod tekstem (lewa strona) → czyste, słoneczne zdjęcie po prawej
+     + złota poświata „zachodzącego słońca” spinająca się ze złotymi przyciskami. */
   background:
-    linear-gradient(90deg, #17345ad1 0%, #1d3f69b0 32%, #2a527d57 60%, #2a527d00 85%),
-    linear-gradient(0deg, #13294a99 0%, #13294a00 45%);
+    radial-gradient(circle at 88% 12%, #ffcc7a40, #ffcc7a00 42%),
+    linear-gradient(90deg, #0b1220e6 0%, #0e1626c2 30%, #0e162666 55%, #0e162600 78%),
+    linear-gradient(0deg, #0b1220a6 0%, #0b122000 40%);
 }
 
 .inner {
@@ -116,8 +119,8 @@
   padding: 8px 16px;
   border: 1px solid #ffffff2e;
   border-radius: 14px;
-  background: #0f22401f;
-  backdrop-filter: blur(6px);
+  background: #0b12204d;
+  backdrop-filter: blur(8px);
   color: #fff;
   font-size: 16px;
   font-weight: 600;
@@ -135,7 +138,7 @@
 }
 .assuranceIcon svg { width: 18px; height: 18px; stroke-width: 2.2; }
 /* Staż na rynku: ta sama forma, delikatnie mocniejsza — złota ramka, cieplejsze tło, rok w kroju nagłówka. */
-.assurances li.assuranceFeatured { border-color: #e0bd7ab3; background: linear-gradient(120deg, #e0bd7a33, #0f22401f 70%); box-shadow: 0 10px 26px #0a162a33; }
+.assurances li.assuranceFeatured { border-color: #e0bd7ab3; background: linear-gradient(120deg, #e0bd7a38, #0b12204d 70%); box-shadow: 0 10px 26px #0a162a33; }
 .assuranceYear { color: var(--hero-gold); font-family: var(--agency-serif), Georgia, serif; font-size: 1.45em; font-weight: 600; line-height: 1; letter-spacing: -.01em; }
 
 /* Drugi ekran (cel „Zobacz oferty”): pasek liczb tuż pod hero, potem wyszukiwarka. */
@@ -357,7 +360,7 @@
 @media (max-width: 599px) {
   .hero { min-height: 0; padding-block: 40px 28px; }
   .photo img { object-position: 78% center; }
-  .photo::after { background: linear-gradient(180deg, #17345a99 0%, #1d3f69c7 45%, #13294ae6 100%); }
+  .photo::after { background: radial-gradient(circle at 85% 8%, #ffcc7a33, #ffcc7a00 45%), linear-gradient(180deg, #0b122080 0%, #0e1626b8 45%, #0b1220e0 100%); }
   .inner { margin-bottom: 30px; }
   .eyebrow { margin-bottom: 18px; font-size: 9px; letter-spacing: .18em; }
   .eyebrow::before { width: 28px; margin-right: 10px; }
