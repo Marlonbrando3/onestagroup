@@ -3545,16 +3545,16 @@ export default function CRMPipelinePage() {
           }
         }
 
-        /* Poziomy pasek przewijania lejka: cienki, zaokrąglony, bez szarej „belki” toru. */
+        /* Poziomy pasek przewijania lejka: 8 px, zaokrąglony, bez szarej „belki” toru. */
         @supports (-moz-appearance: none) {
           .crmPipelineBoard {
-            scrollbar-color: #e1e5ea transparent;
-            scrollbar-width: thin;
+            scrollbar-color: #d3d9e0 transparent;
+            scrollbar-width: auto;
           }
         }
 
         .crmPipelineBoard::-webkit-scrollbar {
-          height: 3px;
+          height: 8px;
         }
 
         .crmPipelineBoard::-webkit-scrollbar-track {
@@ -3563,7 +3563,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineBoard::-webkit-scrollbar-thumb {
-          background: #e1e5ea;
+          background: #d3d9e0;
           border-radius: 999px;
         }
 
