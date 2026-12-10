@@ -197,13 +197,14 @@ function BrandText({ children }: { children: string }) {
   ))}</>;
 }
 
+// Lewa kolumna: najważniejsze atuty (wyróżnione, „świecące”); prawa: pozostałe.
 const heroAssurances = [
-  { icon: FiAward, text: "Na rynku od 2018 roku", featured: true },
+  { icon: FiAward, text: "Na rynku od 2018 roku", featured: true, year: true },
+  { icon: FiPercent, text: "0% prowizji dla kupującego", featured: true },
+  { icon: FiHome, text: "100% ogłoszeń z rynku pierwotnego", featured: true },
+  { icon: FiCompass, text: "Prowadzenie zakupu od A do Z po polsku", featured: true },
   { icon: FiBriefcase, text: "Współpracujący prawnicy, notariusze i tłumacze" },
-  { icon: FiHome, text: "100% ogłoszeń z rynku pierwotnego" },
   { icon: FiMapPin, text: "Biura w Polsce i w Hiszpanii" },
-  { icon: FiPercent, text: "0% prowizji dla kupującego" },
-  { icon: FiCompass, text: "Prowadzenie zakupu od A do Z po polsku" },
   { icon: FiKey, text: "Umeblowanie apartamentu i zarządzanie wynajmem" },
 ];
 
@@ -280,16 +281,20 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
                 Prowadzimy cały zakup po polsku: od pierwszej rozmowy, przez
                 wybór inwestycji i prezentacje na miejscu, po odbiór kluczy.
               </p>
-              <ul className={hero.assurances} aria-label="Dlaczego Onesta Group">
-                {heroAssurances.map(({ icon: Icon, text, featured }) => (
-                  <li key={text} className={featured ? hero.assuranceFeatured : undefined}>
-                    <span className={hero.assuranceIcon}><Icon aria-hidden="true" /></span>
-                    {featured ? (
-                      <span>Na rynku od <span className={hero.assuranceYear}>2018</span> roku</span>
-                    ) : text}
-                  </li>
+              <div className={hero.assuranceColumns} aria-label="Dlaczego Onesta Group">
+                {[heroAssurances.filter((item) => item.featured), heroAssurances.filter((item) => !item.featured)].map((column, columnIndex) => (
+                  <ul key={columnIndex} className={hero.assurances}>
+                    {column.map(({ icon: Icon, text, featured, year }) => (
+                      <li key={text} className={featured ? hero.assuranceFeatured : undefined}>
+                        <span className={hero.assuranceIcon}><Icon aria-hidden="true" /></span>
+                        {year ? (
+                          <span>Na rynku od <span className={hero.assuranceYear}>2018</span> roku</span>
+                        ) : text}
+                      </li>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
+              </div>
               <div className={hero.actions}>
                 <a href="#oferty" className={`${hero.primary} shineButton`} onClick={scrollToOffers}>
                   Przeglądaj oferty <Arrow />

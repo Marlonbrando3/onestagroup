@@ -102,12 +102,19 @@
 .secondary { border: 1px solid #ffffff73; background: #ffffff0f; color: #fff; backdrop-filter: blur(6px); }
 .secondary:hover { border-color: #fff; background: #ffffff24; }
 
-.assurances {
+/* Dwie kolumny: lewa – wyróżnione atuty, prawa – pozostałe (na telefonie jedna pod drugą). */
+.assuranceColumns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 8px 10px;
   max-width: 760px;
   margin: 24px 0 0;
+}
+.assurances {
+  display: grid;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -371,7 +378,7 @@
   .actions { margin-top: 26px; }
   .primary, .secondary { flex: 1 1 100%; min-height: 52px; }
   .facts { flex-direction: column; gap: 8px; margin-top: 22px; }
-  .assurances { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
+  .assuranceColumns { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
   .assurances li { min-height: 0; padding: 9px 12px; font-size: 15px; }
   .assuranceIcon { width: 32px; height: 32px; }
   .hero { padding-bottom: 32px; }
