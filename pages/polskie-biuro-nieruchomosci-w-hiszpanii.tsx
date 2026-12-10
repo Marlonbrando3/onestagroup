@@ -271,20 +271,17 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
                 Prowadzimy cały zakup po polsku: od pierwszej rozmowy, przez
                 wybór inwestycji i prezentacje na miejscu, po odbiór kluczy.
               </p>
-              <div className={hero.assuranceColumns} aria-label="Dlaczego Onesta Group">
-                {[heroAssurances.filter((item) => item.featured), heroAssurances.filter((item) => !item.featured)].map((column, columnIndex) => (
-                  <ul key={columnIndex} className={hero.assurances}>
-                    {column.map(({ icon: Icon, text, featured, year }) => (
-                      <li key={text} className={featured ? hero.assuranceFeatured : undefined}>
-                        <span className={hero.assuranceIcon}><Icon aria-hidden="true" /></span>
-                        {year ? (
-                          <span>Na rynku od <span className={hero.assuranceYear}>2018</span> roku</span>
-                        ) : text}
-                      </li>
-                    ))}
-                  </ul>
+              {/* Jedna siatka 2 × 4 wypełniana kolumnami: lewa – wyróżnione, prawa – pozostałe; wszystkie kafelki równej wysokości. */}
+              <ul className={hero.assurances} aria-label="Dlaczego Onesta Group">
+                {heroAssurances.map(({ icon: Icon, text, featured, year }) => (
+                  <li key={text} className={featured ? hero.assuranceFeatured : undefined}>
+                    <span className={hero.assuranceIcon}><Icon aria-hidden="true" /></span>
+                    {year ? (
+                      <span>Na rynku od <span className={hero.assuranceYear}>2018</span> roku</span>
+                    ) : text}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
             <figure className={hero.team}>
               <div className={hero.teamPhoto}>
