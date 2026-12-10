@@ -200,7 +200,7 @@ function BrandText({ children }: { children: string }) {
 const heroAssurances = [
   { icon: FiAward, text: "Na rynku od 2018 roku", featured: true },
   { icon: FiBriefcase, text: "Współpracujący prawnicy, notariusze i tłumacze" },
-  { icon: FiHome, text: "Bezpośrednia współpraca z deweloperami" },
+  { icon: FiHome, text: "100% ogłoszeń z rynku pierwotnego" },
   { icon: FiMapPin, text: "Biura w Polsce i w Hiszpanii" },
   { icon: FiPercent, text: "0% prowizji dla kupującego" },
   { icon: FiCompass, text: "Prowadzenie zakupu od A do Z po polsku" },
