@@ -398,6 +398,18 @@ export default function PresentationOfferPage({
                   <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#9b7a36]">Lokalizacja</p>
                   <h2 className={`${HomePlayfairSans.className} mt-2 text-[32px] font-semibold`}>{locationLine || country}</h2>
                   <p className="mt-3 text-[12px] leading-6 text-slate-500">{[offer.province, country].filter(Boolean).join(" · ")}</p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#182334] px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_10px_24px_rgba(24,35,52,0.18)] transition hover:bg-[#b8954c]"
+                  >
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    Otwórz w Google Maps
+                  </a>
                 </div>
                 <iframe title={`Mapa — ${locationLine || country}`} src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed&z=11`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[380px] w-full border-0 lg:h-[420px]" />
               </section>
