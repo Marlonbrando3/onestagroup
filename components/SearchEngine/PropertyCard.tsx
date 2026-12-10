@@ -315,7 +315,8 @@ export default function PropertyCard({
       </div>
 
       <div className="flex flex-1 flex-col justify-between">
-        <div className="relative flex-1 p-3">
+        {/* Kolumna: treść u góry, ikony (sypialnie, łazienki…) zawsze tuż nad ceną – równo we wszystkich kartach. */}
+        <div className="relative flex flex-1 flex-col p-3">
           <button
             type="button"
             onClick={share}
@@ -331,7 +332,7 @@ export default function PropertyCard({
             </div>
           )}
 
-          <Link href={detailHref} prefetch={false} className="block pr-9">
+          <Link href={detailHref} prefetch={false} className="mb-3 block pr-9">
             <div className="flex items-start gap-1.5 text-xs text-[#5f6b7a]">
               <IoMdPin className="mt-[2px] h-4 w-4 shrink-0 text-[#b8954c]" />
               {/* span zamiast p – style stron (np. „p + p” z odstępem) nie rozsuwają wybrzeża i miasta */}
@@ -360,7 +361,7 @@ export default function PropertyCard({
             </div>
           </Link>
 
-          <div className="mt-3 grid grid-cols-4 gap-1 border-y border-[#e5dac7] py-2">
+          <div className="mt-auto grid grid-cols-4 gap-1 border-y border-[#e5dac7] py-2">
             {stats.map(({ label, value, Icon }) => (
               <div
                 key={label}
