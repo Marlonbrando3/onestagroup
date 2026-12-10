@@ -206,6 +206,7 @@ const heroAssurances = [
   { icon: FiBriefcase, text: "Współpracujący prawnicy, notariusze i tłumacze" },
   { icon: FiMapPin, text: "Biura w Polsce i w Hiszpanii" },
   { icon: FiKey, text: "Umeblowanie apartamentu i zarządzanie wynajmem" },
+  { icon: FiSearch, text: "Około 4000 ofert z rynku wtórnego" },
 ];
 
 export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyShowcase }) {
