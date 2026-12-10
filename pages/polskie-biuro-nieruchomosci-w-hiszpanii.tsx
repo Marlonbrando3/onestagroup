@@ -293,7 +293,7 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
               </ul>
               <div className={hero.actions}>
                 <a href="#oferty" className={`${hero.primary} shineButton`} onClick={scrollToOffers}>
-                  Zobacz oferty <Arrow />
+                  Przeglądaj oferty <Arrow />
                 </a>
               </div>
             </div>
