@@ -17,9 +17,10 @@
 
 .page * { box-sizing: border-box; }
 .brandName { font-weight: 700; text-transform: none; }
+/* Nagłówki: Manrope (--agency-serif) – nowoczesny bezszeryfowy, mocniejsza waga zamiast ozdobnego szeryfu. */
 .page h1, .page h2, .page h3, .stepNumber {
-  font-family: var(--agency-serif), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--agency-serif), Arial, sans-serif;
+  font-weight: 700;
 }
 .page h1, .page h2, .page h3 { text-wrap: balance; }
 .page h2 { font-size: clamp(36px, 4.2vw, 58px); line-height: 1.08; letter-spacing: -.035em; }
@@ -178,7 +179,7 @@
 .supportCopy p + h3 { margin-top: 32px; }
 .costGrid { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 9%; }
 .costGrid .costHeading { max-width: 440px; font-size: clamp(22px, 2vw, 28px); font-weight: 400; line-height: 1.4; letter-spacing: -.025em; text-wrap: initial; }
-.costValue { display: block; margin-block: 14px 10px; color: var(--gold); font-family: var(--agency-serif), Georgia, serif; font-size: clamp(76px, 7vw, 104px); font-weight: 400; font-variant-numeric: lining-nums; line-height: 1; letter-spacing: -.055em; white-space: nowrap; }
+.costValue { display: block; margin-block: 14px 10px; color: var(--gold); font-family: var(--agency-serif), Arial, sans-serif; font-size: clamp(76px, 7vw, 104px); font-weight: 600; font-variant-numeric: lining-nums; line-height: 1; letter-spacing: -.055em; white-space: nowrap; }
 .costAudience { display: block; font-size: 18px; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
 .costGrid > div:last-child > p { color: #536074; }
 .teamSection { padding-block: 80px; border-block: 1px solid var(--line); }
@@ -453,7 +454,7 @@
 
 /* „Witaj w Onesta Group” — pochylony napis, szybko rozwija się od lewej */
 .welcome { position: relative; display: inline-block; margin: 0 0 22px; padding-bottom: 10px; }
-.welcomeText { display: inline-block; color: #b8914c; font-family: var(--agency-serif), Georgia, serif; font-size: clamp(30px, 3vw, 42px); font-style: italic; font-weight: 400; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; transition: clip-path .9s cubic-bezier(.2, .7, .2, 1), opacity .5s ease, transform .9s cubic-bezier(.2, .7, .2, 1), letter-spacing .9s ease; }
+.welcomeText { display: inline-block; color: #b8914c; font-family: var(--agency-serif), Arial, sans-serif; font-size: clamp(30px, 3vw, 42px); font-style: normal; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; transition: clip-path .9s cubic-bezier(.2, .7, .2, 1), opacity .5s ease, transform .9s cubic-bezier(.2, .7, .2, 1), letter-spacing .9s ease; }
 .welcomeLine { position: absolute; left: 0; bottom: 0; width: 64%; height: 1px; background: linear-gradient(90deg, #b8914c, #b8914c00); transform-origin: left; transition: transform .8s .35s cubic-bezier(.2, .7, .2, 1); }
 .welcome[data-state="waiting"] .welcomeText { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(-10px); letter-spacing: .04em; }
 .welcome[data-state="waiting"] .welcomeLine { transform: scaleX(0); }

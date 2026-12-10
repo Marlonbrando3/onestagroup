@@ -13,7 +13,7 @@ import WelcomeReveal from "@/components/WelcomeReveal";
 import Team from "@/data/team.json";
 
 const ConsultationPopup = dynamic(() => import("@/components/consulatation/consultation"), { ssr: false });
-import { HomeMontserratSans, HomePlayfairSans } from "@/fonts/homeFonts";
+import { HomeManropeSans, HomeMontserratSans } from "@/fonts/homeFonts";
 import { SITE_URL } from "@/lib/publicSeo";
 import PropertyCard from "@/components/SearchEngine/PropertyCard";
 import { loadAgencyShowcase, type AgencyShowcase } from "@/lib/agencyShowcase";
@@ -214,7 +214,7 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
     <Header handleConsultationPopUp={toggleConsultation} />
     <div
       className={`${styles.page} ${HomeMontserratSans.className}`}
-      style={{ "--agency-serif": HomePlayfairSans.style.fontFamily } as CSSProperties}
+      style={{ "--agency-serif": HomeManropeSans.style.fontFamily } as CSSProperties}
     >
       <Head>
         <title>{agencyPage.title}</title>
