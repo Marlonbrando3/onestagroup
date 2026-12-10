@@ -199,12 +199,11 @@ function BrandText({ children }: { children: string }) {
 
 const heroAssurances = [
   { icon: FiAward, text: "Na rynku od 2018 roku", featured: true },
-  { icon: FiMessageCircle, text: "Pełna obsługa w języku polskim" },
   { icon: FiBriefcase, text: "Współpracujący prawnicy, notariusze i tłumacze" },
   { icon: FiHome, text: "Bezpośrednia współpraca z deweloperami" },
   { icon: FiMapPin, text: "Biura w Polsce i w Hiszpanii" },
   { icon: FiPercent, text: "0% prowizji dla kupującego" },
-  { icon: FiCompass, text: "Prowadzenie zakupu od A do Z" },
+  { icon: FiCompass, text: "Prowadzenie zakupu od A do Z po polsku" },
   { icon: FiKey, text: "Umeblowanie apartamentu i zarządzanie wynajmem" },
 ];
 
