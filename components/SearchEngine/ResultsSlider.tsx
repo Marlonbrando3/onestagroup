@@ -233,7 +233,7 @@ export default function ResultsSlider({
         className={`pointer-events-none absolute z-10 flex flex-wrap items-center gap-2 font-bold uppercase ${
           isCbtopAppearance
             ? "left-4 right-4 top-4 text-[9px] tracking-[0.14em]"
-            : "left-3 right-3 top-3 text-[10px] tracking-[0.12em]"
+            : "left-3 right-3 top-[18px] text-[10px] tracking-[0.12em]"
         }`}
       >
         <span

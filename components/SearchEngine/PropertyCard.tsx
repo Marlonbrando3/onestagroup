@@ -191,9 +191,9 @@ export default function PropertyCard({
       <article
         className={`${HomeMontserratSans.className} group relative flex h-full flex-col rounded-[16px] border border-[#e2d8ca] bg-white shadow-[0_10px_35px_rgba(24,35,52,0.07)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_60px_rgba(24,35,52,0.14)]`}
       >
-        {/* „Rekomendowana” na styku zdjęcia: prawy górny róg, do połowy wysunięta ponad kartę. */}
+        {/* „Rekomendowana” na styku zdjęcia: lewy górny róg nad „Rynek pierwotny”, do połowy wysunięta ponad kartę. */}
         {property?.onesta_featured === true ? (
-          <span className="pointer-events-none absolute -top-[11px] right-4 z-20 rounded-full bg-[#d6b66f] px-3 py-[6px] text-[9px] font-bold uppercase leading-none tracking-[0.14em] text-[#182334] shadow-[0_6px_16px_rgba(24,35,52,0.18)]">
+          <span className="pointer-events-none absolute -top-[11px] left-4 z-20 rounded-full bg-[#d6b66f] px-3 py-[6px] text-[9px] font-bold uppercase leading-none tracking-[0.14em] text-[#182334] shadow-[0_6px_16px_rgba(24,35,52,0.18)]">
             {isEn ? "Recommended" : "Rekomendowana"}
           </span>
         ) : null}
@@ -287,9 +287,14 @@ export default function PropertyCard({
 
   return (
     <article
-      className={`${Red_Hat_DisplayFont.className} group flex h-full flex-col overflow-hidden border border-[#e5dac7] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl`}
+      className={`${Red_Hat_DisplayFont.className} group relative flex h-full flex-col border border-[#e5dac7] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#e8ddca]">
+      {property?.onesta_featured === true ? (
+        <span className="pointer-events-none absolute -top-[11px] left-3 z-20 rounded-full bg-[#d6b66f] px-3 py-[6px] text-[10px] font-bold uppercase leading-none tracking-[0.12em] text-[#182334] shadow-[0_6px_16px_rgba(24,35,52,0.18)]">
+          {isEn ? "Recommended" : "Rekomendowana"}
+        </span>
+      ) : null}
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-[inherit] bg-[#e8ddca]">
         <ResultsSlider
           date={property?.updated_at}
           region={property?.province}
@@ -297,7 +302,7 @@ export default function PropertyCard({
           locale={locale}
           images={property?.images}
           market={market}
-          recommended={property?.onesta_featured === true}
+          recommended={false}
             offPlan={property?.off_plan === true}
           deliveryDate={property?.vacantFromDate}
           propertyId={property?.external_id}
@@ -329,11 +334,12 @@ export default function PropertyCard({
           <Link href={detailHref} prefetch={false} className="block pr-9">
             <div className="flex items-start gap-1.5 text-xs text-[#5f6b7a]">
               <IoMdPin className="mt-[2px] h-4 w-4 shrink-0 text-[#b8954c]" />
-              <div>
-                <p className="font-semibold text-[#182334]">
+              {/* span zamiast p – style stron (np. „p + p” z odstępem) nie rozsuwają wybrzeża i miasta */}
+              <div className="leading-[1.35]">
+                <span className="block font-semibold text-[#182334]">
                   {locationLabel || (isEn ? "Coast" : "Wybrzeże")}
-                </p>
-                <p>{property?.town || (isEn ? "Spain" : "Hiszpania")}</p>
+                </span>
+                <span className="block">{property?.town || (isEn ? "Spain" : "Hiszpania")}</span>
               </div>
             </div>
 
