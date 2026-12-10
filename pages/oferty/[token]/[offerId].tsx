@@ -31,7 +31,7 @@ import { supabaseServer } from "@/lib/supabaseClient";
 import { validTitleOrEmpty } from "@/lib/titlesDictionary";
 import { propertyImageUrl } from "@/lib/propertyImages";
 import {
-  imageUrls,
+  splitOfferImages,
   descriptionValue,
 } from "@/lib/presentationOffer";
 import OfferPdfButton from "@/components/agent/OfferPdfButton";
@@ -52,6 +52,7 @@ type PresentationOfferProps = {
   token: string;
   offer: AgentOffer;
   images: string[];
+  floorplans: string[];
   description: string;
   delivery: { short: string; long: string } | null;
   features: string[];
@@ -73,6 +74,7 @@ export default function PresentationOfferPage({
   token,
   offer,
   images,
+  floorplans,
   description,
   delivery,
   features,
@@ -88,6 +90,12 @@ export default function PresentationOfferPage({
   const canInterest = !isTemplate || Boolean(leadKey);
   const keyQuery = leadKey ? `?k=${encodeURIComponent(leadKey)}` : "";
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Galeria w lightboxie: zdjęcia/rendery albo rzuty (osobna sekcja pod listą apartamentów)
+  const [lightboxSet, setLightboxSet] = useState<"photos" | "plans">("photos");
+  const openLightbox = (set: "photos" | "plans", index: number) => {
+    setLightboxSet(set);
+    setLightboxIndex(index);
+  };
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   // Czy belka „Podoba Ci się ta oferta?” jest już przyklejona do góry (znacznik nad nią zniknął z ekranu).
   const stickySentinelRef = useRef<HTMLDivElement>(null);
@@ -136,18 +144,19 @@ export default function PresentationOfferPage({
     ? `${offer.latitude},${offer.longitude}`
     : [offer.town, offer.province, country].filter(Boolean).join(", ");
   const galleryImages = images.length ? images : ["/logotype_full_new.png"];
+  const lightboxImages = lightboxSet === "plans" && floorplans.length ? floorplans : galleryImages;
 
   const previousImage = () => {
     setLightboxIndex((current) =>
       current === null
         ? null
-        : (current - 1 + galleryImages.length) % galleryImages.length,
+        : (current - 1 + lightboxImages.length) % lightboxImages.length,
     );
   };
 
   const nextImage = () => {
     setLightboxIndex((current) =>
-      current === null ? null : (current + 1) % galleryImages.length,
+      current === null ? null : (current + 1) % lightboxImages.length,
     );
   };
 
@@ -231,7 +240,7 @@ export default function PresentationOfferPage({
           </section>
 
           <section className={`grid overflow-hidden rounded-[22px] bg-[#ded6ca] shadow-[0_20px_55px_rgba(24,35,52,0.14)] ${galleryImages.length > 1 ? "h-[430px] gap-1 md:grid-cols-[1.7fr_1fr] lg:h-[570px]" : "h-[430px] lg:h-[570px]"}`}>
-            <button type="button" onClick={() => setLightboxIndex(0)} className="group relative min-h-0 overflow-hidden bg-[#ddd4c5] text-left">
+            <button type="button" onClick={() => openLightbox("photos", 0)} className="group relative min-h-0 overflow-hidden bg-[#ddd4c5] text-left">
               <img
                 src={propertyImageUrl(galleryImages[0], "/logotype_full_new.png")}
                 alt={`${title} — zdjęcie 1`}
@@ -251,7 +260,7 @@ export default function PresentationOfferPage({
                   const absoluteIndex = index + 1;
                   const remaining = galleryImages.length - 5;
                   return (
-                    <button key={`${image}-${absoluteIndex}`} type="button" onClick={() => setLightboxIndex(absoluteIndex)} className="group relative min-h-0 overflow-hidden bg-[#ddd4c5]">
+                    <button key={`${image}-${absoluteIndex}`} type="button" onClick={() => openLightbox("photos", absoluteIndex)} className="group relative min-h-0 overflow-hidden bg-[#ddd4c5]">
                       <img
                         src={propertyImageUrl(image, "/logotype_full_new.png")}
                         alt={`${title} — zdjęcie ${absoluteIndex + 1}`}
@@ -399,6 +408,32 @@ export default function PresentationOfferPage({
                 headingClassName={HomePlayfairSans.className}
                 interest={canInterest ? { token, parentOfferId: String(offer.external_id), leadKey } : undefined}
               />
+
+              {floorplans.length ? (
+                <section className="rounded-2xl border border-[#ded5c8] bg-white px-6 py-7 shadow-sm sm:px-9 sm:py-9">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#9b7a36]">Rzuty</p>
+                  <h2 className={`${HomePlayfairSans.className} mt-2 text-[32px] font-semibold`}>Rzuty i układ mieszkań</h2>
+                  <p className="mt-2 text-[12px] leading-6 text-slate-500">Kliknij rzut, aby go powiększyć.</p>
+                  <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {floorplans.map((plan, index) => (
+                      <button
+                        key={`${plan}-${index}`}
+                        type="button"
+                        onClick={() => openLightbox("plans", index)}
+                        className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[#ece4d6] bg-white transition hover:border-[#c99a45] hover:shadow-md"
+                      >
+                        <img
+                          src={propertyImageUrl(plan, "/logotype_full_new.png")}
+                          alt={`${title} — rzut ${index + 1}`}
+                          className="absolute inset-0 h-full w-full object-contain p-2 transition duration-300 group-hover:scale-[1.03]"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
 
             {/* Kontakt do agenta — na desktopie jedzie z klientem pod przyklejonym paskiem „Podoba Ci się…”. */}
@@ -499,20 +534,20 @@ export default function PresentationOfferPage({
         {lightboxIndex !== null ? (
           <div className="fixed inset-0 z-[100] flex flex-col bg-[#0c1420]/95 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Galeria zdjęć">
             <div className="flex h-12 items-center justify-between text-white">
-              <p className="text-[11px] font-bold">{lightboxIndex + 1} / {galleryImages.length}</p>
+              <p className="text-[11px] font-bold">{lightboxSet === "plans" ? "Rzut " : ""}{lightboxIndex + 1} / {lightboxImages.length}</p>
               <button type="button" onClick={() => setLightboxIndex(null)} aria-label="Zamknij galerię" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20">
                 <FaTimes />
               </button>
             </div>
             <div className="relative flex-1">
               <img
-                src={propertyImageUrl(galleryImages[lightboxIndex], "/logotype_full_new.png")}
-                alt={`${title} — zdjęcie ${lightboxIndex + 1}`}
-                className="absolute inset-0 h-full w-full object-contain p-2"
+                src={propertyImageUrl(lightboxImages[lightboxIndex], "/logotype_full_new.png")}
+                alt={`${title} — ${lightboxSet === "plans" ? "rzut" : "zdjęcie"} ${lightboxIndex + 1}`}
+                className={`absolute inset-0 h-full w-full object-contain p-2 ${lightboxSet === "plans" ? "rounded-xl bg-white" : ""}`}
                 loading="eager"
                 decoding="async"
               />
-              {galleryImages.length > 1 ? (
+              {lightboxImages.length > 1 ? (
                 <>
                   <button type="button" onClick={previousImage} aria-label="Poprzednie zdjęcie" className="absolute left-1 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#182334] shadow-lg sm:left-5">
                     <FaChevronLeft />
@@ -612,7 +647,16 @@ export const getServerSideProps: GetServerSideProps<PresentationOfferProps> = as
       identifiable: Boolean(contactId),
       trackingConsent: await hasTrackingConsent(contactId),
       offer,
-      images: imageUrls(offer.images),
+      // Zdjęcia/rendery do galerii i rzuty osobno – z bieżących danych (znaczniki z feedu), a gdy brak, z kopii oferty.
+      ...(await supabaseServer
+        .from("properties")
+        .select("images")
+        .eq("external_id", offerId)
+        .maybeSingle()
+        .then(({ data }) => {
+          const split = splitOfferImages((data as any)?.images ?? offer.images);
+          return { images: split.photos, floorplans: split.floorplans };
+        })),
       description: descriptionValue(offer.descriptions),
       // Termin oddania zawsze z bieżących danych (feed REDSP), a nie z zapisanej kopii oferty.
       delivery: offerDelivery(

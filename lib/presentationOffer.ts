@@ -58,6 +58,30 @@ export function imageUrls(value: unknown): string[] {
   );
 }
 
+// Feed REDSP oznacza rzuty znacznikiem <tag>floorplan</tag> (w bazie: image.tags.tag).
+function isFloorplan(image: any) {
+  const tag = image?.tags?.tag ?? image?.tags ?? image?.tag;
+  const tags = Array.isArray(tag) ? tag : [tag];
+  return tags.some((value) => String(value || "").toLowerCase() === "floorplan");
+}
+
+// Rozdziela zdjęcia/rendery od rzutów. Gdy oferta ma same rzuty, zdjęciami zostają wszystkie obrazy.
+export function splitOfferImages(value: unknown): { photos: string[]; floorplans: string[] } {
+  let normalized = value;
+  if (typeof normalized === "string") {
+    try {
+      normalized = JSON.parse(normalized);
+    } catch {
+      normalized = [normalized];
+    }
+  }
+  if (!Array.isArray(normalized)) return { photos: [], floorplans: [] };
+  const plans = new Set(imageUrls(normalized.filter((image) => isFloorplan(image))));
+  const all = imageUrls(normalized);
+  const photos = all.filter((url) => !plans.has(url));
+  return photos.length ? { photos, floorplans: Array.from(plans) } : { photos: all, floorplans: [] };
+}
+
 export function featureValues(value: unknown): string[] {
   if (Array.isArray(value)) {
     return Array.from(
