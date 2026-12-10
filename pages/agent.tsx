@@ -355,7 +355,7 @@ export default function AgentPage() {
                   <option value="all">Każdy rynek</option><option value="primary">Rynek pierwotny</option><option value="secondary">Rynek wtórny</option>
                 </select>
                 <select value={filters.bedsMin} onChange={(event) => setFilters((current) => ({ ...current, bedsMin: event.target.value }))} className="agentFilterInput">
-                  <option value="">Dowolna liczba sypialni</option><option value="1">Od 1 sypialni</option><option value="2">Od 2 sypialni</option><option value="3">Od 3 sypialni</option><option value="4">Od 4 sypialni</option>
+                  <option value="">Dowolna liczba sypialni</option><option value="studio">Tylko kawalerki</option><option value="1">Od 1 sypialni</option><option value="2">Od 2 sypialni</option><option value="3">Od 3 sypialni</option><option value="4">Od 4 sypialni</option>
                 </select>
                 <select value={filters.sort} onChange={(event) => setFilters((current) => ({ ...current, sort: event.target.value }))} className="agentFilterInput">
                   <option value="updated_desc">Najnowsze</option><option value="price_asc">Cena rosnąco</option><option value="price_desc">Cena malejąco</option>

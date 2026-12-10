@@ -98,7 +98,9 @@ export default async function handler(
   else if (types.length > 1) query = query.or(types.map((item) => `type.ilike."${item}"`).join(","));
   if (market === "primary") query = query.eq("new_build", true);
   if (market === "secondary") query = query.eq("new_build", false);
-  if (bedsMin !== null && bedsMin > 0) query = query.gte("beds", bedsMin);
+  // „Tylko kawalerki” = 0 sypialni w feedzie
+  if (queryText(req.query.bedsMin) === "studio") query = query.eq("beds", 0);
+  else if (bedsMin !== null && bedsMin > 0) query = query.gte("beds", bedsMin);
   if (priceMin !== null && priceMin >= 0) query = query.gte("price", priceMin);
   if (priceMax !== null && priceMax > 0) query = query.lte("price", priceMax);
   if (seaMax !== null && seaMax > 0) query = query.lte("distance_to_sea_m", seaMax);
