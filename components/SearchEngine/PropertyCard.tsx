@@ -377,23 +377,24 @@ export default function PropertyCard({
         </div>
 
         <div className="flex items-center justify-between gap-3 border-t border-[#e5dac7] bg-[#fbf8f2] px-3 py-3">
+          {/* span zamiast p – style stron (np. „p + p”) nie rozsuwają etykiety i ceny */}
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#7c8796]">
+            <span className="block text-[9px] font-bold uppercase leading-none tracking-[0.12em] text-[#7c8796]">
               {isEn ? "Price" : "Cena"}
-            </p>
-            <p className="text-[20px] font-extrabold leading-tight text-[#9b7a36]">
+            </span>
+            <span className="mt-1 block text-[20px] font-extrabold leading-tight text-[#9b7a36]">
               {property?.new_build && Number(property?.price || 0) > 0 && (
                 <span className="mr-1 text-xs font-bold">
                   {isEn ? "from" : "od"}
                 </span>
               )}
               {formatPrice(property?.price)}
-            </p>
+            </span>
           </div>
           <Link
             href={detailHref}
             prefetch={false}
-            className="shrink-0 border border-[#b8954c] bg-[#d6b36a] px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#182334] transition hover:border-[#182334] hover:bg-[#182334] hover:text-white"
+            className="shrink-0 rounded-[12px] border border-[#b8954c] bg-[#d6b36a] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#182334] transition hover:border-[#182334] hover:bg-[#182334] hover:text-white"
           >
             {isEn ? "Details" : "Szczegóły"}
           </Link>
