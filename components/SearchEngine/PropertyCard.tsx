@@ -35,6 +35,12 @@ function formatPrice(price: number | string | null | undefined) {
   return `${numeric.toLocaleString("pl-PL")} €`;
 }
 
+// 0 sypialni w feedzie = kawalerka (studio) – nie pokazujemy „0”.
+function bedsValue(value: unknown, isEn: boolean, fallback = "-") {
+  if (value !== null && value !== undefined && value !== "" && Number(value) === 0) return isEn ? "Studio" : "Kawalerka";
+  return formatValue(value, fallback);
+}
+
 function formatValue(value: unknown, fallback = "-") {
   if (value === null || value === undefined || value === "") return fallback;
   return String(value);
@@ -125,7 +131,7 @@ export default function PropertyCard({
   const stats = [
     {
       label: isEn ? "Bedrooms" : "Sypialnie",
-      value: formatValue(property?.beds),
+      value: bedsValue(property?.beds, isEn),
       Icon: IoBedOutline,
     },
     {
@@ -150,7 +156,7 @@ export default function PropertyCard({
     const cardStats = [
       {
         label: isEn ? "Bedrooms" : "Sypialnie",
-        value: formatValue(property?.beds, "—"),
+        value: bedsValue(property?.beds, isEn, "—"),
         Icon: IoBedOutline,
         displayLabel: undefined,
       },

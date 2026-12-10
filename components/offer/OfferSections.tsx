@@ -196,6 +196,8 @@ export function factsFor(p: any, terrace: number | null, typeLabel: string, loca
   if (area > 0) facts.push({ label: en ? "Built area" : "Powierzchnia", value: `${Math.round(area)} m²`, icon: <LuRuler /> });
   if (p.beds != null && Number(p.beds) > 0)
     facts.push({ label: en ? "Bedrooms" : "Sypialnie", value: String(p.beds), icon: <LuBedDouble /> });
+  else if (p.beds != null && p.beds !== "" && Number(p.beds) === 0)
+    facts.push({ label: en ? "Layout" : "Układ", value: en ? "Studio" : "Kawalerka", icon: <LuBedDouble /> });
   if (p.baths != null && Number(p.baths) > 0)
     facts.push({ label: en ? "Bathrooms" : "Łazienki", value: String(p.baths), icon: <LuBath /> });
   if (terrace && terrace > 1)

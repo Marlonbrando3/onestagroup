@@ -165,7 +165,7 @@ export default function PresentationOfferPage({
   const facts = [
     {
       label: "Sypialnie",
-      value: offer.beds ?? "—",
+      value: offer.beds === 0 || String(offer.beds) === "0" ? "Kawalerka" : offer.beds ?? "—",
       Icon: IoBedOutline,
     },
     { label: "Łazienki", value: offer.baths ?? "—", Icon: FaBath },
