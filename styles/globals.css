@@ -553,14 +553,14 @@ select {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(110deg, transparent 28%, rgba(255, 243, 214, 0.35) 46%, rgba(255, 255, 255, 0.7) 52%, transparent 72%);
+  background: linear-gradient(110deg, transparent 24%, rgba(255, 246, 222, 0.55) 44%, rgba(255, 255, 255, 0.95) 52%, rgba(255, 246, 222, 0.55) 60%, transparent 76%);
   transform: translateX(-120%);
-  animation: shineButtonSweep 3.2s ease-in-out infinite;
+  animation: shineButtonSweep 2s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes shineButtonSweep {
   0% { transform: translateX(-120%); }
-  45%, 100% { transform: translateX(120%); }
+  60%, 100% { transform: translateX(120%); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shineButton::after { animation: none; }
