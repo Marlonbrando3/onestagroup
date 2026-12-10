@@ -342,6 +342,31 @@ export default function CRMPipelinePage() {
   const [isContactSearchOpen, setIsContactSearchOpen] = useState(false);
   const [highlightedContactIndex, setHighlightedContactIndex] = useState(0);
   const didDrag = useRef(false);
+
+  // Przewijanie lejka w poziomie z wciśniętym kółkiem myszy (środkowy przycisk) – „łapiesz” tablicę i przesuwasz.
+  const [isPanning, setIsPanning] = useState(false);
+  const panMoved = useRef(false);
+  function handleBoardMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (event.button !== 1) return;
+    event.preventDefault(); // wyłącza systemowe autoprzewijanie kółkiem
+    const board = event.currentTarget;
+    const startX = event.clientX;
+    const startScroll = board.scrollLeft;
+    panMoved.current = false;
+    setIsPanning(true);
+    const onMove = (moveEvent: globalThis.MouseEvent) => {
+      const dx = moveEvent.clientX - startX;
+      if (Math.abs(dx) > 3) panMoved.current = true;
+      board.scrollLeft = startScroll - dx;
+    };
+    const onUp = () => {
+      setIsPanning(false);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  }
   const contactSearchRef = useRef<HTMLDivElement>(null);
   const currentCrmUser = getCrmUser(currentUserEmail);
 
@@ -1609,7 +1634,14 @@ export default function CRMPipelinePage() {
             ) : null}
           </div>
         ) : (
-          <div className="crmPipelineBoard">
+          <div
+            className={`crmPipelineBoard ${isPanning ? "isPanning" : ""}`}
+            onMouseDown={handleBoardMouseDown}
+            onAuxClick={(event) => {
+              // po przesunięciu kółkiem nie otwieraj niczego w nowej karcie
+              if (event.button === 1 && panMoved.current) event.preventDefault();
+            }}
+          >
             {columns.map((column) => {
               const columnBudget = column.contacts.reduce(
                 (sum, contact) => sum + (contact.maxBudget || 0),
@@ -3551,6 +3583,12 @@ export default function CRMPipelinePage() {
             scrollbar-color: #d3d9e0 transparent;
             scrollbar-width: auto;
           }
+        }
+
+        .crmPipelineBoard.isPanning,
+        .crmPipelineBoard.isPanning * {
+          cursor: grabbing !important;
+          user-select: none;
         }
 
         .crmPipelineBoard::-webkit-scrollbar {
