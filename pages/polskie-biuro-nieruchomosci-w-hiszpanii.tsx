@@ -2,7 +2,7 @@ import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { Fragment, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { FiArrowRight, FiAward, FiBriefcase, FiCalendar, FiCheck, FiCompass, FiFileText, FiHeart, FiHome, FiKey, FiMapPin, FiMessageCircle, FiPercent, FiPieChart, FiPlus, FiSearch, FiShield, FiTool, FiUsers } from "react-icons/fi";
 import ContactFormMain from "@/components/ContactFormMain";
 import Header from "@/components/Header";
@@ -172,16 +172,6 @@ const costPoints = [
   { icon: FiPieChart, lead: "Cena z ogłoszenia nie jest całkowitym budżetem.", text: "Uwzględniamy podatki i opłaty związane z zakupem oraz przyszłe wydatki: wspólnotę, media, ubezpieczenie i utrzymanie. Koszty zależą od regionu, rynku pierwotnego lub wtórnego i konkretnej transakcji." },
 ];
 
-// „Zobacz oferty” w hero przewija do następnego ekranu: liczby ofert + wyszukiwarka.
-function scrollToOffers(event: ReactMouseEvent<HTMLAnchorElement>) {
-  const target = document.getElementById("oferty");
-  if (!target) return;
-  event.preventDefault();
-  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  history.replaceState(null, "", "#oferty");
-}
-
 function Arrow() {
   return <FiArrowRight aria-hidden="true" />;
 }
@@ -294,11 +284,6 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
                     ))}
                   </ul>
                 ))}
-              </div>
-              <div className={hero.actions}>
-                <a href="#oferty" className={`${hero.primary} shineButton`} onClick={scrollToOffers}>
-                  Przeglądaj oferty <Arrow />
-                </a>
               </div>
             </div>
             <figure className={hero.team}>
