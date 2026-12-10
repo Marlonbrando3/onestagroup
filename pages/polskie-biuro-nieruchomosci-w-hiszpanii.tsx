@@ -161,8 +161,7 @@ const teamIntros: Record<number, string> = {
   4: "Prowadzi prezentacje nieruchomości i pomaga zorganizować opiekę nad nimi po zakupie. Koordynuje bieżące sprawy na miejscu i kontakt z właścicielami.",
   5: "Łączy zarządzanie nieruchomościami, zespołem i procesami z działaniami marketingowymi, aby zwiększać efektywność i maksymalizować rentowność wynajmu dla właścicieli, z którymi współpracujemy.",
   6: "Specjalizuje się w analizie potrzeb klientów, wyborze właściwej lokalizacji oraz wyszukiwaniu nieruchomości dopasowanych nie tylko do budżetu, ale również do planowanego sposobu użytkowania. Zwolennik konkretnej i uczciwej rozmowy z klientem – również wtedy, gdy oznacza to odradzenie zakupu konkretnej nieruchomości. Prywatnie pasjonat sportu i podróży kulinarnych.",
-  // TODO: docelowy opis – na razie tekst zastępczy
-  7: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  7: "Odpowiada za kontakt z klientami, organizację prezentacji i bieżącą obsługę procesu zakupowego. Dobra komunikacja, organizacja i zaangażowanie sprawiają, że klient może liczyć na sprawną opiekę na każdym etapie współpracy. Prywatnie świetnie zna plaże i mniej oczywiste miejsca zachodniej Costa del Sol.",
 };
 
 // „Jasne zasady”: trzy punkty z ikonami, jak lista atutów wyżej.
