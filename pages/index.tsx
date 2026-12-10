@@ -196,7 +196,7 @@ export default function FirstView() {
               <div className="mt-9 flex flex-wrap gap-4">
                 <Link
                   href="/nieruchomosci/hiszpania"
-                  className="shineButton inline-flex h-12 items-center gap-3 rounded-md bg-[#182334] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[#b8954c]"
+                  className="shineButton inline-flex h-12 items-center gap-3 rounded-md bg-[#182334] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[#b8954c] lg:h-[58px] lg:px-[29px] lg:text-[17px]"
                 >
                   Zobacz oferty <FaArrowRight />
                 </Link>
