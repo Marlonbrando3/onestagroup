@@ -200,12 +200,6 @@ export default function FirstView() {
                 >
                   Zobacz oferty <FaArrowRight />
                 </Link>
-                <button
-                  onClick={handleConsultationPopUp}
-                  className="inline-flex h-12 items-center rounded-md border border-[#cdbb9d] px-6 text-sm font-semibold uppercase tracking-wide text-[#182334] transition hover:border-[#182334] hover:bg-white"
-                >
-                  Bezpłatna konsultacja
-                </button>
               </div>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3">
