@@ -136,7 +136,7 @@
 /* Drugi ekran (cel „Zobacz oferty”): pasek liczb tuż pod hero, potem wyszukiwarka. */
 .nextScreen { scroll-margin-top: 74px; }
 @media (min-width: 1280px) { .nextScreen { scroll-margin-top: 82px; } }
-.searchBand { position: relative; z-index: 1; padding-block: 40px; }
+.searchBand { position: relative; z-index: 30; padding-block: 40px; }
 
 .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 20px 0 0; padding: 0; list-style: none; color: #e9eef5; font-size: 13px; }
 .facts li { display: inline-flex; align-items: center; gap: 8px; }
