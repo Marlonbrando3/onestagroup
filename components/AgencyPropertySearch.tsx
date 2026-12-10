@@ -421,7 +421,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
                   }}
                 >
                   <option value="">od</option>
-                  <option value="0">od kawalerki</option>
+                  <option value="0">od 0 (kawalerka)</option>
                   {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>od {count}</option>)}
                 </select>
                 <FiChevronDown aria-hidden="true" />
@@ -437,7 +437,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
                   }}
                 >
                   <option value="">do</option>
-                  <option value="0">kawalerka</option>
+                  <option value="0">do 0 (kawalerka)</option>
                   {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>do {count}</option>)}
                 </select>
                 <FiChevronDown aria-hidden="true" />
