@@ -411,7 +411,7 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
             </div>
             <div className={`${about.featuredGrid} ${about.featuredGrid4}`}>
               {featured.map((property: any) => (
-                <PropertyCard key={property.external_id} property={property} locale="pl" />
+                <PropertyCard key={property.external_id} property={property} locale="pl" appearance="cbtop" />
               ))}
             </div>
             <div className={about.featuredMore}>

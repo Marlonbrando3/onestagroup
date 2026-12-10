@@ -233,23 +233,19 @@ export default function ResultsSlider({
         className={`pointer-events-none absolute z-10 flex flex-wrap items-center gap-2 font-bold uppercase ${
           isCbtopAppearance
             ? "left-4 right-4 top-4 text-[9px] tracking-[0.14em]"
-            : "left-3 right-3 top-3 text-[11px] tracking-[0.12em]"
+            : "left-3 right-3 top-3 text-[10px] tracking-[0.12em]"
         }`}
       >
         <span
-          className={`bg-white/95 px-3 py-2 shadow-sm ${
-            isCbtopAppearance
-              ? "rounded-full text-[#182334]"
-              : "text-[#9b7a36]"
+          className={`rounded-full bg-white/95 px-3 py-[6px] leading-none shadow-sm ${
+            isCbtopAppearance ? "text-[#182334]" : "text-[#9b7a36]"
           }`}
         >
           {market}
         </span>
         {recommended && (
           <span
-            className={`bg-[#d6b66f] px-3 py-2 text-[#182334] shadow-sm ${
-              isCbtopAppearance ? "rounded-full" : ""
-            }`}
+            className="rounded-full bg-[#d6b66f] px-3 py-[6px] leading-none text-[#182334] shadow-sm"
           >
             {isEn ? "Recommended" : "Rekomendowana"}
           </span>
@@ -257,9 +253,7 @@ export default function ResultsSlider({
         {offPlan && (
           <span
             title={isEn ? "Sold off-plan – before construction is completed" : "Sprzedaż off-plan – przed zakończeniem budowy"}
-            className={`bg-[#182334] px-3 py-2 text-white shadow-sm ${
-              isCbtopAppearance ? "rounded-full" : ""
-            }`}
+            className="rounded-full bg-[#182334] px-3 py-[6px] leading-none text-white shadow-sm"
           >
             Off-plan
           </span>

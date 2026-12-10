@@ -189,9 +189,15 @@ export default function PropertyCard({
 
     return (
       <article
-        className={`${HomeMontserratSans.className} group flex h-full flex-col overflow-hidden rounded-[16px] border border-[#e2d8ca] bg-white shadow-[0_10px_35px_rgba(24,35,52,0.07)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_60px_rgba(24,35,52,0.14)]`}
+        className={`${HomeMontserratSans.className} group relative flex h-full flex-col rounded-[16px] border border-[#e2d8ca] bg-white shadow-[0_10px_35px_rgba(24,35,52,0.07)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_22px_60px_rgba(24,35,52,0.14)]`}
       >
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#dcd5ca]">
+        {/* „Rekomendowana” na styku zdjęcia: prawy górny róg, do połowy wysunięta ponad kartę. */}
+        {property?.onesta_featured === true ? (
+          <span className="pointer-events-none absolute -top-[11px] right-4 z-20 rounded-full bg-[#d6b66f] px-3 py-[6px] text-[9px] font-bold uppercase leading-none tracking-[0.14em] text-[#182334] shadow-[0_6px_16px_rgba(24,35,52,0.18)]">
+            {isEn ? "Recommended" : "Rekomendowana"}
+          </span>
+        ) : null}
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-t-[15px] bg-[#dcd5ca]">
           <ResultsSlider
             date={property?.updated_at}
             region={locationLabel || property?.province}
@@ -200,7 +206,7 @@ export default function PropertyCard({
             locale={locale}
             images={property?.images}
             market={market}
-            recommended={property?.onesta_featured === true}
+            recommended={false}
             offPlan={property?.off_plan === true}
             deliveryDate={property?.vacantFromDate}
             propertyId={property?.external_id}
