@@ -3545,7 +3545,7 @@ export default function CRMPipelinePage() {
           }
         }
 
-        /* Poziomy pasek przewijania lejka: 8 px, zaokrąglony, bez szarej „belki” toru. */
+        /* Poziomy pasek przewijania lejka: 12 px, zaokrąglony, bez szarej „belki” toru. */
         @supports (-moz-appearance: none) {
           .crmPipelineBoard {
             scrollbar-color: #d3d9e0 transparent;
@@ -3554,7 +3554,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineBoard::-webkit-scrollbar {
-          height: 8px;
+          height: 12px;
         }
 
         .crmPipelineBoard::-webkit-scrollbar-track {
