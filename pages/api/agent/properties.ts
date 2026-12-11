@@ -109,6 +109,16 @@ export default async function handler(
     query = query.order("price", { ascending: true, nullsFirst: false });
   } else if (sort === "price_desc") {
     query = query.order("price", { ascending: false, nullsFirst: false });
+  } else if (sort === "price_asc_sea") {
+    // Najpierw cena rosnąco, przy tej samej cenie – bliżej morza
+    query = query
+      .order("price", { ascending: true, nullsFirst: false })
+      .order("distance_to_sea_m", { ascending: true, nullsFirst: false });
+  } else if (sort === "sea_asc") {
+    // Od najbliżej morza (oferty bez odległości na końcu), przy tej samej odległości – taniej
+    query = query
+      .order("distance_to_sea_m", { ascending: true, nullsFirst: false })
+      .order("price", { ascending: true, nullsFirst: false });
   } else {
     query = query.order("updated_at", { ascending: false, nullsFirst: false });
   }

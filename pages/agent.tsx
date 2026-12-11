@@ -226,6 +226,13 @@ export default function AgentPage() {
     });
   };
 
+  // Sortowanie z belki nad wynikami – działa od razu, bez „Zastosuj filtry”.
+  const changeSort = (sort: string) => {
+    setFilters((current) => ({ ...current, sort }));
+    setAppliedFilters((current) => ({ ...current, sort }));
+    setPage(1);
+  };
+
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPage(1);
@@ -321,7 +328,6 @@ export default function AgentPage() {
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9b7a36]">Baza Onesta</p>
                 <h1 className="mt-2 text-[30px] font-extrabold tracking-[-0.03em] sm:text-[38px]">Wybierz oferty dla klienta</h1>
-                <p className="mt-2 text-[12px] text-slate-500">Dostępnych ofert: {totalCount.toLocaleString("pl-PL")}</p>
               </div>
             </div>
 
@@ -357,9 +363,6 @@ export default function AgentPage() {
                 <select value={filters.bedsMin} onChange={(event) => setFilters((current) => ({ ...current, bedsMin: event.target.value }))} className="agentFilterInput">
                   <option value="">Dowolna liczba sypialni</option><option value="studio">Tylko kawalerki</option><option value="1">Od 1 sypialni</option><option value="2">Od 2 sypialni</option><option value="3">Od 3 sypialni</option><option value="4">Od 4 sypialni</option>
                 </select>
-                <select value={filters.sort} onChange={(event) => setFilters((current) => ({ ...current, sort: event.target.value }))} className="agentFilterInput">
-                  <option value="updated_desc">Najnowsze</option><option value="price_asc">Cena rosnąco</option><option value="price_desc">Cena malejąco</option>
-                </select>
                 <input type="number" min="0" value={filters.priceMin} onChange={(event) => setFilters((current) => ({ ...current, priceMin: event.target.value }))} placeholder="Cena od €" className="agentFilterInput" />
                 <input type="number" min="0" value={filters.priceMax} onChange={(event) => setFilters((current) => ({ ...current, priceMax: event.target.value }))} placeholder="Cena do €" className="agentFilterInput" />
               </div>
@@ -371,6 +374,23 @@ export default function AgentPage() {
                 </div>
               </div>
             </form>
+
+            {/* Belka między filtrami a wynikami: liczba ofert po lewej, sortowanie po prawej. */}
+            <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#e4dacb] bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-[13px] text-slate-600">
+                Dostępnych ofert: <strong className="text-[16px] font-extrabold text-[#182334]">{totalCount.toLocaleString("pl-PL")}</strong>
+              </p>
+              <label className="flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7b6844]">
+                Sortuj
+                <select value={appliedFilters.sort} onChange={(event) => changeSort(event.target.value)} className="agentFilterInput min-w-[260px] normal-case tracking-normal" aria-label="Sortowanie ofert">
+                  <option value="updated_desc">Najnowsze</option>
+                  <option value="price_desc">Od najwyższej ceny</option>
+                  <option value="price_asc">Od najniższej ceny</option>
+                  <option value="price_asc_sea">Od najniższej ceny, potem najbliżej morza</option>
+                  <option value="sea_asc">Od najbliżej morza</option>
+                </select>
+              </label>
+            </div>
 
             {errorMessage ? <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700">{errorMessage}</div> : null}
 
