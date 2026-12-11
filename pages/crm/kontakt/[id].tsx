@@ -1235,29 +1235,34 @@ export default function CRMContactCardPage() {
                           </svg>
                         </span>
                         <div className="crmComposerWhen">
-                          <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
-                          <CrmQuickTimes value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
-                          <input
-                            aria-label="Data"
-                            type="date"
-                            value={form.dueDate}
-                            onChange={(event) => setForm({ ...form, dueDate: event.target.value })}
-                          />
-                          <input
-                            aria-label="Godzina"
-                            disabled={!form.dueTime}
-                            type="time"
-                            value={form.dueTime}
-                            onChange={(event) => setForm({ ...form, dueTime: event.target.value })}
-                          />
-                          <label className="crmNoTime">
+                          {/* Data: Dzisiaj / Jutro / Pojutrze + kalendarz | Godzina: 12 / 15 / 17 + pole godziny */}
+                          <div className="crmWhenGroup">
+                            <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
                             <input
-                              checked={!form.dueTime}
-                              type="checkbox"
-                              onChange={(event) => setForm({ ...form, dueTime: event.target.checked ? "" : crmNowTime() })}
+                              aria-label="Data"
+                              type="date"
+                              value={form.dueDate}
+                              onChange={(event) => setForm({ ...form, dueDate: event.target.value })}
                             />
-                            Bez godziny
-                          </label>
+                          </div>
+                          <div className="crmWhenGroup crmWhenTime">
+                            <CrmQuickTimes value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
+                            <input
+                              aria-label="Godzina"
+                              disabled={!form.dueTime}
+                              type="time"
+                              value={form.dueTime}
+                              onChange={(event) => setForm({ ...form, dueTime: event.target.value })}
+                            />
+                            <label className="crmNoTime">
+                              <input
+                                checked={!form.dueTime}
+                                type="checkbox"
+                                onChange={(event) => setForm({ ...form, dueTime: event.target.checked ? "" : crmNowTime() })}
+                              />
+                              Bez godziny
+                            </label>
+                          </div>
                         </div>
                       </div>
                       <div className="crmComposerRow">
@@ -1710,37 +1715,41 @@ export default function CRMContactCardPage() {
                   </svg>
                 </span>
                 <div className="crmComposerWhen">
-                  <CrmQuickDates
-                    value={activityEditForm.dueDate}
-                    onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
-                  />
-                  <CrmQuickTimes
-                    value={activityEditForm.dueTime}
-                    onChange={(dueTime) => setActivityEditForm({ ...activityEditForm, dueTime })}
-                  />
-                  <input
-                    aria-label="Data"
-                    type="date"
-                    value={activityEditForm.dueDate}
-                    onChange={(event) => setActivityEditForm({ ...activityEditForm, dueDate: event.target.value })}
-                  />
-                  <input
-                    aria-label="Godzina"
-                    disabled={!activityEditForm.dueTime}
-                    type="time"
-                    value={activityEditForm.dueTime}
-                    onChange={(event) => setActivityEditForm({ ...activityEditForm, dueTime: event.target.value })}
-                  />
-                  <label className="crmNoTime">
-                    <input
-                      checked={!activityEditForm.dueTime}
-                      type="checkbox"
-                      onChange={(event) =>
-                        setActivityEditForm({ ...activityEditForm, dueTime: event.target.checked ? "" : crmNowTime() })
-                      }
+                  <div className="crmWhenGroup">
+                    <CrmQuickDates
+                      value={activityEditForm.dueDate}
+                      onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
                     />
-                    Bez godziny
-                  </label>
+                    <input
+                      aria-label="Data"
+                      type="date"
+                      value={activityEditForm.dueDate}
+                      onChange={(event) => setActivityEditForm({ ...activityEditForm, dueDate: event.target.value })}
+                    />
+                  </div>
+                  <div className="crmWhenGroup crmWhenTime">
+                    <CrmQuickTimes
+                      value={activityEditForm.dueTime}
+                      onChange={(dueTime) => setActivityEditForm({ ...activityEditForm, dueTime })}
+                    />
+                    <input
+                      aria-label="Godzina"
+                      disabled={!activityEditForm.dueTime}
+                      type="time"
+                      value={activityEditForm.dueTime}
+                      onChange={(event) => setActivityEditForm({ ...activityEditForm, dueTime: event.target.value })}
+                    />
+                    <label className="crmNoTime">
+                      <input
+                        checked={!activityEditForm.dueTime}
+                        type="checkbox"
+                        onChange={(event) =>
+                          setActivityEditForm({ ...activityEditForm, dueTime: event.target.checked ? "" : crmNowTime() })
+                        }
+                      />
+                      Bez godziny
+                    </label>
+                  </div>
                 </div>
               </div>
               <div className="crmComposerRow">
@@ -2427,6 +2436,18 @@ export default function CRMContactCardPage() {
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
+        }
+        .crmWhenGroup {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        /* Pionowa kreska oddziela wybór dnia od wyboru godziny */
+        .crmWhenTime {
+          border-left: 1px solid #d5d9de;
+          margin-left: 6px;
+          padding-left: 14px;
         }
         .crmComposerWhen input[type="date"] {
           min-width: 160px;

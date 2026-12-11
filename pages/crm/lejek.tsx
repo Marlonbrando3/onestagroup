@@ -2063,45 +2063,49 @@ export default function CRMPipelinePage() {
                     setActivityForm({ ...activityForm, title: event.target.value })
                   }
                 />
-                <div className="crmPipelineQuickWhen">
-                  <CrmQuickDates
-                    accent="#216e63"
-                    value={activityForm.dueDate}
-                    onChange={(dueDate) => setActivityForm({ ...activityForm, dueDate })}
-                  />
-                  <CrmQuickTimes
-                    accent="#216e63"
-                    value={activityForm.dueTime}
-                    onChange={(dueTime) => setActivityForm({ ...activityForm, dueTime })}
-                  />
-                </div>
-                <div className="crmPipelineActivityDate">
-                  <input
-                    type="date"
-                    value={activityForm.dueDate}
-                    onChange={(event) =>
-                      setActivityForm({ ...activityForm, dueDate: event.target.value })
-                    }
-                  />
-                  <input
-                    aria-label="Godzina"
-                    disabled={!activityForm.dueTime}
-                    type="time"
-                    value={activityForm.dueTime}
-                    onChange={(event) =>
-                      setActivityForm({ ...activityForm, dueTime: event.target.value })
-                    }
-                  />
-                  <label className="crmPipelineNoTime">
+                {/* Dzień: Dzisiaj / Jutro / Pojutrze + kalendarz | (kreska) | Godzina: 12 / 15 / 17 + pole godziny */}
+                <div className="crmPipelineWhen">
+                  <div className="crmPipelineWhenRow">
+                    <CrmQuickDates
+                      accent="#216e63"
+                      value={activityForm.dueDate}
+                      onChange={(dueDate) => setActivityForm({ ...activityForm, dueDate })}
+                    />
                     <input
-                      checked={!activityForm.dueTime}
-                      type="checkbox"
+                      aria-label="Data"
+                      type="date"
+                      value={activityForm.dueDate}
                       onChange={(event) =>
-                        setActivityForm({ ...activityForm, dueTime: event.target.checked ? "" : crmNowTime() })
+                        setActivityForm({ ...activityForm, dueDate: event.target.value })
                       }
                     />
-                    Bez godziny
-                  </label>
+                  </div>
+                  <div className="crmPipelineWhenRow crmPipelineWhenTime">
+                    <CrmQuickTimes
+                      accent="#216e63"
+                      value={activityForm.dueTime}
+                      onChange={(dueTime) => setActivityForm({ ...activityForm, dueTime })}
+                    />
+                    <input
+                      aria-label="Godzina"
+                      disabled={!activityForm.dueTime}
+                      type="time"
+                      value={activityForm.dueTime}
+                      onChange={(event) =>
+                        setActivityForm({ ...activityForm, dueTime: event.target.value })
+                      }
+                    />
+                    <label className="crmPipelineNoTime">
+                      <input
+                        checked={!activityForm.dueTime}
+                        type="checkbox"
+                        onChange={(event) =>
+                          setActivityForm({ ...activityForm, dueTime: event.target.checked ? "" : crmNowTime() })
+                        }
+                      />
+                      Bez godziny
+                    </label>
+                  </div>
                 </div>
                 <textarea
                   placeholder="Notatka, opis, ustalenia..."
@@ -2515,10 +2519,32 @@ export default function CRMPipelinePage() {
           margin-left: 0 !important;
         }
 
-        .crmPipelineQuickWhen {
+        .crmPipelineWhen {
+          display: grid;
+          gap: 10px;
+        }
+
+        .crmPipelineWhenRow {
+          align-items: center;
           display: flex;
           flex-wrap: wrap;
-          gap: 6px 14px;
+          gap: 8px;
+        }
+
+        .crmPipelineWhenRow input[type="date"],
+        .crmPipelineWhenRow input[type="time"] {
+          flex: 1 1 120px;
+          min-width: 0;
+        }
+
+        .crmPipelineWhenRow input[type="time"]:disabled {
+          color: #a0a6ad;
+        }
+
+        /* Kreska oddziela wybór dnia od wyboru godziny */
+        .crmPipelineWhenTime {
+          border-top: 1px solid #e1e5ea;
+          padding-top: 10px;
         }
 
         .crmStagnationToggle {
