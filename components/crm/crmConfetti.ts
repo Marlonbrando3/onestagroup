@@ -198,11 +198,19 @@ export function crmRocket() {
   requestAnimationFrame(tick);
 }
 
+const CELEBRATION_ROCKET_ONLY = true;
+
 // Świętowanie wykonanego zadania – za każdym razem losowo JEDEN efekt:
 // konfetti z miejsca kliknięcia, 3–4 fajerwerki na ekranie albo rakieta z rogu.
 export function crmCelebrate(x: number, y: number) {
   if (typeof window === "undefined") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  // Na razie aktywna tylko rakieta. Konfetti i fajerwerki zostają w kodzie – aby je włączyć z powrotem,
+  // ustaw CELEBRATION_ROCKET_ONLY = false (wtedy losowo jeden z trzech efektów).
+  if (CELEBRATION_ROCKET_ONLY) {
+    crmRocket();
+    return;
+  }
   const pick = Math.floor(Math.random() * 3);
   if (pick === 0) {
     crmConfetti(x, y);
