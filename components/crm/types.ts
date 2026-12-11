@@ -49,6 +49,11 @@ export type CrmContact = {
   leadAssignedAt?: string | null;
   leadAssignedBy?: string | null;
   leadAssignedTo?: string | null;
+  // Wiersz listy „Nowe leady” dla ponownego zgłoszenia (dubla) – automatycznie u obecnego właściciela.
+  duplicateLead?: boolean;
+  duplicateLeadId?: string;
+  duplicateOfName?: string;
+  duplicateWaiting?: boolean;
 };
 
 export type CrmFlag = {

@@ -304,8 +304,59 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    return res.status(200).json({
-      contacts: rows.map((row) => ({
+    // Ponowne zgłoszenia (dublujące się leady z Facebooka): klient był już w czyimś lejku,
+    // więc lead trafił automatycznie do obecnego właściciela – na liście „Nowe leady” też musi być widać,
+    // żeby liczył się do kolejki przypisań.
+    const duplicateRows: any[] = [];
+    if (inbox) {
+      const { data: dupLeads } = await supabaseServer
+        .from("lm_leads")
+        .select("id,created_at,name,phone,email,form_name,campaign_name,form_answers,crm_contact_id,source")
+        .eq("duplicate_of_existing", true)
+        .not("crm_contact_id", "is", null)
+        .neq("source", "diagnostic")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      const dupContactIds = Array.from(new Set((dupLeads || []).map((lead: any) => lead.crm_contact_id)));
+      if (dupContactIds.length) {
+        const { data: dupContacts } = await supabaseServer.from(tableName).select("*").in("id", dupContactIds);
+        const contactById = new Map((dupContacts || []).map((row: any) => [row.id, row]));
+        (dupLeads || []).forEach((lead: any) => {
+          const contact = contactById.get(lead.crm_contact_id);
+          if (!contact) return;
+          const answers = Array.isArray(lead.form_answers)
+            ? lead.form_answers.map((answer: any) => `${answer.label}: ${(answer.values || []).join(", ")}`).join("\n")
+            : "";
+          const received = new Date(lead.created_at).toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric" });
+          const note = [
+            `Ponowne zgłoszenie z Facebooka (${received})`,
+            lead.form_name ? `Formularz: ${lead.form_name}` : "",
+            lead.campaign_name ? `Kampania: ${lead.campaign_name}` : "",
+            answers,
+          ].filter(Boolean).join("\n");
+          const waiting = Boolean(contact.lead_inbox);
+          duplicateRows.push({
+            ...mapContact(contact),
+            name: lead.name || contact.name,
+            phone: lead.phone || contact.phone || "",
+            email: lead.email || contact.email || "",
+            note,
+            source: "Facebook Lead Ads",
+            leadInbox: false,
+            leadInboxAt: lead.created_at,
+            leadAssignedAt: waiting ? null : lead.created_at,
+            leadAssignedBy: null,
+            leadAssignedTo: waiting ? null : contact.pipeline_owner || null,
+            duplicateLead: true,
+            duplicateLeadId: lead.id,
+            duplicateOfName: contact.name || "",
+            duplicateWaiting: waiting,
+          });
+        });
+      }
+    }
+
+    const mappedContacts = rows.map((row) => ({
         ...mapContact(row),
         hasHistory: withHistory.has(row.id),
         transferredAt: row.transferred_at && !transferHandled.has(row.id) ? row.transferred_at : null,
@@ -313,8 +364,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         lastPresentationEventAt: lastPresentationEvent.get(row.id) || null,
         presentationSeenAt: row.presentation_seen_at || null,
         presentationUnopenedSince: unopenedSince.get(row.id) || null,
-      })),
-    });
+      }));
+    const contacts = duplicateRows.length
+      ? [...mappedContacts, ...duplicateRows].sort(
+          (a: any, b: any) => Date.parse(b.leadInboxAt || b.createdAt || "") - Date.parse(a.leadInboxAt || a.createdAt || ""),
+        )
+      : mappedContacts;
+    return res.status(200).json({ contacts });
   }
 
   if (req.method === "POST") {

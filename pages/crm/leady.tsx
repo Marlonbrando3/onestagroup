@@ -113,7 +113,7 @@ export default function CrmLeadsPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nie udało się przypisać leada.");
       // Wiersz zostaje na liście jako informacja „dodano do lejka …”.
-      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id ? { ...item, ...result.contact } : item));
+      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id && !item.duplicateLead ? { ...item, ...result.contact } : item));
       setLeads(leadsCache);
       window.dispatchEvent(new Event("crm-leads-changed"));
     } catch (assignError: any) {
@@ -213,10 +213,12 @@ export default function CrmLeadsPage() {
                 : filtered.map((lead) => {
                     const received = formatReceived(lead.leadInboxAt || lead.createdAt);
                     const inquiry = inquiryText(lead.note);
-                    const expanded = expandedId === lead.id;
+                    const rowKey = lead.duplicateLeadId || lead.id;
+                    const expanded = expandedId === rowKey;
                     return (
-                      <tr className={lead.leadInbox ? "pending" : "assigned"} key={lead.id}>
+                      <tr className={lead.duplicateLead ? "assigned duplicate" : lead.leadInbox ? "pending" : "assigned"} key={rowKey}>
                         <td className="dateCell">
+                          {lead.duplicateLead ? <span className="dupBadge">🔁 Dubel</span> : null}
                           <strong>{received.date}</strong>
                           <small>{received.ago}</small>
                         </td>
@@ -238,7 +240,7 @@ export default function CrmLeadsPage() {
                               className={`inquiry ${expanded ? "expanded" : ""}`}
                               title={expanded ? "Zwiń" : "Rozwiń całą treść"}
                               type="button"
-                              onClick={() => setExpandedId(expanded ? "" : lead.id)}
+                              onClick={() => setExpandedId(expanded ? "" : rowKey)}
                             >
                               {expanded ? lead.note : inquiry}
                             </button>
@@ -247,7 +249,22 @@ export default function CrmLeadsPage() {
                           )}
                         </td>
                         <td className="actionCell">
-                          {lead.leadInbox ? (
+                          {lead.duplicateLead ? (
+                            <div className="assignedInfo duplicateInfo">
+                              {lead.duplicateWaiting ? (
+                                <strong>↻ Ponowne zgłoszenie – kontakt czeka na przypisanie</strong>
+                              ) : (
+                                <strong>
+                                  ↻ Automatycznie przypisano: {getCrmUser(lead.leadAssignedTo)?.label || lead.leadAssignedTo || "—"}
+                                </strong>
+                              )}
+                              <small>
+                                {lead.duplicateWaiting
+                                  ? "Klient jest już na liście do przypisania"
+                                  : `Obecny właściciel klienta · karta: ${lead.duplicateOfName || lead.name}`}
+                              </small>
+                            </div>
+                          ) : lead.leadInbox ? (
                             <div className="assignRow">
                               <select
                                 aria-label="Do czyjego lejka"
@@ -432,6 +449,32 @@ export default function CrmLeadsPage() {
         .leadsTable tbody tr.assigned .nameCell :global(a),
         .leadsTable tbody tr.assigned .dateCell strong {
           color: #5b6370;
+        }
+        .leadsTable tbody tr.duplicate td {
+          background: #fff8db;
+        }
+        .leadsTable tbody tr.duplicate td:first-child {
+          box-shadow: inset 3px 0 0 #f0b429;
+        }
+        .leadsTable tbody tr.duplicate:hover td {
+          background: #fff2c2;
+        }
+        .dupBadge {
+          align-self: flex-start;
+          background: #f7c948;
+          border-radius: 999px;
+          color: #5c4200;
+          display: inline-block;
+          font-size: 10.5px;
+          font-weight: 800;
+          letter-spacing: 0.02em;
+          margin-bottom: 4px;
+          padding: 2px 8px;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .duplicateInfo strong {
+          color: #8a5a00;
         }
         .leadsTable tbody tr.pending td:first-child {
           box-shadow: inset 3px 0 0 #3c61c4;

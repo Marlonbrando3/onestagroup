@@ -185,11 +185,31 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
   if (inInbox) {
     const { data: lastAssigned } = await supabaseServer
       .from("crm_contacts")
-      .select("lead_assigned_to,pipeline_owner")
+      .select("lead_assigned_to,pipeline_owner,lead_assigned_at")
       .not("lead_assigned_at", "is", null)
       .order("lead_assigned_at", { ascending: false })
       .limit(1);
-    const lastEmail = lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
+    let lastEmail = lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
+    // Ponowne zgłoszenie (dubel) też liczy się jako przypisany lead – automatycznie u obecnego właściciela.
+    const { data: lastDuplicate } = await supabaseServer
+      .from("lm_leads")
+      .select("created_at,crm_contact_id")
+      .eq("duplicate_of_existing", true)
+      .not("crm_contact_id", "is", null)
+      .neq("source", "diagnostic")
+      .neq("id", leadId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    const duplicate = lastDuplicate?.[0];
+    const lastAssignedAt = (lastAssigned?.[0] as any)?.lead_assigned_at;
+    if (duplicate && (!lastAssignedAt || Date.parse(duplicate.created_at) > Date.parse(lastAssignedAt))) {
+      const { data: dupContact } = await supabaseServer
+        .from("crm_contacts")
+        .select("pipeline_owner,lead_inbox")
+        .eq("id", duplicate.crm_contact_id)
+        .maybeSingle();
+      if (dupContact && !dupContact.lead_inbox && dupContact.pipeline_owner) lastEmail = dupContact.pipeline_owner;
+    }
     const lastLabel = lastEmail ? crmUsers.find((user) => user.email === lastEmail)?.label || lastEmail : "";
     lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}` : "Ostatni lead przypisano: jeszcze nikomu";
   }
