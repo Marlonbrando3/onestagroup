@@ -271,8 +271,23 @@ export function crmThumbsUp() {
   ).onfinish = () => layer.remove();
 }
 
-// Aktywne efekty po wykonaniu zadania (losowo jeden). Konfetti, fajerwerki i rakieta są w kodzie, ale wyłączone.
+// 3–4 fajerwerki odpalane po kolei w górnej części ekranu.
+export function crmFireworksShow() {
+  if (typeof window === "undefined") return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const count = 3 + Math.round(Math.random());
+  for (let i = 0; i < count; i += 1) {
+    const fx = w * (0.15 + (0.7 * (i + Math.random() * 0.6)) / count);
+    const fy = h * (0.18 + Math.random() * 0.35);
+    crmFirework(fx, fy, i * 260 + Math.random() * 120);
+  }
+}
+
+// Aktywne efekty po wykonaniu zadania (losowo jeden). Rakieta jest w kodzie, ale wyłączona.
 const ACTIVE_CELEBRATIONS: Array<(x: number, y: number) => void> = [
+  (x, y) => crmConfetti(x, y),
+  () => crmFireworksShow(),
   () => crmFloatingEmojis("👏"),
   () => crmFloatingEmojis("😍"),
   () => crmThumbsUp(),
