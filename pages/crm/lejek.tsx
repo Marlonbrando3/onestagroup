@@ -1,4 +1,5 @@
 import { CrmQuickDates, CrmQuickTimes } from "@/components/crm/CrmQuickDates";
+import { crmConfetti } from "@/components/crm/crmConfetti";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -1862,6 +1863,11 @@ export default function CRMPipelinePage() {
                                               onClick={(event) => {
                                                 event.preventDefault();
                                                 event.stopPropagation();
+                                                // Fanfary z kółka przy odhaczeniu zadania
+                                                if (item.status !== "done") {
+                                                  const box = event.currentTarget.getBoundingClientRect();
+                                                  crmConfetti(box.left + box.width / 2, box.top + box.height / 2);
+                                                }
                                                 toggleActivityStatus(item);
                                               }}
                                             />
@@ -1969,7 +1975,11 @@ export default function CRMPipelinePage() {
                           className={`crmTaskPopoverCheck ${tone}`}
                           title="Oznacz jako wykonane"
                           type="button"
-                          onClick={() => completeDailyTask(task)}
+                          onClick={(event) => {
+                            const box = event.currentTarget.getBoundingClientRect();
+                            crmConfetti(box.left + box.width / 2, box.top + box.height / 2);
+                            completeDailyTask(task);
+                          }}
                         />
                         <span className="crmTaskPopoverType" aria-hidden="true">
                           {activityTypeGlyph(task.type)}
