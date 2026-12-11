@@ -2073,9 +2073,10 @@ export default function CRMPipelinePage() {
                     setActivityForm({ ...activityForm, title: event.target.value })
                   }
                 />
-                {/* Dzień: Dzisiaj / Jutro / Pojutrze + kalendarz | (kreska) | Godzina: 12 / 15 / 17 + pole godziny */}
+                {/* Wiersz z ikoną kalendarza: Dzisiaj / Jutro / Pojutrze + data; niżej z ikoną zegara: 12 / 15 / 17 + godzina */}
                 <div className="crmPipelineWhen">
                   <div className="crmPipelineWhenRow">
+                    <span title="Data"><svg aria-hidden="true" className="crmPipelineWhenIcon" fill="none" height="17" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="17"><rect height="16" rx="2" width="18" x="3" y="5" /><path d="M3 10h18M8 3v4M16 3v4" /></svg></span>
                     <CrmQuickDates
                       accent="#216e63"
                       value={activityForm.dueDate}
@@ -2090,7 +2091,8 @@ export default function CRMPipelinePage() {
                       }
                     />
                   </div>
-                  <div className="crmPipelineWhenRow crmPipelineWhenTime">
+                  <div className="crmPipelineWhenRow">
+                    <span title="Godzina"><svg aria-hidden="true" className="crmPipelineWhenIcon" fill="none" height="17" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="17"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
                     <CrmQuickTimes
                       accent="#216e63"
                       value={activityForm.dueTime}
@@ -2558,10 +2560,11 @@ export default function CRMPipelinePage() {
           color: #a0a6ad;
         }
 
-        /* Kreska oddziela wybór dnia od wyboru godziny */
-        .crmPipelineWhenTime {
-          border-top: 1px solid #e1e5ea;
-          padding-top: 10px;
+        .crmPipelineWhenRow > span {
+          color: #6b7280;
+          display: inline-flex;
+          flex-shrink: 0;
+          width: 20px;
         }
 
         .crmStagnationToggle {
