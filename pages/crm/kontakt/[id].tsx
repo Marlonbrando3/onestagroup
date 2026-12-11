@@ -26,7 +26,7 @@ import CrmConsentPanel from "@/components/crm/CrmConsentPanel";
 import CrmDataSharesPanel from "@/components/crm/CrmDataSharesPanel";
 import { CrmFlagPicker, CrmRegisteredBadge } from "@/components/crm/CrmFlags";
 import CrmContactMover from "@/components/crm/CrmContactMover";
-import { crmConfetti } from "@/components/crm/crmConfetti";
+import { crmCelebrate } from "@/components/crm/crmConfetti";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 const today = new Date().toISOString().slice(0, 10);
@@ -1353,7 +1353,7 @@ export default function CRMContactCardPage() {
                               onClick={(event) => {
                                 // Fanfary z miejsca kliknięcia (środek kółka), potem przewinięcie do nowej aktywności
                                 const box = event.currentTarget.getBoundingClientRect();
-                                crmConfetti(box.left + box.width / 2, box.top + box.height / 2);
+                                crmCelebrate(box.left + box.width / 2, box.top + box.height / 2);
                                 completeActivityAndPlanNext(activity.id);
                               }}
                             />

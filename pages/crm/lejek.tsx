@@ -1,5 +1,5 @@
 import { CrmQuickDates, CrmQuickTimes } from "@/components/crm/CrmQuickDates";
-import { crmConfetti } from "@/components/crm/crmConfetti";
+import { crmCelebrate } from "@/components/crm/crmConfetti";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -1866,7 +1866,7 @@ export default function CRMPipelinePage() {
                                                 // Fanfary z kółka przy odhaczeniu zadania
                                                 if (item.status !== "done") {
                                                   const box = event.currentTarget.getBoundingClientRect();
-                                                  crmConfetti(box.left + box.width / 2, box.top + box.height / 2);
+                                                  crmCelebrate(box.left + box.width / 2, box.top + box.height / 2);
                                                 }
                                                 toggleActivityStatus(item);
                                               }}
@@ -1977,7 +1977,7 @@ export default function CRMPipelinePage() {
                           type="button"
                           onClick={(event) => {
                             const box = event.currentTarget.getBoundingClientRect();
-                            crmConfetti(box.left + box.width / 2, box.top + box.height / 2);
+                            crmCelebrate(box.left + box.width / 2, box.top + box.height / 2);
                             completeDailyTask(task);
                           }}
                         />
