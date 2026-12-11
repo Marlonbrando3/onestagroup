@@ -1237,7 +1237,7 @@ export default function CRMContactCardPage() {
                         <div className="crmComposerWhen">
                           {/* Data: Dzisiaj / Jutro / Pojutrze + kalendarz | Godzina: 12 / 15 / 17 + pole godziny */}
                           <div className="crmWhenGroup">
-                            <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
+                            <CrmQuickDates compact value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
                             <input
                               aria-label="Data"
                               type="date"
@@ -1246,7 +1246,7 @@ export default function CRMContactCardPage() {
                             />
                           </div>
                           <div className="crmWhenGroup crmWhenTime">
-                            <CrmQuickTimes value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
+                            <CrmQuickTimes compact value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
                             <input
                               aria-label="Godzina"
                               disabled={!form.dueTime}
@@ -1717,6 +1717,7 @@ export default function CRMContactCardPage() {
                 <div className="crmComposerWhen">
                   <div className="crmWhenGroup">
                     <CrmQuickDates
+                      compact
                       value={activityEditForm.dueDate}
                       onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
                     />
@@ -1729,6 +1730,7 @@ export default function CRMContactCardPage() {
                   </div>
                   <div className="crmWhenGroup crmWhenTime">
                     <CrmQuickTimes
+                      compact
                       value={activityEditForm.dueTime}
                       onChange={(dueTime) => setActivityEditForm({ ...activityEditForm, dueTime })}
                     />
@@ -2431,29 +2433,32 @@ export default function CRMContactCardPage() {
           box-shadow: 0 0 0 1px #2f9e62;
           color: #1f7a48;
         }
+        /* Termin w jednej linii: dzień | godzina (bez zawijania) */
         .crmComposerWhen {
           align-items: center;
           display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
+          flex-wrap: nowrap;
+          gap: 6px;
         }
         .crmWhenGroup {
           align-items: center;
           display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
+          flex-wrap: nowrap;
+          gap: 5px;
         }
         /* Pionowa kreska oddziela wybór dnia od wyboru godziny */
         .crmWhenTime {
           border-left: 1px solid #d5d9de;
-          margin-left: 6px;
-          padding-left: 14px;
+          margin-left: 4px;
+          padding-left: 10px;
         }
         .crmComposerWhen input[type="date"] {
-          min-width: 160px;
+          padding-inline: 8px;
+          width: 128px;
         }
         .crmComposerWhen input[type="time"] {
-          min-width: 110px;
+          padding-inline: 8px;
+          width: 82px;
         }
         .crmComposerWhen input[type="time"]:disabled {
           background: #f4f6f8;
@@ -3094,7 +3099,7 @@ export default function CRMContactCardPage() {
           max-height: calc(100vh - 48px);
           overflow: auto;
           padding: 16px;
-          width: min(760px, 100%);
+          width: min(820px, 100%);
         }
         .crmActivityModal header {
           align-items: start;

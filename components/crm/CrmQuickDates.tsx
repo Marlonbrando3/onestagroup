@@ -18,13 +18,15 @@ export function CrmQuickDates({
   value,
   onChange,
   accent = "#3c61c4",
+  compact = false,
 }: {
   value: string;
   onChange: (date: string) => void;
   accent?: string;
+  compact?: boolean;
 }) {
   return (
-    <div className="crmQuickDates" role="group" aria-label="Szybki wybór daty">
+    <div className={`crmQuickDates ${compact ? "compact" : ""}`} role="group" aria-label="Szybki wybór daty">
       {QUICK_DATES.map((item) => {
         const date = crmDateInDays(item.days);
         const active = value === date;
@@ -45,6 +47,14 @@ export function CrmQuickDates({
           display: inline-flex;
           flex-wrap: wrap;
           gap: 6px;
+        }
+        .compact {
+          flex-wrap: nowrap;
+          gap: 5px;
+        }
+        .compact button {
+          font-size: 12px;
+          padding: 6px 8px;
         }
         button {
           background: #ffffff;
@@ -81,13 +91,15 @@ export function CrmQuickTimes({
   value,
   onChange,
   accent = "#3c61c4",
+  compact = false,
 }: {
   value: string;
   onChange: (time: string) => void;
   accent?: string;
+  compact?: boolean;
 }) {
   return (
-    <div className="crmQuickTimes" role="group" aria-label="Szybki wybór godziny">
+    <div className={`crmQuickTimes ${compact ? "compact" : ""}`} role="group" aria-label="Szybki wybór godziny">
       {QUICK_TIMES.map((time) => {
         const active = (value || "").slice(0, 5) === time;
         return (
@@ -101,6 +113,14 @@ export function CrmQuickTimes({
           display: inline-flex;
           flex-wrap: wrap;
           gap: 6px;
+        }
+        .compact {
+          flex-wrap: nowrap;
+          gap: 5px;
+        }
+        .compact button {
+          font-size: 12px;
+          padding: 6px 8px;
         }
         button {
           background: #ffffff;
