@@ -102,7 +102,7 @@ export function CrmRegisteredBadge({ size = 16, title = "Zarejestrowany u partne
       style={{ flexShrink: 0, display: "inline-block", verticalAlign: "-0.15em" }}
     >
       <title>{title}</title>
-      <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#9333ea" />
+      <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" fill="#a67cf0" />
       <path d="m8.5 12.2 2.4 2.4 4.6-4.9" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -503,14 +503,14 @@ export function CrmFlagPicker({
           width: 15px;
         }
         .crmPartnerToggle.on {
-          background: #9333ea;
-          border-color: #9333ea;
+          background: #a67cf0;
+          border-color: #a67cf0;
           color: #ffffff;
         }
         .crmPartnerToggle.on .crmPartnerBox {
           background: #ffffff;
           border-color: #ffffff;
-          color: #9333ea;
+          color: #a67cf0;
         }
         .crmPotentialToggle.on {
           background: #e6f6ec;
