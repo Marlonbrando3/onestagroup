@@ -1228,7 +1228,7 @@ export default function CRMContactCardPage() {
                           ))}
                         </div>
                       </div>
-                      <div className="crmComposerRow">
+                      <div className="crmComposerRow crmWhenStart">
                         <span className="crmComposerRowIcon" title="Data">
                           <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18">
                             <rect height="16" rx="2" width="18" x="3" y="5" />
@@ -1237,7 +1237,7 @@ export default function CRMContactCardPage() {
                         </span>
                         <div className="crmComposerWhen">
                           <div className="crmWhenGroup">
-                            <CrmQuickDates compact value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
+                            <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
                             <input
                               aria-label="Data"
                               type="date"
@@ -1256,7 +1256,7 @@ export default function CRMContactCardPage() {
                         </span>
                         <div className="crmComposerWhen">
                           <div className="crmWhenGroup">
-                            <CrmQuickTimes compact value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
+                            <CrmQuickTimes value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
                             <input
                               aria-label="Godzina"
                               disabled={!form.dueTime}
@@ -1722,7 +1722,7 @@ export default function CRMContactCardPage() {
                   ))}
                 </div>
               </div>
-              <div className="crmComposerRow">
+              <div className="crmComposerRow crmWhenStart">
                 <span className="crmComposerRowIcon" title="Data">
                   <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18">
                     <rect height="16" rx="2" width="18" x="3" y="5" />
@@ -1732,7 +1732,6 @@ export default function CRMContactCardPage() {
                 <div className="crmComposerWhen">
                   <div className="crmWhenGroup">
                     <CrmQuickDates
-                      compact
                       value={activityEditForm.dueDate}
                       onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
                     />
@@ -1755,7 +1754,6 @@ export default function CRMContactCardPage() {
                 <div className="crmComposerWhen">
                   <div className="crmWhenGroup">
                     <CrmQuickTimes
-                      compact
                       value={activityEditForm.dueTime}
                       onChange={(dueTime) => setActivityEditForm({ ...activityEditForm, dueTime })}
                     />
@@ -2381,6 +2379,12 @@ export default function CRMContactCardPage() {
           display: grid;
           gap: 10px;
           grid-template-columns: 22px minmax(0, 1fr);
+        }
+        /* Oddzielenie typu zadania od terminu: cienka linia i trochę oddechu */
+        .crmWhenStart {
+          border-top: 1px solid #eceef1;
+          margin-top: 4px;
+          padding-top: 12px;
         }
         .crmComposerRowIcon {
           align-items: center;

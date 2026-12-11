@@ -66,7 +66,8 @@ export function CrmQuickDates({
           font-size: 13px;
           font-weight: 600;
           line-height: 1.2;
-          padding: 7px 11px;
+          min-height: 35px;
+          padding: 8px 12px;
           white-space: nowrap;
         }
         button:hover {
@@ -132,7 +133,8 @@ export function CrmQuickTimes({
           font-size: 13px;
           font-weight: 600;
           line-height: 1.2;
-          padding: 7px 11px;
+          min-height: 35px;
+          padding: 8px 12px;
           white-space: nowrap;
         }
         button:hover {

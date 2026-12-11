@@ -2531,9 +2531,13 @@ export default function CRMPipelinePage() {
           margin-left: 0 !important;
         }
 
+        /* Oddzielenie typu zadania od terminu */
         .crmPipelineWhen {
+          border-top: 1px solid #eceef1;
           display: grid;
           gap: 10px;
+          margin-top: 4px;
+          padding-top: 12px;
         }
 
         .crmPipelineWhenRow {
