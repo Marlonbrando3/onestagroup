@@ -393,6 +393,25 @@ export default function CRMPipelinePage() {
     !activePipeline.isDefault &&
     normalizeCrmEmail(activePipeline.ownerEmail) === currentUserEmail;
 
+  // Zadanie z godziną, do którego zostało ≤ 20 min → karta klienta co 10 s lekko drży (bez zadań „bez godziny”).
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockNow(Date.now()), 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const dueSoonContactIds = useMemo(() => {
+    const ids = new Set<string>();
+    activities.forEach((activity) => {
+      if (activity.status !== "planned" || !activity.dueDate || !activity.dueTime) return;
+      const [hours, minutes] = activity.dueTime.slice(0, 5).split(":").map(Number);
+      const [year, month, day] = activity.dueDate.split("-").map(Number);
+      const due = new Date(year, month - 1, day, hours, minutes).getTime();
+      const left = due - clockNow;
+      if (left >= 0 && left <= 20 * 60 * 1000) ids.add(activity.contactId);
+    });
+    return ids;
+  }, [activities, clockNow]);
+
   const plannedByContact = useMemo(() => {
     const grouped = new Map<string, CrmActivity[]>();
     activities.forEach((activity) => {
@@ -1711,8 +1730,16 @@ export default function CRMPipelinePage() {
                         <article
                           className={`crmPipelineCard ${draggedId === contact.id ? "dragging" : ""} ${
                             isActivityOpen ? "activityOpen" : ""
-                          } ${contact.highPotential ? "highPotential" : ""}`}
-                          title={contact.highPotential ? "Wysoki potencjał" : undefined}
+                          } ${contact.highPotential ? "highPotential" : ""} ${
+                            dueSoonContactIds.has(contact.id) && draggedId !== contact.id ? "dueSoon" : ""
+                          }`}
+                          title={
+                            dueSoonContactIds.has(contact.id)
+                              ? "Zadanie za mniej niż 20 minut"
+                              : contact.highPotential
+                                ? "Wysoki potencjał"
+                                : undefined
+                          }
                           data-presentation-signal={hasPresentationSignal(contact) ? "1" : undefined}
                           draggable
                           key={contact.id}
@@ -2532,6 +2559,23 @@ export default function CRMPipelinePage() {
         }
 
         /* Oddzielenie typu zadania od terminu */
+        /* Zadanie za ≤ 20 min: karta krótko drży co 10 sekund */
+        .crmPipelineCard.dueSoon {
+          animation: crmDueSoonShake 10s ease-in-out infinite;
+        }
+        @keyframes crmDueSoonShake {
+          0%, 7%, 100% { transform: translateX(0) rotate(0); }
+          1% { transform: translateX(-3px) rotate(-0.6deg); }
+          2% { transform: translateX(3px) rotate(0.6deg); }
+          3% { transform: translateX(-3px) rotate(-0.5deg); }
+          4% { transform: translateX(2px) rotate(0.4deg); }
+          5% { transform: translateX(-1px) rotate(-0.2deg); }
+          6% { transform: translateX(1px) rotate(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .crmPipelineCard.dueSoon { animation: none; }
+        }
+
         .crmPipelineWhen {
           border-top: 1px solid #eceef1;
           display: grid;
