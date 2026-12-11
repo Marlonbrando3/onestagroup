@@ -159,18 +159,26 @@ export function crmRocket() {
   requestAnimationFrame(tick);
 }
 
-// Pełne świętowanie wykonanego zadania: konfetti z miejsca kliknięcia, 3–4 fajerwerki na ekranie i rakieta z rogu.
+// Świętowanie wykonanego zadania – za każdym razem losowo JEDEN efekt:
+// konfetti z miejsca kliknięcia, 3–4 fajerwerki na ekranie albo rakieta z rogu.
 export function crmCelebrate(x: number, y: number) {
   if (typeof window === "undefined") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  crmConfetti(x, y);
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const count = 3 + Math.round(Math.random());
-  for (let i = 0; i < count; i += 1) {
-    const fx = w * (0.15 + (0.7 * (i + Math.random() * 0.6)) / count);
-    const fy = h * (0.18 + Math.random() * 0.35);
-    crmFirework(fx, fy, 150 + i * 260 + Math.random() * 120);
+  const pick = Math.floor(Math.random() * 3);
+  if (pick === 0) {
+    crmConfetti(x, y);
+    return;
   }
-  window.setTimeout(crmRocket, 200);
+  if (pick === 1) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const count = 3 + Math.round(Math.random());
+    for (let i = 0; i < count; i += 1) {
+      const fx = w * (0.15 + (0.7 * (i + Math.random() * 0.6)) / count);
+      const fy = h * (0.18 + Math.random() * 0.35);
+      crmFirework(fx, fy, i * 260 + Math.random() * 120);
+    }
+    return;
+  }
+  crmRocket();
 }
