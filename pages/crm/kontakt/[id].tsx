@@ -1,4 +1,4 @@
-import { CrmQuickDates } from "@/components/crm/CrmQuickDates";
+import { CrmQuickDates, CrmQuickTimes } from "@/components/crm/CrmQuickDates";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -524,24 +524,30 @@ export default function CRMContactCardPage() {
 
   // Po oznaczeniu zadania jako wykonane: przewiń do góry i otwórz dodawanie kolejnej aktywności
   const composerRef = useRef<HTMLDivElement>(null);
+  const [composerFocusRequest, setComposerFocusRequest] = useState(0);
   async function completeActivityAndPlanNext(activityId: string) {
-    const result = updateActivityStatus(activityId, "done");
+    // Najpierw otwórz formularz „Aktywność” (gotowy do wpisania), dopiero potem zapis statusu w tle.
     setComposerTab("task");
-    if (!isComposerOpen) {
-      setForm((current) => ({ ...current, dueTime: current.dueTime || crmNowTime() }));
-      setIsComposerOpen(true);
-    }
-    window.requestAnimationFrame(() => {
-      const node = composerRef.current;
-      if (!node) return;
-      // scrollIntoView działa też, gdy przewija się wewnętrzny kontener układu CRM
-      node.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(() => {
-        node.querySelector<HTMLInputElement>(".crmComposerTitle")?.focus({ preventScroll: true });
-      }, 350);
-    });
-    await result;
+    setForm((current) => ({ ...current, dueTime: current.dueTime || crmNowTime() }));
+    setIsComposerOpen(true);
+    setComposerFocusRequest((value) => value + 1);
+    await updateActivityStatus(activityId, "done");
+    // Na wypadek, gdyby coś po drodze zamknęło formularz – otwórz go ponownie.
+    setComposerTab("task");
+    setIsComposerOpen(true);
   }
+  // Przewinięcie i kursor w polu nazwy – dopiero gdy formularz jest już wyrenderowany.
+  useEffect(() => {
+    if (!composerFocusRequest || !isComposerOpen || composerTab !== "task") return;
+    const node = composerRef.current;
+    if (!node) return;
+    // scrollIntoView działa też, gdy przewija się wewnętrzny kontener układu CRM
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
+    const timer = window.setTimeout(() => {
+      node.querySelector<HTMLInputElement>(".crmComposerTitle")?.focus({ preventScroll: true });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [composerFocusRequest, isComposerOpen, composerTab]);
 
   function cancelComposer() {
     setForm({ type: "Zadzwoń", title: "Zadzwoń", dueDate: today, dueTime: "", note: "" });
@@ -1230,6 +1236,7 @@ export default function CRMContactCardPage() {
                         </span>
                         <div className="crmComposerWhen">
                           <CrmQuickDates value={form.dueDate} onChange={(dueDate) => setForm({ ...form, dueDate })} />
+                          <CrmQuickTimes value={form.dueTime} onChange={(dueTime) => setForm({ ...form, dueTime })} />
                           <input
                             aria-label="Data"
                             type="date"
@@ -1706,6 +1713,10 @@ export default function CRMContactCardPage() {
                   <CrmQuickDates
                     value={activityEditForm.dueDate}
                     onChange={(dueDate) => setActivityEditForm({ ...activityEditForm, dueDate })}
+                  />
+                  <CrmQuickTimes
+                    value={activityEditForm.dueTime}
+                    onChange={(dueTime) => setActivityEditForm({ ...activityEditForm, dueTime })}
                   />
                   <input
                     aria-label="Data"

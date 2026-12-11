@@ -73,3 +73,59 @@ export function CrmQuickDates({
     </div>
   );
 }
+
+// Szybki wybór godziny: 12:00 / 15:00 / 17:00 – ten sam wygląd co Dzisiaj / Jutro / Pojutrze.
+const QUICK_TIMES = ["12:00", "15:00", "17:00"];
+
+export function CrmQuickTimes({
+  value,
+  onChange,
+  accent = "#3c61c4",
+}: {
+  value: string;
+  onChange: (time: string) => void;
+  accent?: string;
+}) {
+  return (
+    <div className="crmQuickTimes" role="group" aria-label="Szybki wybór godziny">
+      {QUICK_TIMES.map((time) => {
+        const active = (value || "").slice(0, 5) === time;
+        return (
+          <button aria-pressed={active} className={active ? "active" : ""} key={time} type="button" onClick={() => onChange(time)}>
+            {time}
+          </button>
+        );
+      })}
+      <style jsx>{`
+        .crmQuickTimes {
+          display: inline-flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        button {
+          background: #ffffff;
+          border: 1px solid #d5d9de;
+          border-radius: 6px;
+          color: #3b3e45;
+          cursor: pointer;
+          font: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          line-height: 1.2;
+          padding: 7px 11px;
+          white-space: nowrap;
+        }
+        button:hover {
+          background: #f4f6f8;
+          border-color: #b9bfc7;
+        }
+        button.active {
+          background: color-mix(in srgb, ${accent} 10%, #ffffff);
+          border-color: ${accent};
+          box-shadow: 0 0 0 1px ${accent};
+          color: ${accent};
+        }
+      `}</style>
+    </div>
+  );
+}
