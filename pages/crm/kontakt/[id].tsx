@@ -2460,7 +2460,19 @@ export default function CRMContactCardPage() {
           padding-inline: 8px;
           width: 87px;
         }
+        /* Pola daty i godziny z pomarańczową obwódką – widać, że można je edytować */
+        .crmComposerWhen input[type="date"],
+        .crmComposerWhen input[type="time"] {
+          border-color: #f0a24a;
+        }
+        .crmComposerWhen input[type="date"]:focus,
+        .crmComposerWhen input[type="time"]:focus {
+          border-color: #e8892b;
+          box-shadow: 0 0 0 3px rgba(232, 137, 43, 0.18);
+        }
         .crmComposerWhen input[type="time"]:disabled {
+          border-color: #d5d9de;
+
           background: #f4f6f8;
           color: #a0a6ad;
         }

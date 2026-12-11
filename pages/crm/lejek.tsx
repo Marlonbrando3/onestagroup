@@ -2537,7 +2537,14 @@ export default function CRMPipelinePage() {
           min-width: 0;
         }
 
+        /* Pola daty i godziny z pomarańczową obwódką – widać, że można je edytować */
+        .crmPipelineWhenRow input[type="date"],
+        .crmPipelineWhenRow input[type="time"] {
+          border-color: #f0a24a !important;
+        }
+
         .crmPipelineWhenRow input[type="time"]:disabled {
+          border-color: #d5d9de !important;
           color: #a0a6ad;
         }
 
