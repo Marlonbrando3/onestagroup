@@ -198,19 +198,95 @@ export function crmRocket() {
   requestAnimationFrame(tick);
 }
 
-const CELEBRATION_ROCKET_ONLY = true;
+// Unoszące się emotki (jak reakcje na żywo): kilka sztuk wylatuje z dołu ekranu, kołysze się na boki i znika.
+export function crmFloatingEmojis(emoji: string, count = 7) {
+  if (typeof window === "undefined") return;
+  const layer = effectLayer();
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const items = Array.from({ length: count }, (_, i) => {
+    const el = document.createElement("span");
+    el.textContent = emoji;
+    const size = 30 + Math.random() * 18;
+    Object.assign(el.style, { position: "absolute", left: "0", top: "0", fontSize: `${size}px`, lineHeight: "1", willChange: "transform, opacity" });
+    layer.appendChild(el);
+    return {
+      el,
+      x: w * (0.15 + Math.random() * 0.7),
+      delay: i * 110 + Math.random() * 90,
+      rise: h * (0.55 + Math.random() * 0.3),
+      sway: 18 + Math.random() * 26,
+      phase: Math.random() * Math.PI * 2,
+      duration: 1500 + Math.random() * 500,
+    };
+  });
+  const start = performance.now();
+  const total = Math.max(...items.map((it) => it.delay + it.duration));
+  const tick = (now: number) => {
+    const elapsed = now - start;
+    for (const it of items) {
+      const t = (elapsed - it.delay) / it.duration;
+      if (t < 0 || t > 1) {
+        it.el.style.opacity = "0";
+        continue;
+      }
+      const y = h + 20 - it.rise * t;
+      const x = it.x + Math.sin(it.phase + t * Math.PI * 2) * it.sway;
+      const scale = t < 0.15 ? 0.4 + (t / 0.15) * 0.6 : 1;
+      it.el.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      it.el.style.opacity = String(t > 0.7 ? Math.max(0, 1 - (t - 0.7) / 0.3) : 1);
+    }
+    if (elapsed < total) requestAnimationFrame(tick);
+    else layer.remove();
+  };
+  requestAnimationFrame(tick);
+}
 
-// Świętowanie wykonanego zadania – za każdym razem losowo JEDEN efekt:
-// konfetti z miejsca kliknięcia, 3–4 fajerwerki na ekranie albo rakieta z rogu.
+// Kciuk w górę: pojawia się na środku ekranu, szybko rośnie i znika.
+export function crmThumbsUp() {
+  if (typeof window === "undefined") return;
+  const layer = effectLayer();
+  const el = document.createElement("span");
+  el.textContent = "👍";
+  Object.assign(el.style, {
+    position: "absolute",
+    left: "50%",
+    top: "45%",
+    fontSize: "96px",
+    lineHeight: "1",
+    transform: "translate(-50%, -50%) scale(0.2)",
+    opacity: "0",
+    filter: "drop-shadow(0 10px 24px rgba(24,35,52,.25))",
+    willChange: "transform, opacity",
+  });
+  layer.appendChild(el);
+  el.animate(
+    [
+      { transform: "translate(-50%, -50%) scale(0.2) rotate(-12deg)", opacity: 0 },
+      { transform: "translate(-50%, -50%) scale(1.15) rotate(4deg)", opacity: 1, offset: 0.35 },
+      { transform: "translate(-50%, -50%) scale(1) rotate(0deg)", opacity: 1, offset: 0.55 },
+      { transform: "translate(-50%, -50%) scale(1.6)", opacity: 0 },
+    ],
+    { duration: 1100, easing: "ease-out", fill: "forwards" },
+  ).onfinish = () => layer.remove();
+}
+
+// Aktywne efekty po wykonaniu zadania (losowo jeden). Konfetti, fajerwerki i rakieta są w kodzie, ale wyłączone.
+const ACTIVE_CELEBRATIONS: Array<(x: number, y: number) => void> = [
+  () => crmFloatingEmojis("👏"),
+  () => crmFloatingEmojis("😍"),
+  () => crmThumbsUp(),
+];
+
+// Świętowanie wykonanego zadania – za każdym razem losowo JEDEN efekt z ACTIVE_CELEBRATIONS.
 export function crmCelebrate(x: number, y: number) {
   if (typeof window === "undefined") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  // Na razie aktywna tylko rakieta. Konfetti i fajerwerki zostają w kodzie – aby je włączyć z powrotem,
-  // ustaw CELEBRATION_ROCKET_ONLY = false (wtedy losowo jeden z trzech efektów).
-  if (CELEBRATION_ROCKET_ONLY) {
-    crmRocket();
+  if (ACTIVE_CELEBRATIONS.length) {
+    ACTIVE_CELEBRATIONS[Math.floor(Math.random() * ACTIVE_CELEBRATIONS.length)](x, y);
     return;
   }
+  // Wyłączone na razie warianty (konfetti / fajerwerki / rakieta) – używane tylko, gdy lista aktywnych jest pusta.
   const pick = Math.floor(Math.random() * 3);
   if (pick === 0) {
     crmConfetti(x, y);
