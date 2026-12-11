@@ -84,13 +84,14 @@ export default function CrmLeadsPage() {
 
   const isAdmin = isCrmAdmin(userEmail);
   const pendingCount = leads.filter((lead) => lead.leadInbox).length;
+  const unseenDuplicates = leads.filter((lead) => lead.duplicateLead && !lead.duplicateSeenAt).length;
   // Ostatnio przypisany lead (pierwsze przypisanie) – podpowiedź, komu dać kolejnego.
   const lastAssigned = leads
     .filter((lead) => lead.leadAssignedAt)
     .sort((a, b) => Date.parse(b.leadAssignedAt || "") - Date.parse(a.leadAssignedAt || ""))[0];
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const base = view === "pending" ? leads.filter((lead) => lead.leadInbox) : leads;
+    const base = view === "pending" ? leads.filter((lead) => lead.leadInbox || (lead.duplicateLead && !lead.duplicateSeenAt)) : leads;
     if (!needle) return base;
     return base.filter((lead) =>
       [lead.name, lead.phone, lead.email, lead.note, lead.source].some((value) =>
@@ -118,6 +119,33 @@ export default function CrmLeadsPage() {
       window.dispatchEvent(new Event("crm-leads-changed"));
     } catch (assignError: any) {
       setError(assignError?.message || "Nie udało się przypisać leada.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  // Dubel trafia automatycznie do obecnego właściciela – tu tylko potwierdzamy, że go odnotowano (gasi licznik).
+  async function acknowledgeDuplicate(lead: CrmContact) {
+    const headers = await authHeaders();
+    if (!headers || busyId || !lead.duplicateLeadId) return;
+    setBusyId(lead.duplicateLeadId);
+    try {
+      const response = await fetch("/api/crm/contacts", {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ acknowledgeDuplicate: lead.duplicateLeadId }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nie udało się potwierdzić dubla.");
+      leadsCache = (leadsCache || leads).map((item) =>
+        item.duplicateLeadId === lead.duplicateLeadId
+          ? { ...item, duplicateSeenAt: result.duplicateSeenAt, duplicateSeenBy: result.duplicateSeenBy }
+          : item,
+      );
+      setLeads(leadsCache);
+      window.dispatchEvent(new Event("crm-leads-changed"));
+    } catch (ackError: any) {
+      setError(ackError?.message || "Nie udało się potwierdzić dubla.");
     } finally {
       setBusyId("");
     }
@@ -154,6 +182,7 @@ export default function CrmLeadsPage() {
           <div>
             <h1>
               Nowe leady <span className="leadsCount">{pendingCount} do przypisania</span>
+              {unseenDuplicates ? <span className="leadsCount dup">{unseenDuplicates} {unseenDuplicates === 1 ? "dubel" : "duble"} do potwierdzenia</span> : null}
             </h1>
             {lastAssigned ? (
               <p className="lastAssigned">
@@ -171,7 +200,7 @@ export default function CrmLeadsPage() {
               Wszystkie ({leads.length})
             </button>
             <button className={view === "pending" ? "active" : ""} type="button" onClick={() => setView("pending")}>
-              Do przypisania ({pendingCount})
+              Do przypisania ({pendingCount + unseenDuplicates})
             </button>
           </div>
           <input
@@ -263,6 +292,21 @@ export default function CrmLeadsPage() {
                                   ? "Klient jest już na liście do przypisania"
                                   : `Obecny właściciel klienta · karta: ${lead.duplicateOfName || lead.name}`}
                               </small>
+                              {lead.duplicateSeenAt ? (
+                                <small>
+                                  ✓ Potwierdzono {formatReceived(lead.duplicateSeenAt).date}
+                                  {lead.duplicateSeenBy ? ` · ${getCrmUser(lead.duplicateSeenBy)?.label.split(" ")[0] || lead.duplicateSeenBy}` : ""}
+                                </small>
+                              ) : (
+                                <button
+                                  className="ackButton"
+                                  disabled={busyId === lead.duplicateLeadId}
+                                  type="button"
+                                  onClick={() => acknowledgeDuplicate(lead)}
+                                >
+                                  {busyId === lead.duplicateLeadId ? "Zapisuję…" : "Odnotowano ✓"}
+                                </button>
+                              )}
                             </div>
                           ) : lead.leadInbox ? (
                             <div className="assignRow">
@@ -472,6 +516,31 @@ export default function CrmLeadsPage() {
           padding: 2px 8px;
           text-transform: uppercase;
           white-space: nowrap;
+        }
+        .leadsCount.dup {
+          background: #fff1c2;
+          color: #8a5a00;
+        }
+        .ackButton {
+          background: #f7c948;
+          border: 1px solid #e0a800;
+          border-radius: 6px;
+          color: #4a3500;
+          cursor: pointer;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          height: 28px;
+          justify-self: start;
+          margin-top: 3px;
+          padding: 0 12px;
+        }
+        .ackButton:hover {
+          background: #f0b429;
+        }
+        .ackButton:disabled {
+          cursor: default;
+          opacity: 0.6;
         }
         .duplicateInfo strong {
           color: #8a5a00;

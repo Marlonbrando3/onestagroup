@@ -165,7 +165,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         .select("id", { count: "exact", head: true })
         .eq("lead_inbox", true);
       if (countError) return handleSupabaseError(res, countError);
-      return res.status(200).json({ count: count || 0 });
+      // Niepotwierdzone ponowne zgłoszenia (duble) też podbijają licznik przy ikonie „Nowe leady”.
+      const { count: duplicateCount } = await supabaseServer
+        .from("lm_leads")
+        .select("id", { count: "exact", head: true })
+        .eq("duplicate_of_existing", true)
+        .not("crm_contact_id", "is", null)
+        .neq("source", "diagnostic")
+        .is("duplicate_seen_at", null);
+      return res.status(200).json({ count: (count || 0) + (duplicateCount || 0), pending: count || 0, duplicates: duplicateCount || 0 });
     }
 
     if (inbox) {
@@ -311,7 +319,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (inbox) {
       const { data: dupLeads } = await supabaseServer
         .from("lm_leads")
-        .select("id,created_at,name,phone,email,form_name,campaign_name,form_answers,crm_contact_id,source")
+        .select("id,created_at,name,phone,email,form_name,campaign_name,form_answers,crm_contact_id,source,duplicate_seen_at,duplicate_seen_by")
         .eq("duplicate_of_existing", true)
         .not("crm_contact_id", "is", null)
         .neq("source", "diagnostic")
@@ -351,6 +359,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             duplicateLeadId: lead.id,
             duplicateOfName: contact.name || "",
             duplicateWaiting: waiting,
+            duplicateSeenAt: lead.duplicate_seen_at || null,
+            duplicateSeenBy: lead.duplicate_seen_by || null,
           });
         });
       }
@@ -421,6 +431,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     return res.status(201).json({ contact: mapContact(data) });
+  }
+
+  if (req.method === "PATCH" && req.body?.acknowledgeDuplicate) {
+    // Potwierdzenie dubla na liście „Nowe leady” – gasi licznik przy ikonie.
+    if (!crmUser.isAdmin) return res.status(403).json({ error: "Tylko administrator może potwierdzać duble." });
+    const leadId = String(req.body.acknowledgeDuplicate);
+    const seenAt = new Date().toISOString();
+    const { error: ackError } = await supabaseServer
+      .from("lm_leads")
+      .update({ duplicate_seen_at: seenAt, duplicate_seen_by: crmUser.email })
+      .eq("id", leadId)
+      .eq("duplicate_of_existing", true)
+      .is("duplicate_seen_at", null);
+    if (ackError) return handleSupabaseError(res, ackError);
+    return res.status(200).json({ duplicateSeenAt: seenAt, duplicateSeenBy: crmUser.email });
   }
 
   if (req.method === "PATCH") {

@@ -54,6 +54,8 @@ export type CrmContact = {
   duplicateLeadId?: string;
   duplicateOfName?: string;
   duplicateWaiting?: boolean;
+  duplicateSeenAt?: string | null;
+  duplicateSeenBy?: string | null;
 };
 
 export type CrmFlag = {
