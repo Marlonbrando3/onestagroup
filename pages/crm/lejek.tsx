@@ -393,10 +393,10 @@ export default function CRMPipelinePage() {
     !activePipeline.isDefault &&
     normalizeCrmEmail(activePipeline.ownerEmail) === currentUserEmail;
 
-  // Zadanie z godziną, do którego zostało ≤ 20 min → karta klienta co 10 s lekko drży (bez zadań „bez godziny”).
+  // Zadanie z godziną, do którego zostało ≤ 20 min → przez kartę klienta co 5 s przelatuje czerwony błysk (bez zadań „bez godziny”).
   const [clockNow, setClockNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = window.setInterval(() => setClockNow(Date.now()), 10000);
+    const timer = window.setInterval(() => setClockNow(Date.now()), 5000);
     return () => window.clearInterval(timer);
   }, []);
   const dueSoonContactIds = useMemo(() => {
@@ -2559,21 +2559,37 @@ export default function CRMPipelinePage() {
         }
 
         /* Oddzielenie typu zadania od terminu */
-        /* Zadanie za ≤ 20 min: karta krótko drży co 10 sekund */
+        /* Zadanie za ≤ 20 min: co 5 s przez kartę przelatuje delikatny czerwony błysk */
         .crmPipelineCard.dueSoon {
-          animation: crmDueSoonShake 10s ease-in-out infinite;
+          border-color: #f1b7b7;
         }
-        @keyframes crmDueSoonShake {
-          0%, 7%, 100% { transform: translateX(0) rotate(0); }
-          1% { transform: translateX(-3px) rotate(-0.6deg); }
-          2% { transform: translateX(3px) rotate(0.6deg); }
-          3% { transform: translateX(-3px) rotate(-0.5deg); }
-          4% { transform: translateX(2px) rotate(0.4deg); }
-          5% { transform: translateX(-1px) rotate(-0.2deg); }
-          6% { transform: translateX(1px) rotate(0); }
+        /* błysk to przesuwane tło pseudo-elementu – bez overflow:hidden, żeby nie obcinać dymków przy karcie */
+        .crmPipelineCard.dueSoon::after {
+          animation: crmDueSoonGlow 5s ease-in-out infinite;
+          background-image: linear-gradient(
+            105deg,
+            rgba(220, 38, 38, 0) 0%,
+            rgba(220, 38, 38, 0) 35%,
+            rgba(220, 38, 38, 0.16) 45%,
+            rgba(239, 68, 68, 0.32) 50%,
+            rgba(220, 38, 38, 0.16) 55%,
+            rgba(220, 38, 38, 0) 65%,
+            rgba(220, 38, 38, 0) 100%
+          );
+          background-repeat: no-repeat;
+          background-size: 300% 100%;
+          border-radius: inherit;
+          content: "";
+          inset: 0;
+          pointer-events: none;
+          position: absolute;
+        }
+        @keyframes crmDueSoonGlow {
+          0% { background-position: 100% 0; }
+          24%, 100% { background-position: 0% 0; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .crmPipelineCard.dueSoon { animation: none; }
+          .crmPipelineCard.dueSoon::after { animation: none; opacity: 0; }
         }
 
         .crmPipelineWhen {
