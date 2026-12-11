@@ -2454,11 +2454,11 @@ export default function CRMContactCardPage() {
         }
         .crmComposerWhen input[type="date"] {
           padding-inline: 8px;
-          width: 118px;
+          width: 115px;
         }
         .crmComposerWhen input[type="time"] {
           padding-inline: 8px;
-          width: 90px;
+          width: 87px;
         }
         .crmComposerWhen input[type="time"]:disabled {
           background: #f4f6f8;
