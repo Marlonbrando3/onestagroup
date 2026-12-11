@@ -2559,19 +2559,19 @@ export default function CRMPipelinePage() {
         }
 
         /* Oddzielenie typu zadania od terminu */
-        /* Zadanie za ≤ 20 min: co 5 s przez kartę przelatuje delikatny czerwony błysk */
+        /* Zadanie za ≤ 20 min: co 5 s przez kartę przelatuje delikatny pomarańczowy błysk */
         /* błysk to przesuwane tło pseudo-elementu – bez overflow:hidden, żeby nie obcinać dymków przy karcie */
         .crmPipelineCard.dueSoon::after {
           animation: crmDueSoonGlow 5s ease-in-out infinite;
           background-image: linear-gradient(
             105deg,
-            rgba(220, 38, 38, 0) 0%,
-            rgba(220, 38, 38, 0) 35%,
-            rgba(220, 38, 38, 0.16) 45%,
-            rgba(239, 68, 68, 0.32) 50%,
-            rgba(220, 38, 38, 0.16) 55%,
-            rgba(220, 38, 38, 0) 65%,
-            rgba(220, 38, 38, 0) 100%
+            rgba(240, 140, 60, 0) 0%,
+            rgba(240, 140, 60, 0) 35%,
+            rgba(240, 140, 60, 0.12) 45%,
+            rgba(245, 158, 80, 0.24) 50%,
+            rgba(240, 140, 60, 0.12) 55%,
+            rgba(240, 140, 60, 0) 65%,
+            rgba(240, 140, 60, 0) 100%
           );
           background-repeat: no-repeat;
           background-size: 300% 100%;
