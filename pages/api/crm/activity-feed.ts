@@ -10,9 +10,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!user || !supabaseServer) return;
 
   if (req.method === "POST") {
-    const { error } = await supabaseServer
-      .from("crm_event_reads")
-      .upsert({ user_email: user.email, last_seen_at: new Date().toISOString() });
+    // { clear: true } – „Wyczyść powiadomienia”: ukrywa wszystko, co było do tej chwili (nowe pojawią się normalnie).
+    const now = new Date().toISOString();
+    const payload: Record<string, string> = { user_email: user.email, last_seen_at: now };
+    if (req.body?.clear === true) payload.cleared_at = now;
+    const { error } = await supabaseServer.from("crm_event_reads").upsert(payload);
     if (error) return res.status(500).json({ error: error.message });
     return res.status(200).json({ ok: true });
   }
@@ -36,10 +38,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const { data: read } = await supabaseServer
     .from("crm_event_reads")
-    .select("last_seen_at")
+    .select("last_seen_at,cleared_at")
     .eq("user_email", user.email)
     .maybeSingle();
   const lastSeenAt = read?.last_seen_at || null;
+  const clearedAt = (read as any)?.cleared_at ? Date.parse((read as any).cleared_at) : 0;
 
   const listById = new Map(visibleLists.map((row) => [row.id, row]));
   const { data: events, error } = visibleLists.length
@@ -146,6 +149,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   });
 
   const items = [...presentationItems, ...templateItems, ...lmItems]
+    .filter((item) => !clearedAt || Date.parse(item.createdAt) > clearedAt)
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0, 60);
 

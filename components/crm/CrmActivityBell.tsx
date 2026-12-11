@@ -49,6 +49,19 @@ export default function CrmActivityBell() {
     }
   }, [getToken]);
 
+  // „Wyczyść”: znika wszystko, co jest teraz na liście; nowe powiadomienia pojawią się normalnie.
+  async function clearAll() {
+    setItems([]);
+    setUnread(0);
+    const token = await getToken();
+    if (!token) return;
+    fetch("/api/crm/activity-feed", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ clear: true }),
+    }).catch(() => undefined);
+  }
+
   useEffect(() => {
     load();
     const timer = window.setInterval(load, 60000);
@@ -120,8 +133,15 @@ export default function CrmActivityBell() {
           }
         >
           <header>
-            <strong>Aktywność klientów</strong>
-            <small>prezentacje i leady z Facebooka</small>
+            <div>
+              <strong>Aktywność klientów</strong>
+              <small>prezentacje i leady z Facebooka</small>
+            </div>
+            {items.length ? (
+              <button className="crmBellClear" type="button" onClick={clearAll} title="Ukryj wszystkie dotychczasowe powiadomienia">
+                Wyczyść
+              </button>
+            ) : null}
           </header>
           {items.length ? (
             <ul>
@@ -213,10 +233,33 @@ export default function CrmActivityBell() {
           grid-template-rows: auto minmax(0, 1fr);
         }
         .crmBellPanel header {
+          align-items: center;
           border-bottom: 1px solid #e3e6ea;
+          display: flex;
+          gap: 10px;
+          justify-content: space-between;
+          padding: 12px 14px;
+        }
+        .crmBellPanel header > div {
           display: grid;
           gap: 1px;
-          padding: 12px 14px;
+        }
+        .crmBellClear {
+          background: #ffffff;
+          border: 1px solid #d5d9de;
+          border-radius: 999px;
+          color: #5b5f66;
+          cursor: pointer;
+          flex-shrink: 0;
+          font: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          padding: 5px 11px;
+        }
+        .crmBellClear:hover {
+          background: #f4f6f8;
+          border-color: #8a9099;
+          color: #21232c;
         }
         .crmBellPanel header strong {
           color: #21232c;
