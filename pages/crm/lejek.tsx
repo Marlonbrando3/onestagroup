@@ -320,6 +320,24 @@ export default function CRMPipelinePage() {
       // brak dostępu do pamięci przeglądarki – zostaje ukryty
     }
   }, []);
+  // Kolejność kart w kolumnach (pamiętana w tej przeglądarce): domyślnie po najbliższym zadaniu.
+  const [cardSort, setCardSort] = useState<"task" | "newest" | "az">("task");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("crmCardSort");
+      if (saved === "task" || saved === "newest" || saved === "az") setCardSort(saved);
+    } catch {
+      // domyślnie po najbliższym zadaniu
+    }
+  }, []);
+  function changeCardSort(next: "task" | "newest" | "az") {
+    setCardSort(next);
+    try {
+      window.localStorage.setItem("crmCardSort", next);
+    } catch {
+      // bez zapamiętywania
+    }
+  }
   function toggleStagnation() {
     setShowStagnation((current) => {
       const next = !current;
@@ -424,6 +442,32 @@ export default function CRMPipelinePage() {
     return grouped;
   }, [activities]);
 
+  // Najbliższe zaplanowane zadanie klienta jako klucz sortowania „RRRR-MM-DD GG:MM”
+  // (zaległe wypadają najwcześniej, zadanie bez godziny liczy się od początku dnia, bez daty – po datowanych).
+  const nextTaskKeyByContact = useMemo(() => {
+    const keys = new Map<string, string>();
+    plannedByContact.forEach((planned, contactId) => {
+      const best = planned
+        .map((activity) => (activity.dueDate ? `${activity.dueDate} ${(activity.dueTime || "00:00").slice(0, 5)}` : "9999-12-31 00:00"))
+        .sort()[0];
+      if (best) keys.set(contactId, best);
+    });
+    return keys;
+  }, [plannedByContact]);
+
+  function compareCards(a: CrmContact, b: CrmContact) {
+    if (cardSort === "az") {
+      return (a.name || "").localeCompare(b.name || "", "pl", { sensitivity: "base" });
+    }
+    const newest = Date.parse(b.createdAt || "") - Date.parse(a.createdAt || "");
+    if (cardSort === "newest") return newest || 0;
+    // Bez zadania → na dół kolumny
+    const keyA = nextTaskKeyByContact.get(a.id) || "~";
+    const keyB = nextTaskKeyByContact.get(b.id) || "~";
+    if (keyA !== keyB) return keyA < keyB ? -1 : 1;
+    return newest || 0;
+  }
+
   function matchesContactFilter(contact: CrmContact) {
     if (contactFilter === "all") return true;
     const planned = plannedByContact.get(contact.id) || [];
@@ -445,9 +489,9 @@ export default function CRMPipelinePage() {
   const columns = pipelineStages
     .filter((status) => showStagnation || !CRM_HIDDEN_STAGES.includes(status))
     .map((status) => {
-    const stageContacts = contacts.filter(
-      (contact) => contact.status === status && matchesContactFilter(contact),
-    );
+    const stageContacts = contacts
+      .filter((contact) => contact.status === status && matchesContactFilter(contact))
+      .sort(compareCards);
     return {
       status,
       contacts: stageContacts,
@@ -1546,6 +1590,17 @@ export default function CRMPipelinePage() {
               <option value="today">Działania na dzisiaj</option>
               <option value="overdue">Zaległe działania</option>
               <option value="noTasks">Klienci bez zaplanowanych działań</option>
+            </select>
+          </label>
+          <label className="crmPipelineFilter">
+            <span>Sortuj</span>
+            <select
+              value={cardSort}
+              onChange={(event) => changeCardSort(event.target.value as typeof cardSort)}
+            >
+              <option value="task">Najbliższe zadanie</option>
+              <option value="newest">Najnowsze</option>
+              <option value="az">Alfabetycznie A–Z</option>
             </select>
           </label>
           <button
