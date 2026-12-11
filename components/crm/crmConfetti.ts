@@ -117,44 +117,83 @@ export function crmFirework(x: number, y: number, delay = 0) {
   }, delay);
 }
 
-// Rakieta: wylatuje z lewego dolnego rogu ukosem w górę, zostawia kolorowy ślad i wybucha fajerwerkiem.
+// Rakieta: prosta, kreskówkowa – wylatuje z lewego dolnego rogu łukiem za prawą górną krawędź ekranu,
+// zostawia za sobą długą kolorową smugę, która po wylocie rakiety zamienia się w lekki dymek i znika.
+const ROCKET_SVG = `<svg width="40" height="64" viewBox="0 0 30 48" xmlns="http://www.w3.org/2000/svg">
+  <path d="M15 44 L10 36 H20 Z" fill="#ffb02e"/>
+  <path d="M15 47 L12 38 H18 Z" fill="#ffe27a"/>
+  <path d="M7 26 L1 36 L8 34 Z" fill="#e8483f"/>
+  <path d="M23 26 L29 36 L22 34 Z" fill="#e8483f"/>
+  <path d="M15 2 C23 9 24 22 21 36 H9 C6 22 7 9 15 2 Z" fill="#ffffff" stroke="#182334" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M15 2 C19 5.5 21 9 22 13 H8 C9 9 11 5.5 15 2 Z" fill="#e8483f" stroke="#182334" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="15" cy="21" r="4.2" fill="#7cc4f2" stroke="#182334" stroke-width="2"/>
+</svg>`;
+
 export function crmRocket() {
   if (typeof window === "undefined") return;
   const layer = effectLayer();
-  const rocket = document.createElement("span");
-  rocket.textContent = "🚀";
-  Object.assign(rocket.style, { position: "absolute", left: "0", top: "0", fontSize: "34px", lineHeight: "1", willChange: "transform", filter: "drop-shadow(0 4px 10px rgba(0,0,0,.25))" });
-  layer.appendChild(rocket);
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const from = { x: 30, y: h - 40 };
-  const to = { x: w * (0.55 + Math.random() * 0.25), y: h * (0.12 + Math.random() * 0.12) };
-  const trail: { el: HTMLSpanElement; born: number }[] = [];
+  const ns = "http://www.w3.org/2000/svg";
+
+  // Smuga: jedna linia SVG z kolorowym gradientem, dorysowywana za rakietą.
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", String(w));
+  svg.setAttribute("height", String(h));
+  Object.assign(svg.style, { position: "absolute", inset: "0", overflow: "visible", transition: "filter .7s ease, opacity .7s ease" });
+  const gradId = `crmTrail${Date.now()}`;
+  svg.innerHTML = `<defs><linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${h}" x2="${w}" y2="0">
+    <stop offset="0" stop-color="#3c61c4"/><stop offset=".35" stop-color="#2e9e6b"/><stop offset=".65" stop-color="#d6b66f"/><stop offset="1" stop-color="#e8892b"/>
+  </linearGradient></defs>`;
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", `url(#${gradId})`);
+  path.setAttribute("stroke-width", "8");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("opacity", "0.85");
+  path.style.transition = "stroke-width .7s ease";
+  svg.appendChild(path);
+  layer.appendChild(svg);
+
+  const rocket = document.createElement("div");
+  rocket.innerHTML = ROCKET_SVG;
+  Object.assign(rocket.style, { position: "absolute", left: "0", top: "0", width: "40px", height: "64px", willChange: "transform" });
+  layer.appendChild(rocket);
+
+  // Tor: łuk (krzywa Béziera) od lewego dolnego rogu do punktu za prawą górną krawędzią.
+  const p0 = { x: -10, y: h + 30 };
+  const p1 = { x: w * 0.35, y: h * 0.15 };
+  const p2 = { x: w + 80, y: -120 };
+  const at = (t: number) => ({
+    x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x,
+    y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y,
+  });
+  const points: string[] = [];
   const start = performance.now();
-  const duration = 1300;
+  const duration = 1500;
   const tick = (now: number) => {
     const t = Math.min(1, (now - start) / duration);
-    const e = 1 - Math.pow(1 - t, 2); // ease-out
-    // lekki łuk
-    const x = from.x + (to.x - from.x) * e;
-    const y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 60;
-    rocket.style.transform = `translate(${x}px, ${y}px) rotate(0deg)`;
-    if (Math.random() < 0.8) {
-      const s = dot(layer, COLORS[Math.floor(Math.random() * COLORS.length)], 4 + Math.random() * 3);
-      s.style.transform = `translate(${x + 6 + Math.random() * 6}px, ${y + 26 + Math.random() * 6}px)`;
-      trail.push({ el: s, born: now });
-    }
-    for (const p of trail) {
-      const age = (now - p.born) / 600;
-      p.el.style.opacity = String(Math.max(0, 1 - age));
-    }
+    const e = t * t * (3 - 2 * t); // płynny start i przyspieszenie
+    const pos = at(e);
+    const ahead = at(Math.min(1, e + 0.01));
+    const angle = (Math.atan2(ahead.y - pos.y, ahead.x - pos.x) * 180) / Math.PI + 90;
+    rocket.style.transform = `translate(${pos.x - 20}px, ${pos.y - 32}px) rotate(${angle}deg)`;
+    points.push(`${pos.x.toFixed(1)},${pos.y.toFixed(1)}`);
+    path.setAttribute("d", `M${points.join(" L")}`);
     if (t < 1) {
       requestAnimationFrame(tick);
-    } else {
-      rocket.remove();
-      crmFirework(x + 17, y + 17);
-      window.setTimeout(() => layer.remove(), 650);
+      return;
     }
+    // Rakieta poza ekranem – smuga rozmywa się w dymek i znika.
+    rocket.remove();
+    requestAnimationFrame(() => {
+      path.setAttribute("stroke", "#d9dde3");
+      path.style.strokeWidth = "22";
+      svg.style.filter = "blur(7px)";
+      svg.style.opacity = "0";
+    });
+    window.setTimeout(() => layer.remove(), 800);
   };
   requestAnimationFrame(tick);
 }
