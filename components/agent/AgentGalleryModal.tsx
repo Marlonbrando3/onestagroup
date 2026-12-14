@@ -85,7 +85,7 @@ export default function AgentGalleryModal({ property, selected, onToggle, onClos
   };
 
   // Następne i poprzednie zdjęcie ładują się w tle – przełączanie bez czekania.
-  const neighbours = images.length > 1 ? [images[(index + 1) % images.length], images[(index - 1 + images.length) % images.length]] : [];
+  const neighbours = images.length > 1 ? Array.from(new Set([images[(index + 1) % images.length], images[(index - 1 + images.length) % images.length]])) : [];
 
   if (!mounted) return null;
 
