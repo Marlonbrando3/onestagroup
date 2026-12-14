@@ -7,7 +7,7 @@ import { PiBathtubLight } from "react-icons/pi";
 import { FaSwimmingPool } from "react-icons/fa";
 import { BiArea } from "react-icons/bi";
 import { MdIosShare } from "react-icons/md";
-import { FiArrowRight } from "react-icons/fi";
+import { FiArrowRight, FiEye } from "react-icons/fi";
 import ResultsSlider from "./ResultsSlider";
 import { validTitleOrEmpty } from "../../lib/titlesDictionary";
 import {
@@ -27,6 +27,8 @@ type PropertyProps = {
   appearance?: "default" | "cbtop";
   /** Strefa agenta: obok naszego numeru (MTI-…) pokaż też numer z feedu, np. REDSP „SP1526”. */
   showFeedRef?: boolean;
+  /** Strefa agenta: ikonka oka pod „Udostępnij” – podgląd wszystkich zdjęć w popupie. */
+  onPreview?: () => void;
 };
 
 function formatPrice(price: number | string | null | undefined) {
@@ -66,6 +68,7 @@ export default function PropertyCard({
   imagePriority = false,
   appearance = "default",
   showFeedRef = false,
+  onPreview,
 }: PropertyProps) {
   const [copiedShowed, setCopiedShowed] = useState(false);
   const feedRefValue = String(property?.ref || "").trim();
@@ -325,9 +328,20 @@ export default function PropertyCard({
           >
             <MdIosShare className="h-4 w-4" />
           </button>
+          {onPreview ? (
+            <button
+              type="button"
+              onClick={onPreview}
+              aria-label="Podgląd zdjęć"
+              title="Podgląd zdjęć"
+              className="absolute right-3 top-[52px] z-10 flex h-8 w-8 items-center justify-center border border-[#e5dac7] bg-[#f7f3ec] text-[#182334] transition hover:border-[#b8954c] hover:text-[#9b7a36]"
+            >
+              <FiEye className="h-4 w-4" />
+            </button>
+          ) : null}
 
           {copiedShowed && (
-            <div className="absolute right-3 top-12 z-20 bg-[#182334] px-3 py-2 text-xs font-semibold text-white shadow-lg">
+            <div className="absolute right-12 top-3 z-20 bg-[#182334] px-3 py-2 text-xs font-semibold text-white shadow-lg">
               {isEn ? "Link copied" : "Skopiowano link"}
             </div>
           )}

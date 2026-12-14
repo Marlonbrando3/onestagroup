@@ -18,6 +18,7 @@ import {
 } from "react-icons/fa";
 import AgentHeader from "@/components/agent/AgentHeader";
 import PropertyCard from "@/components/SearchEngine/PropertyCard";
+import AgentGalleryModal from "@/components/agent/AgentGalleryModal";
 import { HomeMontserratSans } from "@/fonts/homeFonts";
 import { AgentOffer, agentOfferLabel } from "@/lib/agentOffers";
 import { supabase } from "@/lib/supabaseClient";
@@ -214,6 +215,10 @@ export default function AgentPage() {
     [selectedOffers],
   );
 
+  // Podgląd zdjęć oferty (ikonka oka na karcie)
+  const [previewProperty, setPreviewProperty] = useState<AgentOffer | null>(null);
+  const closePreview = useCallback(() => setPreviewProperty(null), []);
+
   const toggleOffer = (offer: AgentOffer) => {
     const externalId = String(offer.external_id);
     setSelectedOffers((current) => {
@@ -403,7 +408,7 @@ export default function AgentPage() {
                   const selected = selectedIndex !== undefined;
                   return (
                     <div key={property.external_id} className={`relative min-w-0 transition ${selected ? "ring-4 ring-[#d6b66f] ring-offset-2" : ""}`}>
-                      <PropertyCard property={property} showFeedRef />
+                      <PropertyCard property={property} showFeedRef onPreview={() => setPreviewProperty(property)} />
                       <button type="button" onClick={() => toggleOffer(property)} aria-label={selected ? "Usuń ofertę z listy" : "Dodaj ofertę do listy"} className={`absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full border-2 text-[17px] shadow-lg transition ${selected ? "border-white bg-[#182334] text-white" : "border-[#182334] bg-white text-[#182334] hover:bg-[#d6b66f]"}`}>
                         {selected ? <FaCheck aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
                       </button>
@@ -438,6 +443,14 @@ export default function AgentPage() {
           @media (max-width: 1023px) { main > aside { position: static !important; } }
         `}</style>
       </div>
+      {previewProperty ? (
+        <AgentGalleryModal
+          property={previewProperty}
+          selected={selectedIndexes.has(String(previewProperty.external_id))}
+          onToggle={() => toggleOffer(previewProperty)}
+          onClose={closePreview}
+        />
+      ) : null}
     </>
   );
 }
