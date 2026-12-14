@@ -4,6 +4,7 @@ import type { CrmContact } from "@/components/crm/types";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { startVisiblePolling } from "@/lib/visiblePolling";
 
 // Nowe leady (np. z Facebook Lead Ads) – czekają tutaj, aż ktoś przypisze je do lejka.
 // Karta klienta jest ta sama co zawsze; lista to zwykła tabela na całą szerokość.
@@ -77,9 +78,7 @@ export default function CrmLeadsPage() {
   }, [authHeaders]);
 
   useEffect(() => {
-    load();
-    const interval = window.setInterval(load, 60000);
-    return () => window.clearInterval(interval);
+    return startVisiblePolling(load, 120000);
   }, [load]);
 
   const isAdmin = isCrmAdmin(userEmail);

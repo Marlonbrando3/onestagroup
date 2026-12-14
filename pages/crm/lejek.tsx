@@ -191,7 +191,7 @@ export default function CRMPipelinePage() {
     updateContactStatus,
     deleteContact,
     reload,
-  } = useCrmContacts(visibleOwner, selectedPipelineId, undefined, 60000);
+  } = useCrmContacts(visibleOwner, selectedPipelineId, undefined, 120000);
   const [activities, setActivities] = useState<CrmActivity[]>([]);
   const [isActivitiesLoading, setIsActivitiesLoading] = useState(true);
   const [activitiesError, setActivitiesError] = useState("");

@@ -11,7 +11,9 @@ export async function getServerSideProps({ res }) {
   const filterRules = filterParams.map((param) => `Disallow: /*?*${param}=`).join("\n");
   // Boty zbierające dane do trenowania modeli i narzędzia SEO — nie wpływają na Google.
   // Boty wyszukiwarek AI (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot) zostają wpuszczone.
-  const blockedBots = ["GPTBot", "CCBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Bytespider", "Amazonbot", "meta-externalagent", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "BLEXBot", "DataForSeoBot"];
+  // 14.12.2026: dopisane wg logów Netlify (Yandex, Baidu, Reflectionbot, pircrawl, Amzn-SearchBot…) –
+  // dodatkowo blokowane twardo w netlify/edge-functions/block-bots.ts.
+  const blockedBots = ["GPTBot", "CCBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Bytespider", "Amazonbot", "meta-externalagent", "AhrefsBot", "SemrushBot", "MJ12bot", "DotBot", "PetalBot", "BLEXBot", "DataForSeoBot", "Yandex", "YandexBot", "Baiduspider", "Reflectionbot", "pircrawl", "Amzn-SearchBot", "WyszukiwarkaBot", "KeenableBot", "SeekportBot", "serpstatbot", "Barkrowler", "ImagesiftBot"];
   const robots = `User-agent: *
 Allow: /
 Allow: /api/og/

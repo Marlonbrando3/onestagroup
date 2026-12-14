@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaBell, FaRegHeart } from "react-icons/fa";
 import { supabase } from "@/lib/supabaseClient";
+import { startVisiblePolling } from "@/lib/visiblePolling";
 
 // Dzwonek w nagłówku strefy agenta: kto i w której prezentacji kliknął „Interesuje mnie ta oferta”.
 type AgentNotification = {
@@ -18,7 +19,7 @@ type AgentNotification = {
   read_at: string | null;
 };
 
-const REFRESH_MS = 60 * 1000;
+const REFRESH_MS = 2 * 60 * 1000;
 
 function timeAgo(value: string) {
   const diff = Math.max(0, Date.now() - new Date(value).getTime());
@@ -67,14 +68,7 @@ export default function AgentNotifications({ variant = "pill" }: { variant?: "pi
   }, []);
 
   useEffect(() => {
-    load();
-    const timer = window.setInterval(load, REFRESH_MS);
-    const onFocus = () => load();
-    window.addEventListener("focus", onFocus);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", onFocus);
-    };
+    return startVisiblePolling(load, REFRESH_MS);
   }, [load]);
 
   useEffect(() => {

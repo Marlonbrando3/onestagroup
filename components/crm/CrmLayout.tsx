@@ -7,6 +7,7 @@ import { canAccessCrm, isCrmAdmin, isCrmSuperadmin } from "./users";
 import CrmAppHead from "./CrmAppHead";
 import CrmWelcomeScreen from "./CrmWelcomeScreen";
 import { CrmAuthMessage, CrmGreeting, peekLoginGreeting, pickCrmAuthMessage } from "./greetings";
+import { startVisiblePolling } from "@/lib/visiblePolling";
 
 type CrmLayoutProps = {
   active: "contacts" | "add" | "pipeline" | "leads" | "mailing" | "account" | "leadmanager" | "partners" | "chat";
@@ -161,16 +162,15 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
       });
     }
-    refreshLeadsCount();
     const onChanged = () => refreshLeadsCount();
     window.addEventListener("crm-leads-changed", onChanged);
     window.addEventListener("crm-activities-changed", onChanged);
-    const interval = window.setInterval(refreshLeadsCount, 60000);
+    const stopPolling = startVisiblePolling(refreshLeadsCount, 120000);
     return () => {
       cancelled = true;
       window.removeEventListener("crm-leads-changed", onChanged);
       window.removeEventListener("crm-activities-changed", onChanged);
-      window.clearInterval(interval);
+      stopPolling();
     };
   }, []);
   // Ekran sprawdzania dostępu: powitanie z logowania (jeśli przed chwilą) albo losowy żart „kto tam?”.

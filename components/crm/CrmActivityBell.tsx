@@ -2,6 +2,7 @@ import { CrmPresentationEvent } from "@/components/crm/types";
 import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startVisiblePolling } from "@/lib/visiblePolling";
 
 // Dzwonek w nagłówku CRM: aktywność klientów w powiązanych prezentacjach.
 function describe(event: CrmPresentationEvent) {
@@ -63,9 +64,7 @@ export default function CrmActivityBell() {
   }
 
   useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 60000);
-    return () => window.clearInterval(timer);
+    return startVisiblePolling(load, 120000);
   }, [load]);
 
   useEffect(() => {
