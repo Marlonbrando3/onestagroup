@@ -19,7 +19,6 @@ type AgentNotification = {
   read_at: string | null;
 };
 
-const REFRESH_MS = 2 * 60 * 1000;
 
 function timeAgo(value: string) {
   const diff = Math.max(0, Date.now() - new Date(value).getTime());
@@ -68,7 +67,7 @@ export default function AgentNotifications({ variant = "pill" }: { variant?: "pi
   }, []);
 
   useEffect(() => {
-    return startVisiblePolling(load, REFRESH_MS);
+    return startVisiblePolling(load, 0);
   }, [load]);
 
   useEffect(() => {

@@ -78,7 +78,7 @@ export default function CrmLeadsPage() {
   }, [authHeaders]);
 
   useEffect(() => {
-    return startVisiblePolling(load, 120000);
+    return startVisiblePolling(load, 0);
   }, [load]);
 
   const isAdmin = isCrmAdmin(userEmail);

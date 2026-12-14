@@ -165,7 +165,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
     const onChanged = () => refreshLeadsCount();
     window.addEventListener("crm-leads-changed", onChanged);
     window.addEventListener("crm-activities-changed", onChanged);
-    const stopPolling = startVisiblePolling(refreshLeadsCount, 120000);
+    const stopPolling = startVisiblePolling(refreshLeadsCount, 0);
     return () => {
       cancelled = true;
       window.removeEventListener("crm-leads-changed", onChanged);

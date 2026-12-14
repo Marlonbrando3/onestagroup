@@ -64,7 +64,7 @@ export default function CrmActivityBell() {
   }
 
   useEffect(() => {
-    return startVisiblePolling(load, 120000);
+    return startVisiblePolling(load, 0);
   }, [load]);
 
   useEffect(() => {
