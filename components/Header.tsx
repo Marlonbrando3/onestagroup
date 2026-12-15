@@ -201,9 +201,18 @@ export default function Header({
             />
             {logoTagline ? (
               <span
-                className={`${HomeHandwritingFont.className} pointer-events-none absolute right-[-2px] top-full mt-[2px] -rotate-[2deg] whitespace-nowrap text-[15px] leading-none text-[#9b7a36] xl:text-[17px]`}
+                className={`${HomeHandwritingFont.className} pointer-events-none absolute left-1/2 top-full -mt-[3px] -translate-x-1/2 whitespace-nowrap text-center text-[19px] leading-none text-[#9b7a36] xl:text-[21px]`}
               >
                 {logoTagline}
+                {/* odręczne podkreślenie – cienkie pociągnięcie piórem */}
+                <svg
+                  aria-hidden="true"
+                  className="absolute -bottom-[3px] left-[4%] h-[5px] w-[92%] overflow-visible"
+                  preserveAspectRatio="none"
+                  viewBox="0 0 120 6"
+                >
+                  <path d="M1 4.2 C 26 1.4, 58 5.6, 90 2.6 S 116 2.2, 119 3.4" fill="none" stroke="#b8954c" strokeLinecap="round" strokeWidth="1.1" />
+                </svg>
               </span>
             ) : null}
           </Link>

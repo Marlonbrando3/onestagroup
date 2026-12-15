@@ -1,5 +1,5 @@
 import {
-  Caveat,
+  Allura,
   Inter,
   Manrope,
   Montserrat,
@@ -51,10 +51,10 @@ export const CrmInterSans = Inter({
   display: "swap",
 });
 
-// Odręczny podpis pod logo („Z wami już od … lat”) – czytelny, tylko kilka słów.
-export const HomeHandwritingFont = Caveat({
+// Podpis pod logo („Z wami już od … lat”) – elegancka kaligrafia, jak podpis piórem.
+export const HomeHandwritingFont = Allura({
   subsets: ["latin-ext"],
-  weight: ["600"],
+  weight: ["400"],
   display: "swap",
   preload: false,
 });
