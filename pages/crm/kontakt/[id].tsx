@@ -850,9 +850,6 @@ export default function CRMContactCardPage() {
                     {contact.partnerRegistered ? <CrmRegisteredBadge size={22} /> : null}
                     {contact.name}
                   </h1>
-                  <span className="crmDealSub">
-                    {contact.phone || contact.email || "Brak danych kontaktowych"}
-                  </span>
                   <div className="crmFlagMoverRow">
                   <CrmFlagPicker
                     flagIds={contact.flagIds || []}
