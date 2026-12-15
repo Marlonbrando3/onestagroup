@@ -210,7 +210,7 @@ export default function PolishRealEstateAgency({ showcase }: { showcase: AgencyS
         ConsultationsShowed={consultationOpen}
       />
     )}
-    <Header handleConsultationPopUp={toggleConsultation} />
+    <Header handleConsultationPopUp={toggleConsultation} logoTagline="Z wami już od 9 lat" />
     <div
       className={`${styles.page} ${HomeManropeSans.className}`}
       style={{ "--agency-serif": HomeManropeSans.style.fontFamily } as CSSProperties}

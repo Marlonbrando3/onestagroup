@@ -1,4 +1,5 @@
 import {
+  Caveat,
   Inter,
   Manrope,
   Montserrat,
@@ -48,4 +49,12 @@ export const CrmInterSans = Inter({
   subsets: ["latin-ext"],
   weight: "variable",
   display: "swap",
+});
+
+// Odręczny podpis pod logo („Z wami już od … lat”) – czytelny, tylko kilka słów.
+export const HomeHandwritingFont = Caveat({
+  subsets: ["latin-ext"],
+  weight: ["600"],
+  display: "swap",
+  preload: false,
 });

@@ -8,10 +8,12 @@ import Link from "next/link";
 import { FiChevronDown } from "react-icons/fi";
 import { useRouter } from "next/router";
 import { FaRegUser } from "react-icons/fa";
-import { HomeMontserratSans as MontserratSans } from "../fonts/homeFonts";
+import { HomeHandwritingFont, HomeMontserratSans as MontserratSans } from "../fonts/homeFonts";
 import { localePath, SiteLocale } from "@/lib/i18n";
 
 type HeaderProps = {
+  /** Odręczny podpis pod logo, np. „Z wami już od 9 lat” (tylko wybrane strony). */
+  logoTagline?: string;
   handleConsultationPopUp?: () => void;
   handleShowOffersPopup?: () => void;
   loadLoader?: () => void;
@@ -29,6 +31,7 @@ export default function Header({
   handleShowOffersPopup,
   locale = "pl",
   languagePaths,
+  logoTagline,
 }: HeaderProps) {
   const router = useRouter();
   const isHomepage = router.pathname === "/" || router.pathname === "/en";
@@ -187,7 +190,7 @@ export default function Header({
             aria-label={
               isEn ? "Onesta Group - homepage" : "Onesta Group - strona główna"
             }
-            className="relative block h-[45px] w-[139px] shrink-0 xl:mr-5 xl:h-[50px] xl:w-[162px]"
+            className={`relative block h-[45px] w-[139px] shrink-0 xl:mr-5 xl:h-[50px] xl:w-[162px] ${logoTagline ? "-translate-y-[7px]" : ""}`}
           >
             <Image
               src="/logotype_full_new.svg"
@@ -196,6 +199,13 @@ export default function Header({
               sizes="162px"
               className="object-contain"
             />
+            {logoTagline ? (
+              <span
+                className={`${HomeHandwritingFont.className} pointer-events-none absolute right-[-2px] top-full mt-[2px] -rotate-[2deg] whitespace-nowrap text-[15px] leading-none text-[#9b7a36] xl:text-[17px]`}
+              >
+                {logoTagline}
+              </span>
+            ) : null}
           </Link>
 
           <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-0 xl:ml-auto xl:flex 2xl:gap-1">
