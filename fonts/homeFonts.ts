@@ -1,4 +1,5 @@
 import {
+  Inter,
   Manrope,
   Montserrat,
   Playfair,
@@ -40,4 +41,11 @@ export const HomeRedHatDisplayFont = Red_Hat_Display({
   weight: "variable",
   display: "swap",
   preload: false,
+});
+
+// CRM (od 15.12.2026): Inter ładowany z next/font – wcześniej tylko wpisany w CSS i zastępowany czcionką systemową.
+export const CrmInterSans = Inter({
+  subsets: ["latin-ext"],
+  weight: "variable",
+  display: "swap",
 });

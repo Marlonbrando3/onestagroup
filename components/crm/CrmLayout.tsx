@@ -8,6 +8,10 @@ import CrmAppHead from "./CrmAppHead";
 import CrmWelcomeScreen from "./CrmWelcomeScreen";
 import { CrmAuthMessage, CrmGreeting, peekLoginGreeting, pickCrmAuthMessage } from "./greetings";
 import { startVisiblePolling } from "@/lib/visiblePolling";
+import { CrmInterSans } from "@/fonts/homeFonts";
+
+// Jedna czcionka w całym CRM (także w oknach i dymkach renderowanych poza układem).
+const CRM_FONT_FAMILY = `${CrmInterSans.style.fontFamily}, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`;
 
 type CrmLayoutProps = {
   active: "contacts" | "add" | "pipeline" | "leads" | "mailing" | "account" | "leadmanager" | "partners" | "chat";
@@ -271,8 +275,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             background: #f4f6f8;
             color: #17202a;
             display: grid;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-              "Segoe UI", sans-serif;
+            font-family: ${CRM_FONT_FAMILY};
             grid-template-columns: 64px minmax(0, 1fr);
             min-height: 100vh;
           }
@@ -336,6 +339,11 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
   return (
     <main className={`crmShell ${fitScreen ? "fitScreen" : ""}`}>
+      <style jsx global>{`
+        body {
+          font-family: ${CRM_FONT_FAMILY};
+        }
+      `}</style>
       <CrmAppHead />
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
@@ -462,8 +470,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           background: #f4f6f8;
           color: #17202a;
           display: grid;
-          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-            sans-serif;
+          font-family: ${CRM_FONT_FAMILY};
           grid-template-columns: 64px minmax(0, 1fr);
           min-height: 100vh;
         }
