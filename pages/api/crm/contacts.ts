@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { supabaseServer } from "@/lib/supabaseClient";
+import { sendCrmPush } from "@/lib/crmPush";
 import { crmLegacyStatusMap, crmStatuses } from "@/components/crm/types";
 import {
   canAccessCrm,
@@ -7,6 +8,7 @@ import {
   getVisibleCrmOwner,
   isCrmAdmin,
   normalizeCrmEmail,
+  getCrmUser,
 } from "@/components/crm/users";
 
 const tableName = "crm_contacts";
@@ -599,6 +601,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (error) {
       return handleSupabaseError(res, error);
+    }
+
+    // Push dla osoby, której przypisano leada z listy „Nowe leady” (kto przypisał + kto to klient).
+    // Przypisanie samemu sobie – bez powiadomienia.
+    if (req.body?.takeLead === true && data?.pipeline_owner && normalizeCrmEmail(data.pipeline_owner) !== crmUser.email) {
+      const assignedBy = getCrmUser(crmUser.email)?.label || crmUser.email;
+      await sendCrmPush(data.pipeline_owner, {
+        title: `🎯 Nowy lead dla Ciebie: ${data.name || "klient"}`,
+        body: [`Przypisał(a): ${assignedBy}`, data.phone || ""].filter(Boolean).join(" • "),
+        url: `/crm/kontakt/${data.id}`,
+        tag: `lead-assigned-${data.id}`,
+      }).catch((pushError) => console.error("crm: push przypisania leada", pushError));
     }
 
     return res.status(200).json({
