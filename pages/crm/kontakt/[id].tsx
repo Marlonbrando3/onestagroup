@@ -649,6 +649,12 @@ export default function CRMContactCardPage() {
     }
     setActivityEditError("");
     setIsSavingActivityEdit(true);
+    // Zadanie zamknięte w edycji (zaplanowane → wykonane): jak kliknięcie kółka – fanfary + nowa aktywność.
+    // „Brak kontaktu” to nie sukces: bez fanfar, tylko otwarcie kolejnej aktywności.
+    const wasPlanned = activities.find((item) => item.id === editingActivityId)?.status !== "done";
+    const justCompleted = wasPlanned && activityEditForm.status === "done";
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const burst = submitter?.getBoundingClientRect();
     const updatedActivity = await updateActivity({
       id: editingActivityId,
       type: activityEditForm.type,
@@ -661,6 +667,18 @@ export default function CRMContactCardPage() {
     setIsSavingActivityEdit(false);
     if (!updatedActivity) return;
     closeActivityEdit();
+    if (justCompleted) {
+      if (activityEditForm.type !== CRM_NO_CONTACT_TYPE) {
+        crmCelebrate(
+          burst ? burst.left + burst.width / 2 : window.innerWidth / 2,
+          burst ? burst.top + burst.height / 2 : window.innerHeight / 2,
+        );
+      }
+      setComposerTab("task");
+      setForm((current) => ({ ...current, dueTime: current.dueTime || crmNowTime() }));
+      setIsComposerOpen(true);
+      setComposerFocusRequest((value) => value + 1);
+    }
   }
 
   async function handleActivityDelete(id: string) {

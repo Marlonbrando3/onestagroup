@@ -1249,6 +1249,14 @@ export default function CRMPipelinePage() {
     setActivityFormError("");
     setIsSavingNewActivity(true);
     const isEditing = openActivityMode === "edit" && Boolean(editingActivityId);
+    // Zadanie zamknięte w edycji (zaplanowane → wykonane): fanfary jak przy kółku i od razu kolejne zadanie.
+    // „Brak kontaktu” to nie sukces – bez fanfar.
+    const justCompleted =
+      isEditing &&
+      activityForm.completed &&
+      activities.find((item) => item.id === editingActivityId)?.status !== "done";
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const burst = submitter?.getBoundingClientRect();
     const response = await fetch("/api/crm/activities", {
       method: isEditing ? "PATCH" : "POST",
       headers: {
@@ -1277,6 +1285,17 @@ export default function CRMPipelinePage() {
         current.map((item) => (item.id === result.activity.id ? result.activity : item)),
       );
       setEditingActivityId("");
+      if (justCompleted) {
+        if (activityForm.type !== CRM_NO_CONTACT_TYPE) {
+          crmCelebrate(
+            burst ? burst.left + burst.width / 2 : window.innerWidth / 2,
+            burst ? burst.top + burst.height / 2 : window.innerHeight / 2,
+          );
+        }
+        setActivityForm({ type: "Zadzwoń", title: "Zadzwoń", dueDate: today, dueTime: "", note: "", completed: false });
+        openAddActivityPopup(contactId);
+        return;
+      }
       setOpenActivityMode("details");
       setOpenActivityContactId(contactId);
     } else {
