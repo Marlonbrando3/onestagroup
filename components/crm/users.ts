@@ -62,6 +62,19 @@ export function isCrmSuperadmin(email?: string | null) {
   return getCrmUser(email)?.role === "superadmin";
 }
 
+// Do czyich lejków użytkownik może przerzucać kontakty (i z czyich je zabierać).
+// Administratorzy – wszędzie. Zwykli użytkownicy – tylko między swoim lejkiem a lejkami z crmSharedOwners
+// (obecnie Przemek ↔ Julia). Nikt poza tym nie zabierze kontaktu z cudzego lejka.
+export function crmTransferOwners(email?: string | null) {
+  if (isCrmAdmin(email)) return crmUsers.map((user) => normalizeCrmEmail(user.email));
+  return crmViewableOwners(email);
+}
+
+export function canTransferCrmContact(email: string | null | undefined, fromOwner: string, toOwner: string) {
+  const allowed = crmTransferOwners(email);
+  return allowed.includes(normalizeCrmEmail(fromOwner)) && allowed.includes(normalizeCrmEmail(toOwner));
+}
+
 export function canAccessCrm(email?: string | null) {
   return Boolean(getCrmUser(email));
 }

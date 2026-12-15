@@ -9,6 +9,7 @@ import {
   isCrmAdmin,
   normalizeCrmEmail,
   getCrmUser,
+  canTransferCrmContact,
 } from "@/components/crm/users";
 
 const tableName = "crm_contacts";
@@ -568,14 +569,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Nowy właściciel po przerzuceniu kontaktu do lejka innej osoby (do powiadomienia push).
     let transferredTo = "";
-    if (crmUser.isAdmin && typeof req.body?.pipelineOwner !== "undefined" && req.body?.takeLead !== true) {
+    if (typeof req.body?.pipelineOwner !== "undefined" && req.body?.takeLead !== true) {
       const owner = getVisibleCrmOwner(crmUser.email, req.body.pipelineOwner);
-      if (owner !== "all") {
+      const requestedOwner = normalizeCrmEmail(req.body.pipelineOwner);
+      // Prośba o lejek, do którego nie ma dostępu, nie może po cichu zamienić się w „mój lejek”.
+      if (requestedOwner && requestedOwner !== "all" && owner !== requestedOwner) {
+        return res.status(403).json({ error: "Nie możesz przenieść tego kontaktu do tego lejka." });
+      }
+      const { data: before } = owner !== "all"
+        ? await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle()
+        : { data: null };
+      const previousOwner = normalizeCrmEmail(before?.pipeline_owner);
+      if (before && previousOwner !== normalizeCrmEmail(owner) && !canTransferCrmContact(crmUser.email, previousOwner, owner)) {
+        return res.status(403).json({ error: "Nie możesz przenieść tego kontaktu do tego lejka." });
+      }
+      if (owner !== "all" && before) {
         payload.pipeline_owner = owner;
         // Przeniesienie do lejka innej osoby: oznacz „Przeniesiony”, jeśli klient ma już historię
-        const { data: before } = await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle();
-        const previousOwner = normalizeCrmEmail(before?.pipeline_owner);
-        if (before && previousOwner !== normalizeCrmEmail(owner)) {
+        if (previousOwner !== normalizeCrmEmail(owner)) {
           const [activityCount, noteCount] = await Promise.all([
             supabaseServer.from("crm_activities").select("id", { count: "exact", head: true }).eq("contact_id", id),
             supabaseServer.from("crm_notes").select("id", { count: "exact", head: true }).eq("contact_id", id),
