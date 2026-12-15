@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 
-// Menu pod inicjałem w prawym górnym rogu: ustawienia konta / powiadomień i wylogowanie.
+// Menu pod inicjałem w prawym górnym rogu: ustawienia (wygląd, powiadomienia) i wylogowanie.
 export default function CrmAccountMenu({ name, email }: { name: string; email: string }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -57,10 +57,10 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
           </header>
           <button type="button" onClick={() => router.push("/crm/konto")}>
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="16">
-              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
-              <path d="M10.3 20a1.9 1.9 0 0 0 3.4 0" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
             </svg>
-            Ustawienia powiadomień
+            Ustawienia
           </button>
           <button className="danger" type="button" onClick={logout}>
             <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" viewBox="0 0 24 24" width="16">

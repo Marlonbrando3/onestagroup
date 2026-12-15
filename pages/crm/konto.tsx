@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-// Moje konto: ustawienia powiadomień push – osobne dla każdej osoby.
+// Ustawienia: wygląd (motyw) i powiadomienia push – osobne dla każdej osoby.
 export default function CRMAccountPage() {
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [settings, setSettings] = useState<CrmNotificationSettings | null>(null);
@@ -77,7 +77,7 @@ export default function CRMAccountPage() {
       <section className="crmAccountPage">
         <header className="crmAccountHeader">
           <Link href="/crm">← Wróć do lejka</Link>
-          <h1>Moje konto</h1>
+          <h1>Ustawienia</h1>
           {user ? (
             <p>
               <strong>{user.name}</strong> · {user.email}
