@@ -241,7 +241,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         <aside className="crmSidebar" aria-label="CRM">
           <div className="crmBrand">
             <div className="crmBrandMark">
-              <Image alt="One CRM" height={24} priority src="/oneCRM-stacked.png" width={44} />
+              <Image alt="One CRM" height={27} priority src="/oneCRM-stacked.png" width={44} />
             </div>
             <div>
               <strong>Onesta CRM</strong>
@@ -340,7 +340,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
           <Link aria-label="One CRM – lejek" className="crmBrandMark" href="/crm" title="Lejek">
-            <Image alt="One CRM" height={24} priority src="/oneCRM-stacked.png" width={44} />
+            <Image alt="One CRM" height={27} priority src="/oneCRM-stacked.png" width={44} />
           </Link>
           <div className="crmBrandText">
             <strong>Onesta CRM</strong>
