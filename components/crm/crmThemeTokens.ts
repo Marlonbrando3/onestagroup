@@ -239,7 +239,7 @@ html[data-crm-theme="dark"] {
   --crm-bd-3c61c4: 76 115 216;
   --crm-bd-667085: 112 122 144;
   --crm-bd-78b8ac: 120 184 172;
-  --crm-bd-7fcb9c: 50 86 64;
+  --crm-bd-7fcb9c: 127 203 156;
   --crm-bd-8a9099: 107 112 119;
   --crm-bd-98a2b3: 96 101 107;
   --crm-bd-9aa3ad: 95 100 107;
@@ -262,7 +262,7 @@ html[data-crm-theme="dark"] {
   --crm-bd-d5d9df: 62 67 73;
   --crm-bd-d6e2fb: 72 77 88;
   --crm-bd-d7e4e1: 58 63 69;
-  --crm-bd-d8b66a: 91 75 39;
+  --crm-bd-d8b66a: 216 182 106;
   --crm-bd-d8dee7: 60 64 70;
   --crm-bd-d92d20: 219 47 34;
   --crm-bd-d9e2f6: 57 62 68;
@@ -270,7 +270,7 @@ html[data-crm-theme="dark"] {
   --crm-bd-dcdfe4: 59 64 70;
   --crm-bd-dfe4ea: 57 61 67;
   --crm-bd-dfe5ea: 56 61 67;
-  --crm-bd-e0a800: 92 74 36;
+  --crm-bd-e0a800: 224 168 0;
   --crm-bd-e3e6ea: 55 60 66;
   --crm-bd-e5484d: 229 72 77;
   --crm-bd-e5e9ee: 54 58 64;
@@ -279,20 +279,20 @@ html[data-crm-theme="dark"] {
   --crm-bd-eceef1: 51 55 61;
   --crm-bd-eef0f2: 50 54 60;
   --crm-bd-eef1f4: 49 54 60;
-  --crm-bd-f0a24a: 99 70 40;
+  --crm-bd-f0a24a: 240 162 74;
   --crm-bd-f0b4ad: 97 69 66;
   --crm-bd-f0b8b8: 95 69 69;
-  --crm-bd-f0d98c: 87 76 40;
+  --crm-bd-f0d98c: 240 217 140;
   --crm-bd-f0e2a6: 84 77 50;
   --crm-bd-f0f1f3: 49 54 59;
   --crm-bd-f1b5b0: 97 69 67;
   --crm-bd-f2f4f7: 48 52 58;
   --crm-bd-f3c6c1: 92 71 69;
-  --crm-bd-f3d58a: 89 75 40;
+  --crm-bd-f3d58a: 243 213 138;
   --crm-bd-f3e3a1: 85 77 47;
   --crm-bd-f4f6f8: 47 51 57;
   --crm-bd-fecdca: 93 71 69;
-  --crm-bd-fedf89: 90 76 36;
+  --crm-bd-fedf89: 254 223 137;
   --crm-bd-ffffff: 42 46 52;
   --crm-bg-007f39: 0 127 57;
   --crm-bg-068a36: 6 138 54;
@@ -468,7 +468,6 @@ html[data-crm-theme="dark"] .crmSidebar {
 }
 /* Metka z logo zostaje jasna – granatowe logo musi być czytelne */
 html[data-crm-theme="dark"] .crmBrandMark { background: #eef0f3 !important; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45) !important; }
-html[data-crm-theme="dark"] img:not(.crmKeepImg) { filter: none; }
 html[data-crm-theme="dark"] :where(input, textarea, select) { color: rgb(var(--crm-fg-17202a)); }
 html[data-crm-theme="dark"] ::placeholder { color: #7d838c; }
 html[data-crm-theme="dark"] ::-webkit-scrollbar-thumb { background: #3d424a; }
