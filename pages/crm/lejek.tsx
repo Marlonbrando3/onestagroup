@@ -2782,8 +2782,13 @@ export default function CRMPipelinePage() {
           font-weight: 700;
         }
 
+        /* Powitanie o 30% większe (14 → 18 px, emoji 16 → 21 px) */
+        .crmAppHeaderGreeting > span {
+          font-size: 18px;
+        }
+
         .crmAppHeaderEmoji {
-          font-size: 16px;
+          font-size: 21px;
           line-height: 1;
         }
 
