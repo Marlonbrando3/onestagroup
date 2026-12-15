@@ -4,6 +4,7 @@ import type { AgentOffer } from "@/lib/agentOffers";
 const AGENT_PHOTOS: Array<{ emails: string[]; name: string; photo: string }> = [
   { emails: ["marek.marszalek@onesta.com.pl"], name: "marek marszałek", photo: "images/agency/team-marek.webp" },
   { emails: ["karolina@fenomen.nieruchomosci.pl"], name: "karolina bakowicz", photo: "images/agency/team-karolina.webp" },
+  { emails: ["p.krzywanski@onesta.com.pl"], name: "przemek krzywański", photo: "Przemek.webp" },
 ];
 
 export function presentationAgent(input: { agentEmail?: string | null; agentName?: string | null; contactName?: string | null }) {
