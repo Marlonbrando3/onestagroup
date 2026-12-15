@@ -998,6 +998,10 @@ export default function CRMContactCardPage() {
                   ) : (
                     <dl className="crmFactList">
                       <div>
+                        <dt>Imię i nazwisko</dt>
+                        <dd>{contact.name || "—"}</dd>
+                      </div>
+                      <div>
                         <dt>Budżet max</dt>
                         <dd>{contact.maxBudget ? crmCurrency.format(contact.maxBudget) : "—"}</dd>
                       </div>
