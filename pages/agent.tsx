@@ -19,6 +19,7 @@ import {
 import AgentHeader from "@/components/agent/AgentHeader";
 import PropertyCard from "@/components/SearchEngine/PropertyCard";
 import AgentGalleryModal from "@/components/agent/AgentGalleryModal";
+import CrmContactPicker, { type PickedCrmContact } from "@/components/agent/CrmContactPicker";
 import { HomeMontserratSans } from "@/fonts/homeFonts";
 import { AgentOffer, agentOfferLabel } from "@/lib/agentOffers";
 import { supabase } from "@/lib/supabaseClient";
@@ -207,6 +208,70 @@ export default function AgentPage() {
     );
   }, [agent, selectedOffers, selectionHydrated]);
 
+  // Klient w CRM (szansa sprzedaży), dla którego powstaje prezentacja – wybierany już przy ofertach.
+  // Zapamiętany w tej karcie do czasu utworzenia prezentacji; skojarzenie zapisuje się dopiero z linkiem.
+  type ContactPresentation = { id: string; name: string; createdAt: string; offersCount: number; offerIds: string[] };
+  const [crmContact, setCrmContact] = useState<PickedCrmContact | null>(null);
+  const [contactPresentations, setContactPresentations] = useState<ContactPresentation[]>([]);
+  const [uncheckedPresentationIds, setUncheckedPresentationIds] = useState<string[]>([]);
+  const [isContactPresentationsLoading, setIsContactPresentationsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!agent) return;
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(`agent-crm-contact:${agent.id}`) || "null");
+      if (saved?.id) setCrmContact({ id: String(saved.id), name: String(saved.name || "Klient") });
+    } catch {
+      // bez klienta
+    }
+  }, [agent]);
+
+  const changeCrmContact = (value: PickedCrmContact | null) => {
+    setCrmContact(value);
+    setUncheckedPresentationIds([]);
+    if (!agent) return;
+    if (value) window.sessionStorage.setItem(`agent-crm-contact:${agent.id}`, JSON.stringify(value));
+    else window.sessionStorage.removeItem(`agent-crm-contact:${agent.id}`);
+  };
+
+  useEffect(() => {
+    if (!accessToken || !crmContact?.id) {
+      setContactPresentations([]);
+      return;
+    }
+    let ignore = false;
+    setIsContactPresentationsLoading(true);
+    fetch(`/api/crm/presentations?contactId=${encodeURIComponent(crmContact.id)}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+      .then((response) => (response.ok ? response.json() : { presentations: [] }))
+      .then((payload) => {
+        if (!ignore) setContactPresentations(Array.isArray(payload.presentations) ? payload.presentations : []);
+      })
+      .catch(() => {
+        if (!ignore) setContactPresentations([]);
+      })
+      .finally(() => {
+        if (!ignore) setIsContactPresentationsLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [accessToken, crmContact?.id]);
+
+  // Oferta → zaznaczone prezentacje tego klienta, w których już była.
+  const offeredToContact = useMemo(() => {
+    const map = new Map<string, ContactPresentation[]>();
+    contactPresentations
+      .filter((presentation) => !uncheckedPresentationIds.includes(presentation.id))
+      .forEach((presentation) => {
+        (presentation.offerIds || []).forEach((offerId) => {
+          map.set(offerId, [...(map.get(offerId) || []), presentation]);
+        });
+      });
+    return map;
+  }, [contactPresentations, uncheckedPresentationIds]);
+
   const selectedIndexes = useMemo(
     () =>
       new Map(
@@ -256,6 +321,8 @@ export default function AgentPage() {
       "agent-presentation-draft",
       JSON.stringify(selectedOffers),
     );
+    if (crmContact) window.sessionStorage.setItem("agent-presentation-draft-crm", JSON.stringify(crmContact));
+    else window.sessionStorage.removeItem("agent-presentation-draft-crm");
     router.push("/agent/prezentacja/nowa");
   };
 
@@ -318,6 +385,57 @@ export default function AgentPage() {
                 </div>
               )}
             </div>
+
+            {accessToken ? (
+              <div className="grid gap-3 border-t border-[#e5ddd2] px-4 py-4">
+                <CrmContactPicker accessToken={accessToken} value={crmContact} onChange={changeCrmContact} />
+                {crmContact ? (
+                  <div className="grid gap-2">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7b6844]">
+                      Prezentacje tego klienta{contactPresentations.length ? ` (${contactPresentations.length})` : ""}
+                    </p>
+                    {isContactPresentationsLoading ? (
+                      <p className="text-[11px] text-slate-400">Wczytuję…</p>
+                    ) : contactPresentations.length ? (
+                      <ul className="grid max-h-[180px] gap-1.5 overflow-y-auto">
+                        {contactPresentations.map((presentation) => {
+                          const checked = !uncheckedPresentationIds.includes(presentation.id);
+                          return (
+                            <li key={presentation.id}>
+                              <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-[#f7f3ec] px-2.5 py-2 text-[11px] text-[#26364b]">
+                                <input
+                                  checked={checked}
+                                  className="mt-0.5 h-3.5 w-3.5 accent-[#b8954c]"
+                                  type="checkbox"
+                                  onChange={() =>
+                                    setUncheckedPresentationIds((current) =>
+                                      checked ? [...current, presentation.id] : current.filter((id) => id !== presentation.id),
+                                    )
+                                  }
+                                />
+                                <span className="min-w-0">
+                                  <span className="block truncate font-bold">{presentation.name}</span>
+                                  <span className="block text-[10px] text-slate-500">
+                                    {new Date(presentation.createdAt).toLocaleDateString("pl-PL")} · {presentation.offersCount} ofert
+                                  </span>
+                                </span>
+                              </label>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="text-[11px] leading-4 text-slate-500">Ten klient nie ma jeszcze żadnej prezentacji.</p>
+                    )}
+                    {contactPresentations.length ? (
+                      <p className="text-[10px] leading-4 text-slate-400">Oferty z zaznaczonych prezentacji mają znacznik na liście wyników.</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="text-[10px] leading-4 text-slate-400">Wybierz klienta, aby zobaczyć, które oferty już od nas dostał.</p>
+                )}
+              </div>
+            ) : null}
 
             <div className="border-t border-[#e5ddd2] p-4">
               <button type="button" onClick={openPresentationEditor} disabled={!selectedOffers.length} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#182334] px-5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-white transition hover:bg-[#b8954c] disabled:cursor-not-allowed disabled:opacity-40">
@@ -409,6 +527,19 @@ export default function AgentPage() {
                   return (
                     <div key={property.external_id} className={`relative min-w-0 transition ${selected ? "ring-4 ring-[#d6b66f] ring-offset-2" : ""}`}>
                       <PropertyCard property={property} showFeedRef onPreview={() => setPreviewProperty(property)} />
+                      {(() => {
+                        const already = offeredToContact.get(String(property.external_id));
+                        if (!already?.length) return null;
+                        const label = already.length === 1 ? `W prezentacji: ${already[0].name}` : `W ${already.length} prezentacjach klienta`;
+                        return (
+                          <span
+                            className="absolute right-[64px] top-4 z-30 max-w-[calc(100%-84px)] truncate rounded-full bg-[#182334]/90 px-3 py-[7px] text-[10px] font-extrabold leading-none text-[#f3d58a] shadow-lg backdrop-blur"
+                            title={already.map((item) => `${item.name} (${new Date(item.createdAt).toLocaleDateString("pl-PL")})`).join("\n")}
+                          >
+                            ✓ {label}
+                          </span>
+                        );
+                      })()}
                       <button type="button" onClick={() => toggleOffer(property)} aria-label={selected ? "Usuń ofertę z listy" : "Dodaj ofertę do listy"} className={`absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full border-2 text-[17px] shadow-lg transition ${selected ? "border-white bg-[#182334] text-white" : "border-[#182334] bg-white text-[#182334] hover:bg-[#d6b66f]"}`}>
                         {selected ? <FaCheck aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
                       </button>

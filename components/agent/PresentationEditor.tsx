@@ -131,6 +131,16 @@ export default function PresentationEditor({
           const stored = window.sessionStorage.getItem("agent-presentation-draft");
           const parsed = stored ? JSON.parse(stored) : [];
           setOffers(Array.isArray(parsed) ? parsed : []);
+          // Klient (szansa sprzedaży) wybrany już przy wyborze ofert – skojarzenie zapisze się z linkiem.
+          try {
+            const draftContact = JSON.parse(window.sessionStorage.getItem("agent-presentation-draft-crm") || "null");
+            if (draftContact?.id && router.query.wzorzec !== "1") {
+              setCrmContact({ id: String(draftContact.id), name: String(draftContact.name || "Klient") });
+              setClientName((current) => current || String(draftContact.name || ""));
+            }
+          } catch {
+            // bez klienta
+          }
           if (router.query.wzorzec === "1") setIsTemplate(true);
           setContactName((current) => current || payload.agent?.name || "");
           setContactEmail((current) => current || payload.agent?.email || "");
@@ -213,9 +223,11 @@ export default function PresentationEditor({
       const savedId = payload.id || payload.data?.id || editingId;
       const token = payload.token || payload.data?.public_token;
       window.sessionStorage.removeItem("agent-presentation-draft");
+      window.sessionStorage.removeItem("agent-presentation-draft-crm");
       if (!editingId) {
         if (agent?.id) {
           window.sessionStorage.removeItem(`agent-offers:${agent.id}`);
+          window.sessionStorage.removeItem(`agent-crm-contact:${agent.id}`);
         }
         await router.replace(`/agent/prezentacja/${savedId}?saved=${token}`);
         return;

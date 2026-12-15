@@ -14,6 +14,10 @@ function mapPresentation(row: any) {
     createdAt: row.created_at,
     token: row.public_token,
     offersCount: Array.isArray(row.offers) ? row.offers.length : 0,
+    // Numery ofert w prezentacji (strefa agenta: znacznik „już w prezentacji dla tego klienta”).
+    offerIds: Array.isArray(row.offers)
+      ? row.offers.map((offer: any) => String(offer?.external_id ?? offer?.id ?? offer ?? "")).filter(Boolean)
+      : [],
     crmContactId: row.crm_contact_id || null,
   };
 }

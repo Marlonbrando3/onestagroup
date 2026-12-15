@@ -1,4 +1,4 @@
-import { isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
+import { crmViewableOwners, isCrmAdmin } from "@/components/crm/users";
 import { supabaseServer } from "@/lib/supabaseClient";
 
 // Powiązanie prezentacji z kontaktem (szansą sprzedaży) w CRM z poziomu strefy agenta.
@@ -14,7 +14,7 @@ export async function resolveCrmContactLink(
     return { ok: false, error: "Nieprawidłowy klient w CRM" };
   }
   let query = supabaseServer.from("crm_contacts").select("id").eq("id", contactId);
-  if (!isCrmAdmin(agentEmail)) query = query.eq("pipeline_owner", normalizeCrmEmail(agentEmail));
+  if (!isCrmAdmin(agentEmail)) query = query.in("pipeline_owner", crmViewableOwners(agentEmail));
   const { data } = await query.maybeSingle();
   if (!data) return { ok: false, error: "Brak dostępu do wybranego klienta w CRM" };
   return { ok: true, contactId };
