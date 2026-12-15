@@ -109,6 +109,14 @@ function AgentIcon() {
   );
 }
 
+function BurgerIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+
 function LogoutIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -137,6 +145,11 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   const [isSuperadmin, setIsSuperadmin] = useState(crmAuthCache?.superadmin ?? false);
   const [leadsCount, setLeadsCount] = useState<number | null>(leadsCountCache);
   const [tasksToday, setTasksToday] = useState<{ today: number; overdue: number } | null>(tasksTodayCache);
+  // Tablet/telefon: w pasku tylko Strefa agenta, Nowe leady i Lejek – reszta pod burgerem.
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [router.asPath]);
 
   useEffect(() => {
     let cancelled = false;
@@ -409,7 +422,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           {isAdmin ? (
             <Link
               aria-label="Mailing"
-              className={`crmNavItem ${active === "mailing" ? "active" : ""}`}
+              className={`crmNavItem crmNavExtra ${active === "mailing" ? "active" : ""}`}
               href="/crm/mailing"
               title="Mailing"
             >
@@ -420,7 +433,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           {isAdmin ? (
             <Link
               aria-label="Partnerzy"
-              className={`crmNavItem ${active === "partners" ? "active" : ""}`}
+              className={`crmNavItem crmNavExtra ${active === "partners" ? "active" : ""}`}
               href="/crm/partnerzy"
               title="Partnerzy (przekazywanie danych)"
             >
@@ -431,7 +444,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           {isAdmin ? (
             <Link
               aria-label="Kontakty"
-              className={`crmNavItem ${active === "contacts" ? "active" : ""}`}
+              className={`crmNavItem crmNavExtra ${active === "contacts" ? "active" : ""}`}
               href="/crm/kontakty"
               title="Kontakty"
             >
@@ -440,7 +453,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             </Link>
           ) : null}
           {isSuperadmin ? (
-            <div aria-label="Ustawienia" className="crmNavGroup" role="group">
+            <div aria-label="Ustawienia" className="crmNavGroup crmNavExtra" role="group">
             <Link
               aria-label="Lead Manager"
               className={`crmNavItem ${active === "leadmanager" ? "active" : ""}`}
@@ -466,6 +479,40 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           <LogoutIcon />
           <span className="crmTooltip">Wyloguj</span>
         </button>
+        <button
+          aria-expanded={isMobileMenuOpen}
+          aria-label="Menu"
+          className={`crmBurger ${isMobileMenuOpen ? "open" : ""}`}
+          type="button"
+          onClick={() => setIsMobileMenuOpen((open) => !open)}
+        >
+          <BurgerIcon />
+        </button>
+        {isMobileMenuOpen ? (
+          <>
+            <button aria-label="Zamknij menu" className="crmMobileMenuBackdrop" type="button" onClick={() => setIsMobileMenuOpen(false)} />
+            <div className="crmMobileMenu" role="menu">
+              {(
+                [
+                  isAdmin ? { href: "/crm/kontakty", label: "Kontakty", icon: <ContactsIcon />, key: "contacts" } : null,
+                  isAdmin ? { href: "/crm/mailing", label: "Mailing", icon: <MailingIcon />, key: "mailing" } : null,
+                  isAdmin ? { href: "/crm/partnerzy", label: "Partnerzy", icon: <PartnersIcon />, key: "partners" } : null,
+                  isSuperadmin ? { href: "/crm/leadmanager", label: "Lead Manager", icon: <LeadManagerIcon />, key: "leadmanager" } : null,
+                  isSuperadmin ? { href: "/crm/czat-ofertowy", label: "Czat ofertowy", icon: <ChatIcon />, key: "chat" } : null,
+                ].filter(Boolean) as Array<{ href: string; label: string; icon: ReactNode; key: string }>
+              ).map((item) => (
+                <Link className={`crmMobileMenuItem ${active === item.key ? "active" : ""}`} href={item.href} key={item.key} role="menuitem">
+                  {item.icon}
+                  {item.label}
+                </Link>
+              ))}
+              <button className="crmMobileMenuItem logout" role="menuitem" type="button" onClick={handleLogout}>
+                <LogoutIcon />
+                Wyloguj
+              </button>
+            </div>
+          </>
+        ) : null}
       </aside>
       {children}
       <style jsx>{`
@@ -648,6 +695,84 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           width: 21px;
         }
 
+        .crmBurger {
+          align-items: center;
+          background: rgb(var(--crm-bg-ffffff) / 0.28);
+          border: 1px solid rgb(var(--crm-bd-ffffff) / 0.55);
+          border-radius: 8px;
+          color: rgb(var(--crm-fg-5a300d));
+          cursor: pointer;
+          display: none;
+          height: 39px;
+          justify-content: center;
+          margin-left: auto;
+          padding: 0;
+          width: 39px;
+        }
+        .crmBurger.open {
+          background: rgb(var(--crm-bg-ffffff) / 0.6);
+        }
+        .crmBurger :global(svg),
+        .crmMobileMenu :global(svg) {
+          fill: none;
+          height: 22px;
+          stroke: currentColor;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-width: 1.8;
+          width: 22px;
+        }
+        .crmMobileMenuBackdrop {
+          background: transparent;
+          border: 0;
+          inset: 0;
+          position: fixed;
+          z-index: 59;
+        }
+        .crmMobileMenu {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
+          border-radius: 12px;
+          box-shadow: 0 16px 40px rgba(16, 24, 40, 0.22);
+          display: grid;
+          min-width: 220px;
+          overflow: hidden;
+          padding: 6px;
+          position: absolute;
+          right: 12px;
+          top: calc(100% + 6px);
+          z-index: 60;
+        }
+        .crmMobileMenu :global(.crmMobileMenuItem) {
+          align-items: center;
+          background: none;
+          border: 0;
+          border-radius: 8px;
+          color: rgb(var(--crm-fg-21232c));
+          cursor: pointer;
+          display: flex;
+          font: inherit;
+          font-size: 15px;
+          font-weight: 600;
+          gap: 12px;
+          min-height: 46px;
+          padding: 0 12px;
+          text-align: left;
+          text-decoration: none;
+          width: 100%;
+        }
+        .crmMobileMenu :global(.crmMobileMenuItem:hover),
+        .crmMobileMenu :global(.crmMobileMenuItem.active) {
+          background: rgb(var(--crm-bg-fff4d6));
+          color: rgb(var(--crm-fg-a3460a));
+        }
+        .crmMobileMenu :global(.crmMobileMenuItem.logout) {
+          border-top: 1px solid rgb(var(--crm-bd-eceef1));
+          border-radius: 0 0 8px 8px;
+          color: rgb(var(--crm-fg-b42318));
+          margin-top: 4px;
+        }
+
         .crmLogout {
           align-self: center;
           background: rgb(var(--crm-bg-ffffff) / 0.28);
@@ -716,6 +841,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
           .crmShell {
             grid-template-columns: 1fr;
+            /* Bez przesuwania całej strony w bok (np. po kliknięciu, gdy coś wystaje o kilka pikseli) */
+            overflow-x: clip;
           }
 
           .crmShell.fitScreen {
@@ -746,13 +873,26 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             gap: 10px;
           }
 
-          /* Ikony ustawień (Lead Manager, czat) w poziomym menu obok siebie – pasek nie robi się wyższy */
-          .crmNavGroup {
+          /* Tablet/telefon: w pasku logo, Strefa agenta, Nowe leady, Lejek; reszta pod burgerem */
+          .crmSidebar {
             align-items: center;
+            overflow: visible;
+            position: relative;
+            z-index: 300;
+          }
+          .crmSidebar :global(.crmNavExtra),
+          .crmLogout {
+            display: none !important;
+          }
+          .crmBurger {
             display: flex;
-            gap: 4px;
-            margin-top: 0;
-            padding: 2px 4px;
+          }
+          /* Dymki podpowiedzi tylko na komputerze – na telefonie wystawały poza ekran i przesuwały stronę */
+          .crmSidebar :global(.crmTooltip) {
+            display: none;
+          }
+          .crmShell.fitScreen {
+            overflow-x: clip;
           }
         }
       `}</style>
