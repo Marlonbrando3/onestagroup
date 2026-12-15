@@ -57,10 +57,10 @@ export function CrmQuickDates({
           padding: 6px 8px;
         }
         button {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #3b3e45;
+          color: rgb(var(--crm-fg-3b3e45));
           cursor: pointer;
           font: inherit;
           font-size: 13px;
@@ -71,8 +71,8 @@ export function CrmQuickDates({
           white-space: nowrap;
         }
         button:hover {
-          background: #f4f6f8;
-          border-color: #b9bfc7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border-color: rgb(var(--crm-bd-b9bfc7));
         }
         button.active {
           background: color-mix(in srgb, ${accent} 10%, #ffffff);
@@ -124,10 +124,10 @@ export function CrmQuickTimes({
           padding: 6px 8px;
         }
         button {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #3b3e45;
+          color: rgb(var(--crm-fg-3b3e45));
           cursor: pointer;
           font: inherit;
           font-size: 13px;
@@ -138,8 +138,8 @@ export function CrmQuickTimes({
           white-space: nowrap;
         }
         button:hover {
-          background: #f4f6f8;
-          border-color: #b9bfc7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border-color: rgb(var(--crm-bd-b9bfc7));
         }
         button.active {
           background: color-mix(in srgb, ${accent} 10%, #ffffff);

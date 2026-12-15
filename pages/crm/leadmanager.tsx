@@ -635,8 +635,8 @@ export default function LeadManagerPage() {
       <style jsx global>{`
         .lmPage {
           align-content: start;
-          background: #f7f7f8;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f7f7f8));
+          color: rgb(var(--crm-fg-21232c));
           display: grid;
           gap: 14px;
           min-height: 100vh;
@@ -654,7 +654,7 @@ export default function LeadManagerPage() {
           gap: 6px;
         }
         .lmHeader a {
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           font-size: 13px;
           text-decoration: none;
         }
@@ -664,7 +664,7 @@ export default function LeadManagerPage() {
         }
         .lmHeader p,
         .lmHint {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 13px;
           line-height: 1.5;
           margin: 0;
@@ -682,27 +682,27 @@ export default function LeadManagerPage() {
           padding: 4px 10px;
         }
         .lmPill.on {
-          background: #e6f6ec;
-          color: #1f7a48;
+          background: rgb(var(--crm-bg-e6f6ec));
+          color: rgb(var(--crm-fg-1f7a48));
         }
         .lmPill.warn {
-          background: #fff4d6;
-          color: #8a6100;
+          background: rgb(var(--crm-bg-fff4d6));
+          color: rgb(var(--crm-fg-8a6100));
         }
         .lmPill.off {
-          background: #eef0f2;
-          color: #5b5f66;
+          background: rgb(var(--crm-bg-eef0f2));
+          color: rgb(var(--crm-fg-5b5f66));
         }
         .lmError {
-          background: #fdeeee;
+          background: rgb(var(--crm-bg-fdeeee));
           border-radius: 8px;
-          color: #a83434;
+          color: rgb(var(--crm-fg-a83434));
           margin: 0;
           padding: 10px 12px;
         }
         .lmCard {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           display: grid;
           gap: 12px;
@@ -732,20 +732,20 @@ export default function LeadManagerPage() {
           gap: 5px;
         }
         .lmField > span {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 12px;
           font-weight: 600;
         }
         .lmField small {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           font-size: 11px;
         }
         .lmPage input:not([type="checkbox"]),
         .lmPage textarea {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font: inherit;
           font-size: 13px;
           min-height: 36px;
@@ -757,7 +757,7 @@ export default function LeadManagerPage() {
         }
         .lmPage input:focus,
         .lmPage textarea:focus {
-          border-color: #3c61c4;
+          border-color: rgb(var(--crm-bd-3c61c4));
           box-shadow: 0 0 0 3px rgba(60, 97, 196, 0.14);
           outline: none;
         }
@@ -775,26 +775,26 @@ export default function LeadManagerPage() {
           padding: 0 10px;
         }
         .lmSmsWarn {
-          color: #a35b00 !important;
+          color: rgb(var(--crm-fg-a35b00)) !important;
           font-weight: 600;
         }
         .lmKey {
-          background: #eef0f2;
+          background: rgb(var(--crm-bg-eef0f2));
           border-radius: 4px;
           font-size: 12px;
           margin: 0 4px;
           padding: 1px 6px;
         }
         .lmTagYes {
-          background: #e6f6ec !important;
-          color: #1f7a48 !important;
+          background: rgb(var(--crm-bg-e6f6ec)) !important;
+          color: rgb(var(--crm-fg-1f7a48)) !important;
         }
         .lmTagNo {
-          background: #fdeeee !important;
-          color: #a83434 !important;
+          background: rgb(var(--crm-bg-fdeeee)) !important;
+          color: rgb(var(--crm-fg-a83434)) !important;
         }
         .lmQuestion {
-          border-top: 1px solid #eef0f2;
+          border-top: 1px solid rgb(var(--crm-bd-eef0f2));
           display: grid;
           gap: 8px;
           padding-top: 12px;
@@ -816,13 +816,13 @@ export default function LeadManagerPage() {
           padding: 0 10px;
         }
         .lmRules {
-          border: 1px solid #e3e6ea;
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 8px;
           display: grid;
         }
         .lmRule {
           align-items: center;
-          border-top: 1px solid #eef0f2;
+          border-top: 1px solid rgb(var(--crm-bd-eef0f2));
           display: grid;
           gap: 10px;
           grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -835,17 +835,17 @@ export default function LeadManagerPage() {
           font-size: 13px;
         }
         .lmRule b {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           font-weight: 600;
         }
         .lmRuleDefault {
-          background: #f7f8fa;
+          background: rgb(var(--crm-bg-f7f8fa));
         }
         .lmPage select {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font: inherit;
           font-size: 13px;
           min-height: 36px;
@@ -853,14 +853,14 @@ export default function LeadManagerPage() {
           width: 100%;
         }
         .lmPreview {
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           font-size: 13px;
           font-weight: 600;
           text-decoration: none;
         }
         .lmCheck {
           align-items: center;
-          color: #344054;
+          color: rgb(var(--crm-fg-344054));
           cursor: pointer;
           display: inline-flex;
           font-size: 13px;
@@ -887,7 +887,7 @@ export default function LeadManagerPage() {
           display: none;
         }
         .lmCollapsible > summary small {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           flex: 1 1 200px;
           font-size: 12px;
           min-width: 0;
@@ -899,15 +899,15 @@ export default function LeadManagerPage() {
           justify-self: start;
         }
         .lmCount {
-          background: #eef0f2;
+          background: rgb(var(--crm-bg-eef0f2));
           border-radius: 999px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 12px;
           font-weight: 700;
           padding: 1px 8px;
         }
         .lmChevron {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           font-size: 20px;
           line-height: 1;
           margin-left: auto;
@@ -918,8 +918,8 @@ export default function LeadManagerPage() {
         }
         .lmCopy {
           align-items: center;
-          background: #f4f6f8;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 6px;
           display: flex;
           gap: 8px;
@@ -939,7 +939,7 @@ export default function LeadManagerPage() {
           gap: 8px;
         }
         .lmSwitch input {
-          accent-color: #2f9e62;
+          accent-color: rgb(var(--crm-fg-2f9e62));
           height: 16px;
           width: 16px;
         }
@@ -953,14 +953,14 @@ export default function LeadManagerPage() {
           gap: 8px;
         }
         .lmActions small {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           font-size: 12px;
         }
         .lmPage button {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           font: inherit;
           font-size: 13px;
@@ -969,27 +969,27 @@ export default function LeadManagerPage() {
           padding: 0 14px;
         }
         .lmPage button:hover {
-          background: #f4f6f8;
+          background: rgb(var(--crm-bg-f4f6f8));
         }
         .lmPage button:disabled {
           cursor: default;
           opacity: 0.55;
         }
         .lmPage button.primary {
-          background: #2f9e62;
-          border-color: #2f9e62;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-2f9e62));
+          border-color: rgb(var(--crm-bd-2f9e62));
+          color: rgb(var(--crm-fg-ffffff));
         }
         .lmPage button.lmLink {
           background: transparent;
           border: 0;
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           min-height: 0;
           padding: 0;
         }
         .lmSaveBar {
           align-items: center;
-          background: rgba(247, 247, 248, 0.94);
+          background: rgb(var(--crm-bg-f7f7f8) / 0.94);
           bottom: 0;
           display: flex;
           gap: 12px;
@@ -999,7 +999,7 @@ export default function LeadManagerPage() {
           z-index: 5;
         }
         .lmSaveBar span {
-          color: #1f7a48;
+          color: rgb(var(--crm-fg-1f7a48));
           font-size: 13px;
           font-weight: 600;
         }
@@ -1011,12 +1011,12 @@ export default function LeadManagerPage() {
           padding: 8px 10px;
         }
         .lmResult.ok {
-          background: #e8f6ee;
-          color: #1f7a48;
+          background: rgb(var(--crm-bg-e8f6ee));
+          color: rgb(var(--crm-fg-1f7a48));
         }
         .lmResult.fail {
-          background: #fdeeee;
-          color: #a83434;
+          background: rgb(var(--crm-bg-fdeeee));
+          color: rgb(var(--crm-fg-a83434));
         }
         .lmList {
           display: grid;
@@ -1026,7 +1026,7 @@ export default function LeadManagerPage() {
         }
         .lmList li {
           align-items: center;
-          border-top: 1px solid #eef0f2;
+          border-top: 1px solid rgb(var(--crm-bd-eef0f2));
           display: flex;
           font-size: 13px;
           gap: 10px;
@@ -1043,21 +1043,21 @@ export default function LeadManagerPage() {
           gap: 4px 8px;
         }
         .lmList small {
-          color: #8a8d93;
+          color: rgb(var(--crm-fg-8a8d93));
           flex-basis: 100%;
           font-size: 12px;
         }
         .lmList a {
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           font-size: 13px;
           font-weight: 600;
           text-decoration: none;
           white-space: nowrap;
         }
         .lmTag {
-          background: #eef0f2;
+          background: rgb(var(--crm-bg-eef0f2));
           border-radius: 4px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 11px;
           font-style: normal;
           font-weight: 700;
@@ -1065,7 +1065,7 @@ export default function LeadManagerPage() {
         }
         .lmDot {
           align-self: center;
-          background: #9aa3ad;
+          background: rgb(var(--crm-bg-9aa3ad));
           border-radius: 999px;
           display: inline-block;
           height: 8px;
@@ -1073,14 +1073,14 @@ export default function LeadManagerPage() {
         }
         .lmDot.success,
         .lmDot.sent {
-          background: #2f9e62;
+          background: rgb(var(--crm-bg-2f9e62));
         }
         .lmDot.error,
         .lmDot.failed {
-          background: #c94a4a;
+          background: rgb(var(--crm-bg-c94a4a));
         }
         .lmDot.simulated {
-          background: #d9a400;
+          background: rgb(var(--crm-bg-d9a400));
         }
         @media (max-width: 700px) {
           .lmGrid {

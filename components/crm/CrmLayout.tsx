@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { canAccessCrm, isCrmAdmin, isCrmSuperadmin } from "./users";
 import CrmAppHead from "./CrmAppHead";
+import CrmThemeStyles from "./CrmTheme";
 import CrmWelcomeScreen from "./CrmWelcomeScreen";
 import { CrmAuthMessage, CrmGreeting, peekLoginGreeting, pickCrmAuthMessage } from "./greetings";
 import { startVisiblePolling } from "@/lib/visiblePolling";
@@ -242,6 +243,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
   if (isCheckingAuth) {
     return (
       <main className="crmShell">
+        <CrmThemeStyles />
         <aside className="crmSidebar" aria-label="CRM">
           <div className="crmBrand">
             <div className="crmBrandMark">
@@ -272,8 +274,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         </section>
         <style jsx>{`
           .crmShell {
-            background: #f4f6f8;
-            color: #17202a;
+            background: rgb(var(--crm-bg-f4f6f8));
+            color: rgb(var(--crm-fg-17202a));
             display: grid;
             font-family: ${CRM_FONT_FAMILY};
             grid-template-columns: 64px minmax(0, 1fr);
@@ -281,8 +283,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           }
 
           .crmSidebar {
-            background: linear-gradient(180deg, #ffc15e 0%, #fda243 45%, #f3842b 100%);
-            color: #4a2a0e;
+            background: linear-gradient(180deg, rgb(var(--crm-bg-ffc15e)) 0%, rgb(var(--crm-bg-fda243)) 45%, rgb(var(--crm-bg-f3842b)) 100%);
+            color: rgb(var(--crm-fg-4a2a0e));
             padding: 13px 0;
           }
 
@@ -295,7 +297,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           /* Logo jako biała „metka” zwisająca z górnej krawędzi, zaokrąglona u dołu */
           .crmBrandMark {
             align-items: center;
-            background: #ffffff;
+            background: rgb(var(--crm-bg-ffffff));
             border-radius: 0 0 8px 8px;
             box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
             display: flex;
@@ -317,7 +319,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           }
 
           .crmBrand span {
-            color: #b7c5cf;
+            color: rgb(var(--crm-fg-b7c5cf));
             font-size: 14px;
           }
 
@@ -345,6 +347,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
       `}</style>
       <CrmAppHead />
+      <CrmThemeStyles />
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
           <Link aria-label="One CRM – lejek" className="crmBrandMark" href="/crm" title="Lejek">
@@ -467,8 +470,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       {children}
       <style jsx>{`
         .crmShell {
-          background: #f4f6f8;
-          color: #17202a;
+          background: rgb(var(--crm-bg-f4f6f8));
+          color: rgb(var(--crm-fg-17202a));
           display: grid;
           font-family: ${CRM_FONT_FAMILY};
           grid-template-columns: 64px minmax(0, 1fr);
@@ -476,8 +479,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         .crmSidebar {
-          background: linear-gradient(180deg, #ffc15e 0%, #fda243 45%, #f3842b 100%);
-          color: #4a2a0e;
+          background: linear-gradient(180deg, rgb(var(--crm-bg-ffc15e)) 0%, rgb(var(--crm-bg-fda243)) 45%, rgb(var(--crm-bg-f3842b)) 100%);
+          color: rgb(var(--crm-fg-4a2a0e));
           display: flex;
           flex-direction: column;
           gap: 18px;
@@ -500,7 +503,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         /* Logo jako biała „metka” – szerokość jak kafelek „Strefa agenta”, kliknięcie → lejek */
         .crmBrand :global(.crmBrandMark) {
           align-items: center;
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border-radius: 0 0 8px 8px;
           box-shadow: 0 6px 14px rgba(120, 50, 0, 0.25);
           display: flex;
@@ -538,7 +541,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         .crmLogout {
           align-items: center;
           border-radius: 8px;
-          color: #5a300d;
+          color: rgb(var(--crm-fg-5a300d));
           display: flex;
           height: 39px;
           justify-content: center;
@@ -548,9 +551,9 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         :global(.crmTooltip) {
-          background: #17202a;
+          background: rgb(var(--crm-bg-17202a));
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font-size: 13px;
           font-weight: 800;
           left: calc(100% + 12px);
@@ -578,7 +581,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
         /* Ustawienia (Lead Manager, Czat ofertowy) – wspólna obwódka */
         .crmNavGroup {
-          border: 1.5px solid rgba(255, 255, 255, 0.7);
+          border: 1.5px solid rgb(var(--crm-bd-ffffff) / 0.7);
           border-radius: 12px;
           display: grid;
           gap: 6px;
@@ -591,10 +594,10 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
         :global(.crmNavBadge) {
           align-items: center;
-          background: #e5484d;
+          background: rgb(var(--crm-bg-e5484d));
           border-radius: 999px;
           box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(120, 50, 0, 0.35);
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           font-size: 10px;
           font-variant-numeric: tabular-nums;
@@ -612,26 +615,26 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         :global(.crmNavBadge.tasks) {
-          background: #3c61c4;
+          background: rgb(var(--crm-bg-3c61c4));
         }
 
         :global(.crmNavBadge.tasks.overdue) {
-          background: #e8833a;
+          background: rgb(var(--crm-bg-e8833a));
         }
 
 
 
         :global(.crmNavItem:hover),
         :global(.crmNavItem:focus-visible) {
-          background: rgba(255, 255, 255, 0.38);
-          color: #3d1f06;
+          background: rgb(var(--crm-bg-ffffff) / 0.38);
+          color: rgb(var(--crm-fg-3d1f06));
         }
 
         /* Aktywna zakładka: biały „kafelek” z pomarańczową ikoną */
         :global(.crmNavItem.active) {
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           box-shadow: 0 4px 12px rgba(160, 70, 0, 0.28);
-          color: #e2650f;
+          color: rgb(var(--crm-fg-e2650f));
         }
 
         .crmNav :global(svg),
@@ -647,9 +650,9 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
 
         .crmLogout {
           align-self: center;
-          background: rgba(255, 255, 255, 0.28);
-          border: 1px solid rgba(255, 255, 255, 0.55);
-          color: #5a300d;
+          background: rgb(var(--crm-bg-ffffff) / 0.28);
+          border: 1px solid rgb(var(--crm-bd-ffffff) / 0.55);
+          color: rgb(var(--crm-fg-5a300d));
           font: inherit;
           margin-top: auto;
         }
@@ -658,11 +661,11 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         .crmSidebar :global(.crmAgentLink) {
           align-items: center;
           align-self: center;
-          background: rgba(255, 255, 255, 0.85);
-          border: 1.5px solid #ffffff;
+          background: rgb(var(--crm-bg-ffffff) / 0.85);
+          border: 1.5px solid rgb(var(--crm-bd-ffffff));
           border-radius: 10px;
           box-shadow: 0 3px 10px rgba(120, 50, 0, 0.22);
-          color: #c2560c;
+          color: rgb(var(--crm-fg-c2560c));
           display: flex;
           flex-direction: column;
           gap: 2px;
@@ -691,12 +694,12 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         .crmSidebar :global(.crmAgentLink:hover) {
-          background: #ffffff;
-          color: #a3460a;
+          background: rgb(var(--crm-bg-ffffff));
+          color: rgb(var(--crm-fg-a3460a));
         }
 
         .crmLogout:hover {
-          background: rgba(255, 255, 255, 0.5);
+          background: rgb(var(--crm-bg-ffffff) / 0.5);
         }
 
         @media (max-width: 900px) {

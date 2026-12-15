@@ -218,8 +218,8 @@ export default function CrmPartnersPage() {
       <style jsx>{`
         .ptPage {
           align-content: start;
-          background: #f7f7f8;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f7f7f8));
+          color: rgb(var(--crm-fg-21232c));
           display: grid;
           gap: 14px;
           min-height: 100vh;
@@ -237,7 +237,7 @@ export default function CrmPartnersPage() {
           gap: 6px;
         }
         .ptHeader :global(a) {
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           font-size: 13px;
           text-decoration: none;
         }
@@ -247,15 +247,15 @@ export default function CrmPartnersPage() {
         }
         .ptHeader p,
         .ptMuted {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 13px;
           line-height: 1.5;
           margin: 0;
         }
         .ptError {
-          background: #fdeeee;
+          background: rgb(var(--crm-bg-fdeeee));
           border-radius: 8px;
-          color: #a83434;
+          color: rgb(var(--crm-fg-a83434));
           margin: 0;
           padding: 10px 12px;
         }
@@ -273,8 +273,8 @@ export default function CrmPartnersPage() {
           gap: 6px;
         }
         .ptCard {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           display: grid;
           gap: 12px;
@@ -294,7 +294,7 @@ export default function CrmPartnersPage() {
           gap: 5px;
         }
         .ptGrid span {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 12px;
           font-weight: 600;
         }
@@ -303,7 +303,7 @@ export default function CrmPartnersPage() {
         }
         .ptGrid input:not([type="checkbox"]),
         .ptGrid select {
-          border: 1px solid #d5d9de;
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
           font: inherit;
           font-size: 13px;
@@ -316,10 +316,10 @@ export default function CrmPartnersPage() {
           justify-content: flex-end;
         }
         button {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           font: inherit;
           font-size: 13px;
@@ -328,9 +328,9 @@ export default function CrmPartnersPage() {
           padding: 0 14px;
         }
         button.primary {
-          background: #2f9e62;
-          border-color: #2f9e62;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-2f9e62));
+          border-color: rgb(var(--crm-bd-2f9e62));
+          color: rgb(var(--crm-fg-ffffff));
         }
         button:disabled {
           opacity: 0.55;
@@ -343,7 +343,7 @@ export default function CrmPartnersPage() {
         }
         .ptList li {
           align-items: center;
-          border-top: 1px solid #eef0f2;
+          border-top: 1px solid rgb(var(--crm-bd-eef0f2));
           display: grid;
           gap: 10px;
           grid-template-columns: minmax(0, 1fr) auto auto;
@@ -359,7 +359,7 @@ export default function CrmPartnersPage() {
           display: grid;
         }
         .ptList small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
         }
         .ptBadge {
@@ -370,12 +370,12 @@ export default function CrmPartnersPage() {
           white-space: nowrap;
         }
         .ptBadge.ok {
-          background: #e6f6ec;
-          color: #1f7a48;
+          background: rgb(var(--crm-bg-e6f6ec));
+          color: rgb(var(--crm-fg-1f7a48));
         }
         .ptBadge.missing {
-          background: #fff4d6;
-          color: #8a6100;
+          background: rgb(var(--crm-bg-fff4d6));
+          color: rgb(var(--crm-fg-8a6100));
         }
         @media (max-width: 700px) {
           .ptGrid {

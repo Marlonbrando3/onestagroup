@@ -375,8 +375,8 @@ export default function CrmLeadsPage() {
 
       <style jsx>{`
         .leadsPage {
-          background: #ffffff;
-          color: #21232c;
+          background: rgb(var(--crm-bg-ffffff));
+          color: rgb(var(--crm-fg-21232c));
           display: flex;
           flex-direction: column;
           font-size: 13px;
@@ -400,28 +400,28 @@ export default function CrmLeadsPage() {
           margin: 0;
         }
         .leadsCount {
-          background: #eaf0fc;
+          background: rgb(var(--crm-bg-eaf0fc));
           border-radius: 999px;
-          color: #2b4fae;
+          color: rgb(var(--crm-fg-2b4fae));
           font-size: 13px;
           font-weight: 700;
           padding: 3px 10px;
         }
         .leadsHeader p {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           margin: 6px 0 0;
         }
         .leadsHeader p.lastAssigned {
-          background: #f2f7ff;
-          border: 1px solid #d6e2fb;
+          background: rgb(var(--crm-bg-f2f7ff));
+          border: 1px solid rgb(var(--crm-bd-d6e2fb));
           border-radius: 8px;
-          color: #344054;
+          color: rgb(var(--crm-fg-344054));
           display: inline-block;
           margin: 8px 0 0;
           padding: 6px 10px;
         }
         .leadsHeader p.lastAssigned strong {
-          color: #2b4fae;
+          color: rgb(var(--crm-fg-2b4fae));
         }
         .leadsTools {
           align-items: center;
@@ -434,19 +434,19 @@ export default function CrmLeadsPage() {
           gap: 4px;
         }
         .leadsViews button {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 999px;
-          color: #3b3e45;
+          color: rgb(var(--crm-fg-3b3e45));
           cursor: pointer;
           font: inherit;
           font-weight: 600;
           padding: 7px 12px;
         }
         .leadsViews button.active {
-          background: #eaf0fc;
-          border-color: #3c61c4;
-          color: #2b4fae;
+          background: rgb(var(--crm-bg-eaf0fc));
+          border-color: rgb(var(--crm-bd-3c61c4));
+          color: rgb(var(--crm-fg-2b4fae));
         }
         .assignRow {
           align-items: center;
@@ -454,10 +454,10 @@ export default function CrmLeadsPage() {
           gap: 6px;
         }
         .deleteTestButton {
-          background: #ffffff;
-          border: 1px solid #f1b5b0;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-f1b5b0));
           border-radius: 6px;
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           cursor: pointer;
           font: inherit;
           font-weight: 700;
@@ -465,8 +465,8 @@ export default function CrmLeadsPage() {
           padding: 0 10px;
         }
         .deleteTestButton:hover {
-          background: #fff1f0;
-          border-color: #d92d20;
+          background: rgb(var(--crm-bg-fff1f0));
+          border-color: rgb(var(--crm-bd-d92d20));
         }
         .deleteTestButton.small {
           height: 26px;
@@ -479,35 +479,35 @@ export default function CrmLeadsPage() {
           gap: 3px;
         }
         .assignedInfo strong {
-          color: #1f7a48;
+          color: rgb(var(--crm-fg-1f7a48));
           font-weight: 700;
           white-space: nowrap;
         }
         .assignedInfo small {
-          color: #8a8f96;
+          color: rgb(var(--crm-fg-8a8f96));
           font-size: 11.5px;
         }
         .leadsTable tbody tr.assigned td {
-          background: #fbfcfb;
+          background: rgb(var(--crm-bg-fbfcfb));
         }
         .leadsTable tbody tr.assigned .nameCell :global(a),
         .leadsTable tbody tr.assigned .dateCell strong {
-          color: #5b6370;
+          color: rgb(var(--crm-fg-5b6370));
         }
         .leadsTable tbody tr.duplicate td {
-          background: #fff8db;
+          background: rgb(var(--crm-bg-fff8db));
         }
         .leadsTable tbody tr.duplicate td:first-child {
           box-shadow: inset 3px 0 0 #f0b429;
         }
         .leadsTable tbody tr.duplicate:hover td {
-          background: #fff2c2;
+          background: rgb(var(--crm-bg-fff2c2));
         }
         .dupBadge {
           align-self: flex-start;
-          background: #f7c948;
+          background: rgb(var(--crm-bg-f7c948));
           border-radius: 999px;
-          color: #5c4200;
+          color: rgb(var(--crm-fg-5c4200));
           display: inline-block;
           font-size: 10.5px;
           font-weight: 800;
@@ -518,14 +518,14 @@ export default function CrmLeadsPage() {
           white-space: nowrap;
         }
         .leadsCount.dup {
-          background: #fff1c2;
-          color: #8a5a00;
+          background: rgb(var(--crm-bg-fff1c2));
+          color: rgb(var(--crm-fg-8a5a00));
         }
         .ackButton {
-          background: #f7c948;
-          border: 1px solid #e0a800;
+          background: rgb(var(--crm-bg-f7c948));
+          border: 1px solid rgb(var(--crm-bd-e0a800));
           border-radius: 6px;
-          color: #4a3500;
+          color: rgb(var(--crm-fg-4a3500));
           cursor: pointer;
           font: inherit;
           font-size: 12px;
@@ -536,20 +536,20 @@ export default function CrmLeadsPage() {
           padding: 0 12px;
         }
         .ackButton:hover {
-          background: #f0b429;
+          background: rgb(var(--crm-bg-f0b429));
         }
         .ackButton:disabled {
           cursor: default;
           opacity: 0.6;
         }
         .duplicateInfo strong {
-          color: #8a5a00;
+          color: rgb(var(--crm-fg-8a5a00));
         }
         .leadsTable tbody tr.pending td:first-child {
           box-shadow: inset 3px 0 0 #3c61c4;
         }
         .leadsSearch {
-          border: 1px solid #d5d9de;
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 8px;
           font: inherit;
           height: 38px;
@@ -557,15 +557,15 @@ export default function CrmLeadsPage() {
           width: min(340px, 100%);
         }
         .leadsError {
-          background: #fff8f7;
-          border: 1px solid #f1b5b0;
+          background: rgb(var(--crm-bg-fff8f7));
+          border: 1px solid rgb(var(--crm-bd-f1b5b0));
           border-radius: 8px;
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           margin: 0;
           padding: 10px 12px;
         }
         .leadsTableWrap {
-          border: 1px solid #e3e6ea;
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           overflow-x: auto;
         }
@@ -575,9 +575,9 @@ export default function CrmLeadsPage() {
           width: 100%;
         }
         .leadsTable th {
-          background: #f7f8fa;
-          border-bottom: 1px solid #e3e6ea;
-          color: #667085;
+          background: rgb(var(--crm-bg-f7f8fa));
+          border-bottom: 1px solid rgb(var(--crm-bd-e3e6ea));
+          color: rgb(var(--crm-fg-667085));
           font-size: 11.5px;
           font-weight: 700;
           letter-spacing: 0.04em;
@@ -587,7 +587,7 @@ export default function CrmLeadsPage() {
           white-space: nowrap;
         }
         .leadsTable td {
-          border-bottom: 1px solid #eef1f4;
+          border-bottom: 1px solid rgb(var(--crm-bd-eef1f4));
           padding: 12px;
           vertical-align: top;
         }
@@ -595,7 +595,7 @@ export default function CrmLeadsPage() {
           border-bottom: 0;
         }
         .leadsTable tbody tr:hover td {
-          background: #fafbfc;
+          background: rgb(var(--crm-bg-fafbfc));
         }
         .dateCell strong,
         .nameCell :global(a) {
@@ -607,22 +607,22 @@ export default function CrmLeadsPage() {
         }
         .dateCell small,
         .nameCell small {
-          color: #8a8f96;
+          color: rgb(var(--crm-fg-8a8f96));
           display: block;
           font-size: 11.5px;
           margin-top: 3px;
         }
         .nameCell :global(a) {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 14px;
           text-decoration: none;
         }
         .nameCell :global(a:hover) {
-          color: #2b4fae;
+          color: rgb(var(--crm-fg-2b4fae));
           text-decoration: underline;
         }
         .leadsTable td a {
-          color: #2b4fae;
+          color: rgb(var(--crm-fg-2b4fae));
           text-decoration: none;
           white-space: nowrap;
         }
@@ -632,11 +632,11 @@ export default function CrmLeadsPage() {
           text-overflow: ellipsis;
         }
         .nameCell small.testSource {
-          color: #b26a00;
+          color: rgb(var(--crm-fg-b26a00));
           font-weight: 600;
         }
         .muted {
-          color: #a0a6ad;
+          color: rgb(var(--crm-fg-a0a6ad));
         }
         .inquiryCell {
           width: 38%;
@@ -646,7 +646,7 @@ export default function CrmLeadsPage() {
           -webkit-line-clamp: 3;
           background: none;
           border: 0;
-          color: #344054;
+          color: rgb(var(--crm-fg-344054));
           cursor: pointer;
           display: -webkit-box;
           font: inherit;
@@ -664,7 +664,7 @@ export default function CrmLeadsPage() {
           white-space: nowrap;
         }
         .actionCell select {
-          border: 1px solid #d5d9de;
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
           font: inherit;
           height: 32px;
@@ -672,10 +672,10 @@ export default function CrmLeadsPage() {
           padding: 0 6px;
         }
         .assignButton {
-          background: #2f9e62;
+          background: rgb(var(--crm-bg-2f9e62));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font: inherit;
           font-weight: 700;
@@ -683,14 +683,14 @@ export default function CrmLeadsPage() {
           padding: 0 12px;
         }
         .assignButton:hover {
-          background: #27875a;
+          background: rgb(var(--crm-bg-27875a));
         }
         .assignButton:disabled {
           opacity: 0.6;
         }
         .leadsEmpty {
           align-items: center;
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           display: flex;
           flex-direction: column;
           gap: 6px;
@@ -701,12 +701,12 @@ export default function CrmLeadsPage() {
           font-size: 34px;
         }
         .leadsEmpty strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 15px;
         }
         .sk {
           animation: leadsShimmer 1.4s ease-in-out infinite;
-          background: linear-gradient(90deg, #eef1f4 0%, #f7f8fa 40%, #e6eaee 60%, #eef1f4 100%);
+          background: linear-gradient(90deg, rgb(var(--crm-bg-eef1f4)) 0%, rgb(var(--crm-bg-f7f8fa)) 40%, rgb(var(--crm-bg-e6eaee)) 60%, rgb(var(--crm-bg-eef1f4)) 100%);
           background-size: 300% 100%;
           border-radius: 6px;
           display: block;

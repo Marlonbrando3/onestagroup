@@ -200,10 +200,10 @@ export default function CrmContactMover({
       <style jsx>{`
         .crmMoverHandle {
           align-items: center;
-          background: #ffffff;
-          border: 1px dashed #98a2b3;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px dashed rgb(var(--crm-bd-98a2b3));
           border-radius: 999px;
-          color: #475467;
+          color: rgb(var(--crm-fg-475467));
           cursor: grab;
           display: inline-flex;
           font: inherit;
@@ -214,8 +214,8 @@ export default function CrmContactMover({
           padding: 0 10px;
         }
         .crmMoverHandle:hover {
-          background: #f2f4f7;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f2f4f7));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmMoverHandle.dragging {
           cursor: grabbing;
@@ -252,32 +252,32 @@ export default function CrmContactMover({
           transition: transform 0.12s ease, box-shadow 0.12s ease;
         }
         .crmMoverDelete {
-          background: #fff1f0;
-          border: 2px dashed #d92d20;
-          color: #b42318;
+          background: rgb(var(--crm-bg-fff1f0));
+          border: 2px dashed rgb(var(--crm-bd-d92d20));
+          color: rgb(var(--crm-fg-b42318));
         }
         .crmMoverDelete.active {
-          background: #fee4e2;
+          background: rgb(var(--crm-bg-fee4e2));
           box-shadow: 0 16px 34px rgba(180, 35, 24, 0.18);
           transform: translateY(-2px);
         }
         .crmMoverMove {
-          background: #f2f4f7;
-          border: 2px dashed #98a2b3;
-          color: #475467;
+          background: rgb(var(--crm-bg-f2f4f7));
+          border: 2px dashed rgb(var(--crm-bd-98a2b3));
+          color: rgb(var(--crm-fg-475467));
         }
         .crmMoverMove.active {
-          background: #e4e7ec;
+          background: rgb(var(--crm-bg-e4e7ec));
           box-shadow: 0 16px 34px rgba(52, 64, 84, 0.16);
           transform: translateY(-2px);
         }
         .crmMoverPopup {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           bottom: 108px;
           box-shadow: 0 22px 60px rgba(21, 32, 43, 0.2);
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           display: grid;
           gap: 10px;
           left: 50%;
@@ -289,10 +289,10 @@ export default function CrmContactMover({
         }
         .crmMoverPopup > button:first-child {
           align-items: center;
-          background: #f4f6f8;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 20px;
           font-weight: 900;
@@ -310,29 +310,29 @@ export default function CrmContactMover({
           padding-right: 34px;
         }
         .crmMoverPopup select {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           min-height: 38px;
           padding: 0 10px;
         }
         .crmMoverPopup small {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           font-size: 12px;
         }
         .crmMoverPopup p {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           font-size: 12px;
           font-weight: 800;
           margin: 0;
         }
         .crmMoverPopup > button:last-child {
-          background: #475467;
+          background: rgb(var(--crm-bg-475467));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font: inherit;
           font-weight: 900;
           min-height: 38px;

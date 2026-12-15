@@ -157,7 +157,7 @@ export default function CrmDataSharesPanel({ contactId }: { contactId: string })
         }
         li small,
         .shareMuted {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 11.5px;
           margin: 0;
         }
@@ -167,7 +167,7 @@ export default function CrmDataSharesPanel({ contactId }: { contactId: string })
         }
         .shareForm select,
         .shareForm input:not([type="checkbox"]) {
-          border: 1px solid #d5d9de;
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
           font: inherit;
           font-size: 12px;
@@ -193,7 +193,7 @@ export default function CrmDataSharesPanel({ contactId }: { contactId: string })
         .shareActions :global(a) {
           background: transparent;
           border: 0;
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           cursor: pointer;
           font: inherit;
           font-size: 12px;
@@ -202,16 +202,16 @@ export default function CrmDataSharesPanel({ contactId }: { contactId: string })
           text-decoration: none;
         }
         .shareActions button.primary {
-          background: #2f9e62;
+          background: rgb(var(--crm-bg-2f9e62));
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           padding: 6px 10px;
         }
         .shareActions button:disabled {
           opacity: 0.5;
         }
         .shareWarn {
-          color: #a35b00;
+          color: rgb(var(--crm-fg-a35b00));
           font-size: 11.5px;
           margin: 0;
         }

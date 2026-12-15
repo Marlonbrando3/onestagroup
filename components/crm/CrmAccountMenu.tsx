@@ -76,10 +76,10 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
         }
         .crmAccountButton {
           align-items: center;
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           display: flex;
           font-size: 13px;
@@ -92,8 +92,8 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
           box-shadow: 0 0 0 3px rgba(33, 110, 99, 0.18);
         }
         .crmAccountPanel {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           box-shadow: 0 16px 40px rgba(21, 32, 43, 0.18);
           display: grid;
@@ -106,18 +106,18 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
           z-index: 150;
         }
         .crmAccountPanel header {
-          border-bottom: 1px solid #eef0f2;
+          border-bottom: 1px solid rgb(var(--crm-bd-eef0f2));
           display: grid;
           gap: 1px;
           margin-bottom: 4px;
           padding: 8px 10px 10px;
         }
         .crmAccountPanel header strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 14px;
         }
         .crmAccountPanel header small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -127,7 +127,7 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
           background: transparent;
           border: 0;
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           display: flex;
           font: inherit;
@@ -137,10 +137,10 @@ export default function CrmAccountMenu({ name, email }: { name: string; email: s
           text-align: left;
         }
         .crmAccountPanel button:hover {
-          background: #f3f5f7;
+          background: rgb(var(--crm-bg-f3f5f7));
         }
         .crmAccountPanel button.danger {
-          color: #c0392b;
+          color: rgb(var(--crm-fg-c0392b));
         }
       `}</style>
     </div>

@@ -155,7 +155,7 @@ export function CrmFlagChips({
         .crmFlagChip {
           align-items: center;
           border-radius: 4px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           font-size: 10.5px;
           font-weight: 600;
@@ -170,8 +170,8 @@ export function CrmFlagChips({
           white-space: nowrap;
         }
         .crmFlagChip.more {
-          background: #e7eaee;
-          color: #4b5563;
+          background: rgb(var(--crm-bg-e7eaee));
+          color: rgb(var(--crm-fg-4b5563));
         }
       `}</style>
     </span>
@@ -412,10 +412,10 @@ export function CrmFlagPicker({
         .crmPotentialToggle,
         .crmFlagAdd {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 999px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           cursor: pointer;
           display: inline-flex;
           font-size: 12px;
@@ -426,15 +426,15 @@ export function CrmFlagPicker({
         }
         .crmPotentialToggle:hover,
         .crmFlagAdd:hover {
-          border-color: #9aa3ae;
-          color: #21232c;
+          border-color: rgb(var(--crm-bd-9aa3ae));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmSignalToggle {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 999px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           cursor: pointer;
           display: inline-flex;
           font-size: 12px;
@@ -444,42 +444,42 @@ export function CrmFlagPicker({
           padding: 0 11px 0 9px;
         }
         .crmSignalToggle:hover {
-          border-color: #9aa3ae;
-          color: #21232c;
+          border-color: rgb(var(--crm-bd-9aa3ae));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmSignalDot {
-          background: #b9bfc7;
+          background: rgb(var(--crm-bg-b9bfc7));
           border-radius: 999px;
           height: 8px;
           width: 8px;
         }
         .crmSignalToggle.on {
-          background: #eef2fc;
-          border-color: #3c61c4;
-          color: #2b4fae;
+          background: rgb(var(--crm-bg-eef2fc));
+          border-color: rgb(var(--crm-bd-3c61c4));
+          color: rgb(var(--crm-fg-2b4fae));
         }
         .crmSignalToggle.on .crmSignalDot {
           animation: crmSignalToggleSiren 2.8s ease-in-out infinite;
-          background: #3c61c4;
+          background: rgb(var(--crm-bg-3c61c4));
           box-shadow: 0 0 6px 1px rgba(60, 97, 196, 0.55);
         }
         @keyframes crmSignalToggleSiren {
           0%,
           100% {
-            background: #3c61c4;
+            background: rgb(var(--crm-bg-3c61c4));
             box-shadow: 0 0 6px 1px rgba(60, 97, 196, 0.55);
           }
           50% {
-            background: #e5484d;
+            background: rgb(var(--crm-bg-e5484d));
             box-shadow: 0 0 6px 1px rgba(229, 72, 77, 0.55);
           }
         }
         .crmPartnerToggle {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 999px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           cursor: pointer;
           display: inline-flex;
           font-size: 12px;
@@ -489,38 +489,38 @@ export function CrmFlagPicker({
           padding: 0 11px 0 8px;
         }
         .crmPartnerToggle:hover {
-          border-color: #9aa3ae;
-          color: #21232c;
+          border-color: rgb(var(--crm-bd-9aa3ae));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmPartnerBox {
           align-items: center;
-          border: 1.5px solid #9aa3ae;
+          border: 1.5px solid rgb(var(--crm-bd-9aa3ae));
           border-radius: 4px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           height: 15px;
           justify-content: center;
           width: 15px;
         }
         .crmPartnerToggle.on {
-          background: #a67cf0;
-          border-color: #a67cf0;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-a67cf0));
+          border-color: rgb(var(--crm-bd-a67cf0));
+          color: rgb(var(--crm-fg-ffffff));
         }
         .crmPartnerToggle.on .crmPartnerBox {
-          background: #ffffff;
-          border-color: #ffffff;
-          color: #a67cf0;
+          background: rgb(var(--crm-bg-ffffff));
+          border-color: rgb(var(--crm-bd-ffffff));
+          color: rgb(var(--crm-fg-a67cf0));
         }
         .crmPotentialToggle.on {
-          background: #e6f6ec;
-          border-color: #7fcb9c;
-          color: #17723d;
+          background: rgb(var(--crm-bg-e6f6ec));
+          border-color: rgb(var(--crm-bd-7fcb9c));
+          color: rgb(var(--crm-fg-17723d));
         }
         .crmFlagTag {
           align-items: center;
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           font-size: 12px;
           font-weight: 600;
@@ -529,10 +529,10 @@ export function CrmFlagPicker({
           padding: 0 6px 0 11px;
         }
         .crmFlagTag button {
-          background: rgba(255, 255, 255, 0.22);
+          background: rgb(var(--crm-bg-ffffff) / 0.22);
           border: 0;
           border-radius: 50%;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font-size: 14px;
           height: 18px;
@@ -541,11 +541,11 @@ export function CrmFlagPicker({
           width: 18px;
         }
         .crmFlagTag button:hover {
-          background: rgba(255, 255, 255, 0.4);
+          background: rgb(var(--crm-bg-ffffff) / 0.4);
         }
         .crmFlagPopover {
-          background: #ffffff;
-          border: 1px solid #dcdfe4;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-dcdfe4));
           border-radius: 8px;
           box-shadow: 0 12px 32px rgba(21, 32, 43, 0.16);
           left: 0;
@@ -556,7 +556,7 @@ export function CrmFlagPicker({
           z-index: 40;
         }
         .crmFlagPopoverTitle {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.06em;
@@ -579,7 +579,7 @@ export function CrmFlagPicker({
           background: none;
           border: 0;
           border-radius: 6px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           display: flex;
           flex: 1;
@@ -590,12 +590,12 @@ export function CrmFlagPicker({
           text-align: left;
         }
         .crmFlagOption:hover {
-          background: #f3f5f7;
+          background: rgb(var(--crm-bg-f3f5f7));
         }
         .crmFlagCheck {
           border: 1.5px solid;
           border-radius: 4px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: grid;
           flex-shrink: 0;
           font-size: 11px;
@@ -616,14 +616,14 @@ export function CrmFlagPicker({
           white-space: nowrap;
         }
         .crmFlagOption small {
-          color: #8a8f96;
+          color: rgb(var(--crm-fg-8a8f96));
           font-size: 11px;
         }
         .crmFlagDelete {
           background: none;
           border: 0;
           border-radius: 6px;
-          color: #8a8f96;
+          color: rgb(var(--crm-fg-8a8f96));
           cursor: pointer;
           display: grid;
           height: 28px;
@@ -631,17 +631,17 @@ export function CrmFlagPicker({
           width: 28px;
         }
         .crmFlagDelete:hover {
-          background: #fdecec;
-          color: #c53030;
+          background: rgb(var(--crm-bg-fdecec));
+          color: rgb(var(--crm-fg-c53030));
         }
         .crmFlagNew {
-          border-top: 1px solid #eceef1;
+          border-top: 1px solid rgb(var(--crm-bd-eceef1));
           display: grid;
           gap: 8px;
           padding-top: 10px;
         }
         .crmFlagNew label {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 11px;
           font-weight: 700;
           letter-spacing: 0.06em;
@@ -652,7 +652,7 @@ export function CrmFlagPicker({
           gap: 6px;
         }
         .crmFlagNewRow input {
-          border: 1px solid #d5d9df;
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 6px;
           flex: 1;
           font-size: 13px;
@@ -661,10 +661,10 @@ export function CrmFlagPicker({
           padding: 0 9px;
         }
         .crmFlagNewRow button {
-          background: #21232c;
+          background: rgb(var(--crm-bg-21232c));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font-size: 13px;
           font-weight: 600;
@@ -680,7 +680,7 @@ export function CrmFlagPicker({
           gap: 6px;
         }
         .crmFlagPalette button {
-          border: 2px solid #ffffff;
+          border: 2px solid rgb(var(--crm-bd-ffffff));
           border-radius: 50%;
           box-shadow: 0 0 0 1px #d5d9df;
           cursor: pointer;
@@ -694,7 +694,7 @@ export function CrmFlagPicker({
         .crmFlagPreview {
           align-items: center;
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           font-size: 12px;
           font-weight: 600;
@@ -704,7 +704,7 @@ export function CrmFlagPicker({
           padding: 0 11px;
         }
         .crmFlagError {
-          color: #c53030;
+          color: rgb(var(--crm-fg-c53030));
           font-size: 12px;
           margin: 8px 0 0;
         }

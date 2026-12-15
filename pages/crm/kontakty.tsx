@@ -95,7 +95,7 @@ export default function CRMContactsPage() {
         }
 
         .crmTopbar p {
-          color: #216e63;
+          color: rgb(var(--crm-fg-216e63));
           font-size: 13px;
           font-weight: 800;
           margin: 0 0 4px;
@@ -110,10 +110,10 @@ export default function CRMContactsPage() {
 
         :global(.crmPrimaryButton) {
           align-items: center;
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 8px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: inline-flex;
           font-size: 13px;
           font-weight: 900;
@@ -124,8 +124,8 @@ export default function CRMContactsPage() {
 
         .crmSearch {
           align-self: start;
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           max-width: 680px;
           min-height: 44px;
@@ -135,8 +135,8 @@ export default function CRMContactsPage() {
         }
 
         .crmTable {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           box-shadow: 0 14px 34px rgba(21, 32, 43, 0.08);
           min-height: 320px;
@@ -152,8 +152,8 @@ export default function CRMContactsPage() {
         }
 
         .crmTableHeader {
-          background: #f9fafb;
-          color: #667085;
+          background: rgb(var(--crm-bg-f9fafb));
+          color: rgb(var(--crm-fg-667085));
           font-size: 12px;
           font-weight: 800;
           text-transform: uppercase;
@@ -168,11 +168,11 @@ export default function CRMContactsPage() {
 
         .crmContactsLoaderCard {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #e5e9ee;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e5e9ee));
           border-radius: 10px;
           box-shadow: 0 12px 30px rgba(21, 32, 43, 0.09);
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           display: flex;
           font-size: 13px;
           gap: 11px;
@@ -181,9 +181,9 @@ export default function CRMContactsPage() {
 
         .crmContactsLoader {
           animation: crmContactsLoaderSpin 0.8s linear infinite;
-          border: 2px solid #d7e4e1;
+          border: 2px solid rgb(var(--crm-bd-d7e4e1));
           border-radius: 999px;
-          border-top-color: #216e63;
+          border-top-color: rgb(var(--crm-bd-216e63));
           height: 22px;
           width: 22px;
         }
@@ -196,7 +196,7 @@ export default function CRMContactsPage() {
 
         .crmContactLine {
           align-items: center;
-          border-top: 1px solid #d8dee7;
+          border-top: 1px solid rgb(var(--crm-bd-d8dee7));
         }
 
         .crmContactIdentity {
@@ -209,12 +209,12 @@ export default function CRMContactsPage() {
         .crmContactIdentity span,
         .crmLinks a,
         .crmMuted {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           font-size: 13px;
         }
 
         .crmContactIdentity a {
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           display: inline-block;
           font-size: 16px;
         }
@@ -226,9 +226,9 @@ export default function CRMContactsPage() {
 
         .crmAvatar {
           align-items: center;
-          background: #e8eef3;
+          background: rgb(var(--crm-bg-e8eef3));
           border-radius: 8px;
-          color: #2f4658;
+          color: rgb(var(--crm-fg-2f4658));
           display: flex;
           flex: 0 0 auto;
           font-weight: 800;
@@ -238,9 +238,9 @@ export default function CRMContactsPage() {
         }
 
         .crmStatusPill {
-          background: #e7f2ef;
+          background: rgb(var(--crm-bg-e7f2ef));
           border-radius: 999px;
-          color: #155149;
+          color: rgb(var(--crm-fg-155149));
           display: inline-flex;
           font-size: 13px;
           font-weight: 800;
@@ -250,7 +250,7 @@ export default function CRMContactsPage() {
         }
 
         .crmError {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           margin: 0;
         }
 

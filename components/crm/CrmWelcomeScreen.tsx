@@ -93,7 +93,7 @@ export default function CrmWelcomeScreen({
         }
 
         .crmGreetingText {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 24px;
           font-weight: 500;
           letter-spacing: -0.01em;
@@ -101,17 +101,17 @@ export default function CrmWelcomeScreen({
         }
 
         .crmGreetingText strong {
-          color: #216e63;
+          color: rgb(var(--crm-fg-216e63));
           font-weight: 700;
         }
 
         .crmGreetingSub {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #dfe5ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-dfe5ea));
           border-radius: 999px;
           box-shadow: 0 6px 18px rgba(21, 32, 43, 0.08);
-          color: #344054;
+          color: rgb(var(--crm-fg-344054));
           display: inline-flex;
           font-size: 14px;
           font-weight: 600;
@@ -122,9 +122,9 @@ export default function CrmWelcomeScreen({
 
         .crmGreetingSpinner {
           animation: crmGreetingSpin 0.8s linear infinite;
-          border: 2.5px solid #d7e4e1;
+          border: 2.5px solid rgb(var(--crm-bd-d7e4e1));
           border-radius: 50%;
-          border-top-color: #216e63;
+          border-top-color: rgb(var(--crm-bd-216e63));
           display: inline-block;
           flex-shrink: 0;
           height: 18px;

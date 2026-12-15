@@ -1,5 +1,6 @@
 import CrmLayout from "@/components/crm/CrmLayout";
 import CrmPushToggle from "@/components/crm/CrmPushToggle";
+import { useCrmThemePreference } from "@/components/crm/CrmTheme";
 import {
   CrmNotificationSettings,
   reminderLeadLabel,
@@ -18,6 +19,7 @@ export default function CRMAccountPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [themePreference, setThemePreference] = useCrmThemePreference();
 
   async function api(init?: RequestInit) {
     const { data } = await supabase.auth.getSession();
@@ -84,6 +86,32 @@ export default function CRMAccountPage() {
         </header>
 
         {error ? <p className="crmAccountError">{error}</p> : null}
+
+        <div className="crmAccountCard">
+          <h2>Wygląd</h2>
+          <p className="crmAccountHint">Motyw CRM na tym urządzeniu.</p>
+          <div className="crmThemePicker" role="radiogroup" aria-label="Motyw">
+            {(
+              [
+                ["light", "Jasny", "☀️"],
+                ["dark", "Ciemny", "🌙"],
+                ["system", "Jak w systemie", "💻"],
+              ] as const
+            ).map(([value, label, icon]) => (
+              <button
+                aria-checked={themePreference === value}
+                className={themePreference === value ? "active" : ""}
+                key={value}
+                role="radio"
+                type="button"
+                onClick={() => setThemePreference(value)}
+              >
+                <span aria-hidden="true">{icon}</span>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="crmAccountCard">
           <CrmPushToggle inline />
@@ -208,9 +236,37 @@ export default function CRMAccountPage() {
         ) : null}
       </section>
       <style jsx>{`
+        .crmThemePicker {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .crmThemePicker button {
+          align-items: center;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 10px;
+          color: rgb(var(--crm-fg-3b3e45));
+          cursor: pointer;
+          display: inline-flex;
+          font: inherit;
+          font-size: 14px;
+          font-weight: 600;
+          gap: 8px;
+          min-height: 42px;
+          padding: 0 16px;
+        }
+        .crmThemePicker button:hover {
+          border-color: rgb(var(--crm-bd-e8892b));
+        }
+        .crmThemePicker button.active {
+          background: rgb(var(--crm-bg-fff4d6));
+          border-color: rgb(var(--crm-bd-e8892b));
+          color: rgb(var(--crm-fg-a3460a));
+        }
         .crmAccountPage {
-          background: #f7f7f8;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f7f7f8));
+          color: rgb(var(--crm-fg-21232c));
           display: grid;
           align-content: start;
           gap: 14px;
@@ -223,7 +279,7 @@ export default function CRMAccountPage() {
           max-width: 720px;
         }
         .crmAccountHeader :global(a) {
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           font-size: 13px;
           text-decoration: none;
         }
@@ -232,13 +288,13 @@ export default function CRMAccountPage() {
           margin: 4px 0 0;
         }
         .crmAccountHeader p {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 14px;
           margin: 0;
         }
         .crmAccountCard {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           display: grid;
           gap: 10px;
@@ -250,7 +306,7 @@ export default function CRMAccountPage() {
           margin: 0;
         }
         .crmAccountHint {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 13px;
           line-height: 1.5;
           margin: 0;
@@ -268,7 +324,7 @@ export default function CRMAccountPage() {
           gap: 4px;
         }
         .crmReminderRow {
-          border-bottom: 1px solid #f0f1f3;
+          border-bottom: 1px solid rgb(var(--crm-bd-f0f1f3));
           padding: 6px 0;
         }
         .crmSwitch {
@@ -280,14 +336,14 @@ export default function CRMAccountPage() {
           padding: 4px 0;
         }
         .crmSwitch input {
-          accent-color: #216e63;
+          accent-color: rgb(var(--crm-fg-216e63));
           height: 18px;
           width: 18px;
         }
         .crmTimeInput,
         .crmReminderRow select {
-          background: #ffffff;
-          border: 1px solid #c6c8cc;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-c6c8cc));
           border-radius: 6px;
           font: inherit;
           font-size: 14px;
@@ -309,15 +365,15 @@ export default function CRMAccountPage() {
           max-width: 720px;
         }
         .crmAccountSave .ok {
-          color: #08a742;
+          color: rgb(var(--crm-fg-08a742));
           font-size: 13px;
           font-weight: 600;
         }
         .crmAccountSave button {
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 8px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font: inherit;
           font-size: 14px;
@@ -330,7 +386,7 @@ export default function CRMAccountPage() {
           opacity: 0.5;
         }
         .crmAccountError {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           margin: 0;
         }
       `}</style>

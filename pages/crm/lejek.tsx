@@ -2524,7 +2524,7 @@ export default function CRMPipelinePage() {
       </section>
       <style jsx>{`
         .crmPipelinePage {
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           display: flex;
           flex-direction: column;
           font-size: 75%;
@@ -2554,10 +2554,10 @@ export default function CRMPipelinePage() {
 
         .crmDailyTasksButton {
           align-items: center;
-          background: #fdf3d3;
-          border: 1px solid #f0d98c;
+          background: rgb(var(--crm-bg-fdf3d3));
+          border: 1px solid rgb(var(--crm-bd-f0d98c));
           border-radius: 6px;
-          color: #6b4e00;
+          color: rgb(var(--crm-fg-6b4e00));
           cursor: pointer;
           display: inline-flex;
           font: inherit;
@@ -2570,13 +2570,13 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTasksButton:hover {
-          background: #fbeab3;
+          background: rgb(var(--crm-bg-fbeab3));
         }
 
         .crmDailyTasksButton span {
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border-radius: 999px;
-          color: #6b4e00;
+          color: rgb(var(--crm-fg-6b4e00));
           font-size: 11px;
           min-width: 20px;
           padding: 2px 6px;
@@ -2594,13 +2594,13 @@ export default function CRMPipelinePage() {
           animation: crmDueSoonGlow 5s ease-in-out infinite;
           background-image: linear-gradient(
             105deg,
-            rgba(240, 140, 60, 0) 0%,
-            rgba(240, 140, 60, 0) 35%,
-            rgba(240, 140, 60, 0.12) 45%,
-            rgba(245, 158, 80, 0.24) 50%,
-            rgba(240, 140, 60, 0.12) 55%,
-            rgba(240, 140, 60, 0) 65%,
-            rgba(240, 140, 60, 0) 100%
+            rgb(var(--crm-bg-f08c3c) / 0) 0%,
+            rgb(var(--crm-bg-f08c3c) / 0) 35%,
+            rgb(var(--crm-bg-f08c3c) / 0.12) 45%,
+            rgb(var(--crm-bg-f59e50) / 0.24) 50%,
+            rgb(var(--crm-bg-f08c3c) / 0.12) 55%,
+            rgb(var(--crm-bg-f08c3c) / 0) 65%,
+            rgb(var(--crm-bg-f08c3c) / 0) 100%
           );
           background-repeat: no-repeat;
           background-size: 300% 100%;
@@ -2619,7 +2619,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineWhen {
-          border-top: 1px solid #eceef1;
+          border-top: 1px solid rgb(var(--crm-bd-eceef1));
           display: grid;
           gap: 10px;
           margin-top: 4px;
@@ -2642,16 +2642,16 @@ export default function CRMPipelinePage() {
         /* Pola daty i godziny z pomarańczową obwódką – widać, że można je edytować */
         .crmPipelineWhenRow input[type="date"],
         .crmPipelineWhenRow input[type="time"] {
-          border-color: #f0a24a !important;
+          border-color: rgb(var(--crm-bd-f0a24a)) !important;
         }
 
         .crmPipelineWhenRow input[type="time"]:disabled {
-          border-color: #d5d9de !important;
-          color: #a0a6ad;
+          border-color: rgb(var(--crm-bd-d5d9de)) !important;
+          color: rgb(var(--crm-fg-a0a6ad));
         }
 
         .crmPipelineWhenRow > span {
-          color: #6b7280;
+          color: rgb(var(--crm-fg-6b7280));
           display: inline-flex;
           flex-shrink: 0;
           width: 20px;
@@ -2659,10 +2659,10 @@ export default function CRMPipelinePage() {
 
         .crmStagnationToggle {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 999px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           cursor: pointer;
           display: inline-flex;
           font: inherit;
@@ -2675,18 +2675,18 @@ export default function CRMPipelinePage() {
         }
 
         .crmStagnationToggle:hover {
-          background: #f4f6f8;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f4f6f8));
+          color: rgb(var(--crm-fg-21232c));
         }
 
         .crmStagnationToggle.active {
-          background: #eef0f3;
-          border-color: #8a9099;
-          color: #21232c;
+          background: rgb(var(--crm-bg-eef0f3));
+          border-color: rgb(var(--crm-bd-8a9099));
+          color: rgb(var(--crm-fg-21232c));
         }
 
         .crmStagnationCount {
-          background: #eef0f2;
+          background: rgb(var(--crm-bg-eef0f2));
           border-radius: 999px;
           font-size: 11px;
           min-width: 20px;
@@ -2695,7 +2695,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmStagnationToggle.active .crmStagnationCount {
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
         }
 
         .crmPipelineFilter select {
@@ -2704,7 +2704,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineTopbar label {
           align-items: center;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 12px;
           font-weight: 800;
@@ -2715,18 +2715,18 @@ export default function CRMPipelinePage() {
         .crmPipelineTopbar select,
         .crmPipelineTopbar input {
           appearance: none;
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           min-width: 210px;
           padding: 7px 28px 7px 10px;
         }
 
         .crmPipelineTopbar input.crmPipelineOwnerLocked {
-          background: #e4e7ec;
-          color: #667085;
+          background: rgb(var(--crm-bg-e4e7ec));
+          color: rgb(var(--crm-fg-667085));
           cursor: not-allowed;
           font-weight: 800;
           padding-right: 10px;
@@ -2734,7 +2734,7 @@ export default function CRMPipelinePage() {
 
         .crmAppHeader {
           align-items: center;
-          border-bottom: 1px solid #e3e6ea;
+          border-bottom: 1px solid rgb(var(--crm-bd-e3e6ea));
           display: grid;
           flex: 0 0 auto;
           gap: 16px;
@@ -2751,7 +2751,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmAppHeaderTitle span {
-          color: #8a8e94;
+          color: rgb(var(--crm-fg-8a8e94));
           font-size: 12px;
           font-weight: 700;
           letter-spacing: 0.04em;
@@ -2759,7 +2759,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmAppHeaderTitle h1 {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 20px;
           font-weight: 700;
           margin: 0;
@@ -2774,7 +2774,7 @@ export default function CRMPipelinePage() {
 
         .crmAppHeaderGreeting {
           align-items: center;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           display: flex;
           font-size: 14px;
           gap: 10px;
@@ -2784,7 +2784,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmAppHeaderGreeting strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-weight: 700;
         }
 
@@ -2800,9 +2800,9 @@ export default function CRMPipelinePage() {
 
         .crmAppHeaderAvatar {
           align-items: center;
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: flex;
           font-size: 13px;
           font-weight: 800;
@@ -2819,10 +2819,10 @@ export default function CRMPipelinePage() {
 
         .crmContactSearch input {
           appearance: none;
-          background: #f4f6f8;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 8px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           font-size: 14px;
           min-height: 38px;
@@ -2832,8 +2832,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactSearch input:focus {
-          background: #ffffff;
-          border-color: #216e63;
+          background: rgb(var(--crm-bg-ffffff));
+          border-color: rgb(var(--crm-bd-216e63));
           box-shadow: 0 0 0 3px rgba(33, 110, 99, 0.12);
         }
 
@@ -2846,12 +2846,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineTopbar .crmContactSearch input:focus {
-          border-color: #216e63;
+          border-color: rgb(var(--crm-bd-216e63));
           box-shadow: 0 0 0 3px rgba(33, 110, 99, 0.12);
         }
 
         .crmContactSearchIcon {
-          border: 2px solid #667085;
+          border: 2px solid rgb(var(--crm-bd-667085));
           border-radius: 999px;
           height: 11px;
           left: 13px;
@@ -2863,7 +2863,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactSearchIcon::after {
-          background: #667085;
+          background: rgb(var(--crm-bg-667085));
           content: "";
           height: 2px;
           left: 8px;
@@ -2875,8 +2875,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactSuggestions {
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 8px;
           box-shadow: 0 16px 36px rgba(21, 32, 43, 0.16);
           left: 0;
@@ -2894,7 +2894,7 @@ export default function CRMPipelinePage() {
           background: transparent;
           border: 0;
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           cursor: pointer;
           display: grid;
           font: inherit;
@@ -2907,14 +2907,14 @@ export default function CRMPipelinePage() {
 
         .crmContactSuggestions button:hover,
         .crmContactSuggestions button.highlighted {
-          background: #edf5f3;
+          background: rgb(var(--crm-bg-edf5f3));
         }
 
         .crmContactSuggestionAvatar {
           align-items: center;
-          background: #dcebe7;
+          background: rgb(var(--crm-bg-dcebe7));
           border-radius: 999px;
-          color: #216e63;
+          color: rgb(var(--crm-fg-216e63));
           display: flex;
           font-size: 12px;
           font-weight: 900;
@@ -2941,14 +2941,14 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactSuggestionText small {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           font-size: 10px;
         }
 
         .crmContactSuggestionStatus {
-          background: #eef2f6;
+          background: rgb(var(--crm-bg-eef2f6));
           border-radius: 999px;
-          color: #475467;
+          color: rgb(var(--crm-fg-475467));
           font-size: 9px;
           font-weight: 800;
           max-width: 110px;
@@ -2959,7 +2959,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactSearchState {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           font-size: 11px;
           margin: 0;
           padding: 12px;
@@ -2968,10 +2968,10 @@ export default function CRMPipelinePage() {
 
         .crmSalesChanceButton,
         .crmEditPipelineButton {
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font: inherit;
           font-size: 12px;
           font-weight: 900;
@@ -2980,10 +2980,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmDeletePipelineButton {
-          background: #d92d20;
+          background: rgb(var(--crm-bg-d92d20));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font: inherit;
           font-size: 12px;
           font-weight: 900;
@@ -3002,7 +3002,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineEditorTop {
           align-items: center;
-          background: #f4f6f8;
+          background: rgb(var(--crm-bg-f4f6f8));
           border-radius: 8px;
           display: grid;
           flex: 0 0 auto;
@@ -3013,10 +3013,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineEditorTop input {
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           min-height: 36px;
           padding: 0 10px;
@@ -3034,13 +3034,13 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineEditorTop button:nth-of-type(1) {
-          background: #216e63;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-216e63));
+          color: rgb(var(--crm-fg-ffffff));
         }
 
         .crmPipelineEditorTop button:nth-of-type(2) {
-          background: #e4e7ec;
-          color: #344054;
+          background: rgb(var(--crm-bg-e4e7ec));
+          color: rgb(var(--crm-fg-344054));
         }
 
         .crmPipelineEditorTop button:disabled {
@@ -3061,7 +3061,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineEditorColumn {
-          background: #f4f6f8;
+          background: rgb(var(--crm-bg-f4f6f8));
           border-radius: 8px;
           display: grid;
           min-height: 220px;
@@ -3070,10 +3070,10 @@ export default function CRMPipelinePage() {
 
         .crmPipelineEditorColumn input {
           align-self: start;
-          background: #ffffff;
-          border: 1px solid #d5d9df;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9df));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           font-size: 12px;
           font-weight: 900;
@@ -3084,10 +3084,10 @@ export default function CRMPipelinePage() {
 
         .crmPipelineEditorColumn.addStage button {
           align-self: start;
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border: 0;
           border-radius: 8px;
-          color: #216e63;
+          color: rgb(var(--crm-fg-216e63));
           font: inherit;
           font-size: 13px;
           font-weight: 900;
@@ -3105,11 +3105,11 @@ export default function CRMPipelinePage() {
 
         .crmPipelineLoaderCard {
           align-items: center;
-          background: #ffffff;
-          border: 1px solid #e5e9ee;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e5e9ee));
           border-radius: 10px;
           box-shadow: 0 12px 30px rgba(21, 32, 43, 0.09);
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           display: flex;
           font-size: 13px;
           gap: 11px;
@@ -3118,9 +3118,9 @@ export default function CRMPipelinePage() {
 
         .crmPipelineLoader {
           animation: crmPipelineLoaderSpin 0.8s linear infinite;
-          border: 2px solid #d7e4e1;
+          border: 2px solid rgb(var(--crm-bd-d7e4e1));
           border-radius: 999px;
-          border-top-color: #216e63;
+          border-top-color: rgb(var(--crm-bd-216e63));
           height: 22px;
           width: 22px;
         }
@@ -3179,36 +3179,36 @@ export default function CRMPipelinePage() {
         }
 
         .crmDeleteDropzone {
-          background: #fff1f0;
-          border: 2px dashed #d92d20;
-          color: #b42318;
+          background: rgb(var(--crm-bg-fff1f0));
+          border: 2px dashed rgb(var(--crm-bd-d92d20));
+          color: rgb(var(--crm-fg-b42318));
         }
 
         .crmDeleteDropzone.active {
-          background: #fee4e2;
+          background: rgb(var(--crm-bg-fee4e2));
           box-shadow: 0 16px 34px rgba(180, 35, 24, 0.18);
           transform: translateY(-2px);
         }
 
         .crmTransferDropzone {
-          background: #f2f4f7;
-          border: 2px dashed #98a2b3;
-          color: #475467;
+          background: rgb(var(--crm-bg-f2f4f7));
+          border: 2px dashed rgb(var(--crm-bd-98a2b3));
+          color: rgb(var(--crm-fg-475467));
         }
 
         .crmTransferDropzone.active {
-          background: #e4e7ec;
+          background: rgb(var(--crm-bg-e4e7ec));
           box-shadow: 0 16px 34px rgba(52, 64, 84, 0.16);
           transform: translateY(-2px);
         }
 
         .crmTransferPopup {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           bottom: 108px;
           box-shadow: 0 22px 60px rgba(21, 32, 43, 0.2);
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           display: grid;
           gap: 10px;
           left: 50%;
@@ -3221,10 +3221,10 @@ export default function CRMPipelinePage() {
 
         .crmTransferPopup > button:first-child {
           align-items: center;
-          background: #f4f6f8;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 20px;
           font-weight: 900;
@@ -3244,27 +3244,27 @@ export default function CRMPipelinePage() {
         }
 
         .crmTransferPopup select {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           min-height: 38px;
           padding: 0 10px;
         }
 
         .crmTransferPopup p {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           font-size: 12px;
           font-weight: 800;
           margin: 0;
         }
 
         .crmTransferPopup > button:last-child {
-          background: #475467;
+          background: rgb(var(--crm-bg-475467));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font: inherit;
           font-weight: 900;
           min-height: 38px;
@@ -3277,7 +3277,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineContactModal {
           align-items: center;
-          background: rgba(21, 32, 43, 0.28);
+          background: rgb(var(--crm-bg-15202b) / 0.28);
           display: flex;
           inset: 0;
           justify-content: center;
@@ -3287,11 +3287,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineContactForm {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           box-shadow: 0 28px 80px rgba(21, 32, 43, 0.24);
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           display: grid;
           gap: 12px;
           max-height: calc(100vh - 40px);
@@ -3304,10 +3304,10 @@ export default function CRMPipelinePage() {
 
         .crmPipelineContactClose {
           align-items: center;
-          background: #f4f6f8;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 20px;
           font-weight: 900;
@@ -3328,7 +3328,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineContactHeader p {
-          color: #216e63;
+          color: rgb(var(--crm-fg-216e63));
           font-size: 12px;
           font-weight: 900;
           letter-spacing: 0;
@@ -3355,7 +3355,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineContactForm label {
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: grid;
           font-size: 11px;
           font-weight: 900;
@@ -3365,16 +3365,16 @@ export default function CRMPipelinePage() {
 
         .crmPipelineContactForm label span,
         .crmPipelineStageField legend {
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           font-size: 11px;
           font-weight: 900;
         }
 
         .crmPipelineContactForm textarea {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           font-size: 13px;
           line-height: 1.45;
@@ -3387,10 +3387,10 @@ export default function CRMPipelinePage() {
 
         .crmPipelineContactForm input,
         .crmPipelineContactForm select {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           font-size: 13px;
           min-height: 40px;
@@ -3431,7 +3431,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineStagePicker button::before {
-          background: #dedede;
+          background: rgb(var(--crm-bg-dedede));
           border-radius: 4px;
           clip-path: polygon(
             0 0,
@@ -3468,11 +3468,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineStagePicker button.filled::before {
-          background: #2f8b4f;
+          background: rgb(var(--crm-bg-2f8b4f));
         }
 
         .crmPipelineStagePicker button.selected::before {
-          background: #007f39;
+          background: rgb(var(--crm-bg-007f39));
         }
 
         .crmPipelineStagePicker button:hover::before,
@@ -3481,9 +3481,9 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineStagePicker button::after {
-          background: #24242a;
+          background: rgb(var(--crm-bg-24242a));
           border-radius: 4px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           content: attr(data-stage);
           font-size: 11px;
           font-weight: 800;
@@ -3514,7 +3514,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineContactError {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           font-size: 12px;
           font-weight: 800;
           margin: 0;
@@ -3537,13 +3537,13 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineContactActions button:first-child {
-          background: #e4e7ec;
-          color: #344054;
+          background: rgb(var(--crm-bg-e4e7ec));
+          color: rgb(var(--crm-fg-344054));
         }
 
         .crmPipelineContactActions button:last-child {
-          background: #216e63;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-216e63));
+          color: rgb(var(--crm-fg-ffffff));
         }
 
         .crmPipelineContactActions button:disabled {
@@ -3553,7 +3553,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineDeleteOverlay {
           align-items: center;
-          background: rgba(15, 23, 42, 0.58);
+          background: rgb(var(--crm-bg-0f172a) / 0.58);
           display: flex;
           inset: 0;
           justify-content: center;
@@ -3563,8 +3563,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineDeleteModal {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           box-shadow: 0 28px 80px rgba(21, 32, 43, 0.24);
           display: grid;
@@ -3575,7 +3575,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineDeleteModal p {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           font-size: 12px;
           font-weight: 900;
           margin: 0 0 4px;
@@ -3583,14 +3583,14 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineDeleteModal h2 {
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font-size: 22px;
           line-height: 1.15;
           margin: 0;
         }
 
         .crmPipelineDeleteModal span {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           display: block;
           font-size: 13px;
           font-weight: 700;
@@ -3615,13 +3615,13 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineDeleteActions button:first-child {
-          background: #e4e7ec;
-          color: #344054;
+          background: rgb(var(--crm-bg-e4e7ec));
+          color: rgb(var(--crm-fg-344054));
         }
 
         .crmPipelineDeleteActions button:last-child {
-          background: #d92d20;
-          color: #ffffff;
+          background: rgb(var(--crm-bg-d92d20));
+          color: rgb(var(--crm-fg-ffffff));
         }
 
         .crmPipelineDeleteActions button:disabled {
@@ -3630,7 +3630,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineColumn {
-          background: #f4f6f8;
+          background: rgb(var(--crm-bg-f4f6f8));
           border: 0;
           border-radius: 8px;
           box-shadow: none;
@@ -3648,15 +3648,15 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineColumn.dragOver {
-          background: #f6fbfa;
-          border-color: #78b8ac;
+          background: rgb(var(--crm-bg-f6fbfa));
+          border-color: rgb(var(--crm-bd-78b8ac));
           box-shadow: 0 16px 34px rgba(21, 81, 73, 0.14);
         }
 
         .crmPipelineColumnHeader {
           align-items: start;
-          background: #f4f6f8;
-          border-bottom: 1px solid #dfe4ea;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border-bottom: 1px solid rgb(var(--crm-bd-dfe4ea));
           box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
           display: grid;
           gap: 3px;
@@ -3680,15 +3680,15 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineColumnHeader.highlightProspect {
-          background: #f8f2ea;
+          background: rgb(var(--crm-bg-f8f2ea));
         }
 
         .crmPipelineColumnHeader.highlightProspect > span {
-          color: #8a6c45;
+          color: rgb(var(--crm-fg-8a6c45));
         }
 
         .crmPipelineColumnHeader strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           display: -webkit-box;
           font-size: 15px;
           font-weight: 700;
@@ -3702,7 +3702,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineColumnHeader > span {
           align-items: center;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           display: flex;
           font-size: 12px;
           font-weight: 600;
@@ -3755,12 +3755,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineBoard::-webkit-scrollbar-thumb {
-          background: #d3d9e0;
+          background: rgb(var(--crm-bg-d3d9e0));
           border-radius: 999px;
         }
 
         .crmPipelineBoard:hover::-webkit-scrollbar-thumb {
-          background: #c3cad3;
+          background: rgb(var(--crm-bg-c3cad3));
         }
 
         .crmPipelineBoard::-webkit-scrollbar-corner {
@@ -3776,17 +3776,17 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineCards::-webkit-scrollbar-thumb {
-          background: #c7cfd8;
-          border: 1px solid #f4f6f8;
+          background: rgb(var(--crm-bg-c7cfd8));
+          border: 1px solid rgb(var(--crm-bd-f4f6f8));
           border-radius: 999px;
         }
 
         .crmPipelineAddContact {
           align-items: center;
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border: 0;
           border-radius: 8px;
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           display: grid;
           flex: 0 0 auto;
           font-size: 24px;
@@ -3815,8 +3815,8 @@ export default function CRMPipelinePage() {
 
         .crmPipelineAddContact:hover,
         .crmPipelineAddContact:focus-visible {
-          background: #e7f2ef;
-          color: #155149;
+          background: rgb(var(--crm-bg-e7f2ef));
+          color: rgb(var(--crm-fg-155149));
           outline: 0;
         }
 
@@ -3828,10 +3828,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineCard {
-          background: #ffffff;
-          border: 1px solid #dcdfe4;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-dcdfe4));
           border-radius: 5.5px;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           display: grid;
           flex: 0 0 auto;
           gap: 4px;
@@ -3850,8 +3850,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineCard.highPotential {
-          background: #effaf2;
-          border-color: #9fd8b3;
+          background: rgb(var(--crm-bg-effaf2));
+          border-color: rgb(var(--crm-bd-9fd8b3));
           box-shadow:
             0 1px 3px rgba(21, 32, 43, 0.08),
             0 0 0 1px rgba(46, 160, 90, 0.12),
@@ -3859,12 +3859,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineCard:hover {
-          border-color: #c3c7cd;
+          border-color: rgb(var(--crm-bd-c3c7cd));
           box-shadow: 0 4px 12px rgba(21, 32, 43, 0.12);
         }
 
         .crmPipelineCard.highPotential:hover {
-          border-color: #7fcb9c;
+          border-color: rgb(var(--crm-bd-7fcb9c));
           box-shadow: 0 4px 16px rgba(46, 160, 90, 0.24);
         }
 
@@ -3873,8 +3873,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineCard:focus-visible {
-          border-color: #216e63;
-          outline: 2px solid rgba(33, 110, 99, 0.24);
+          border-color: rgb(var(--crm-bd-216e63));
+          outline: 2px solid rgb(var(--crm-bd-216e63) / 0.24);
           outline-offset: 2px;
         }
 
@@ -3929,10 +3929,10 @@ export default function CRMPipelinePage() {
         /* „!” – prezentacja wysłana, a link nieotwarty od 30 godz. (w miejscu sygnału aktywności) */
         .crmUnopenedFlag {
           align-items: center;
-          background: #f59e0b;
+          background: rgb(var(--crm-bg-f59e0b));
           border-radius: 50%;
           box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: help;
           display: flex;
           font-size: 11px;
@@ -3965,7 +3965,7 @@ export default function CRMPipelinePage() {
         /* „Kogut” – spokojne przenikanie niebieskiego i czerwonego, fale w obu kolorach */
         .crmPresentationSignal span:first-child {
           animation: crmSignalSiren 2.8s ease-in-out infinite;
-          background: #3c61c4;
+          background: rgb(var(--crm-bg-3c61c4));
           box-shadow: 0 0 8px 2px rgba(60, 97, 196, 0.55);
           inset: 4px;
         }
@@ -3973,23 +3973,23 @@ export default function CRMPipelinePage() {
         .crmPresentationSignal span:nth-child(2),
         .crmPresentationSignal span:nth-child(3) {
           animation: crmSignalWave 2.8s ease-out infinite;
-          border: 2px solid rgba(60, 97, 196, 0.55);
+          border: 2px solid rgb(var(--crm-bd-3c61c4) / 0.55);
           opacity: 0;
         }
 
         .crmPresentationSignal span:nth-child(3) {
           animation-delay: 1.4s;
-          border-color: rgba(229, 72, 77, 0.55);
+          border-color: rgb(var(--crm-bd-e5484d) / 0.55);
         }
 
         @keyframes crmSignalSiren {
           0%,
           100% {
-            background: #3c61c4;
+            background: rgb(var(--crm-bg-3c61c4));
             box-shadow: 0 0 8px 2px rgba(60, 97, 196, 0.55);
           }
           50% {
-            background: #e5484d;
+            background: rgb(var(--crm-bg-e5484d));
             box-shadow: 0 0 8px 2px rgba(229, 72, 77, 0.55);
           }
         }
@@ -4014,9 +4014,9 @@ export default function CRMPipelinePage() {
         }
 
         .crmTransferredBadge {
-          background: #e8892b;
+          background: rgb(var(--crm-bg-e8892b));
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font-size: 10px;
           font-weight: 800;
           justify-self: start;
@@ -4027,9 +4027,9 @@ export default function CRMPipelinePage() {
         }
 
         .crmNewLeadBadge {
-          background: #3c61c4;
+          background: rgb(var(--crm-bg-3c61c4));
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font-size: 10px;
           font-weight: 800;
           justify-self: start;
@@ -4041,9 +4041,9 @@ export default function CRMPipelinePage() {
 
         .crmContactEuro {
           align-items: center;
-          background: #eef1f4;
+          background: rgb(var(--crm-bg-eef1f4));
           border-radius: 999px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           flex: 0 0 auto;
           font-size: 11px;
@@ -4055,7 +4055,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmContactBudget {
-          color: #3b3f45;
+          color: rgb(var(--crm-fg-3b3f45));
           display: block;
           font-size: 12px;
           font-weight: 700;
@@ -4071,7 +4071,7 @@ export default function CRMPipelinePage() {
           align-items: center;
           border: 0;
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           display: flex;
           flex: 0 0 auto;
@@ -4092,22 +4092,22 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityDot.overdue {
-          background: #e5484d;
+          background: rgb(var(--crm-bg-e5484d));
         }
 
         .crmActivityDot.today {
-          background: #08a742;
+          background: rgb(var(--crm-bg-08a742));
         }
 
         .crmActivityDot.future {
-          background: #b4b8be;
+          background: rgb(var(--crm-bg-b4b8be));
         }
 
         .crmActivityLoader {
           animation: crmActivityLoaderSpin 0.75s linear infinite;
-          border: 2px solid #d8dee7;
+          border: 2px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 999px;
-          border-top-color: #216e63;
+          border-top-color: rgb(var(--crm-bd-216e63));
           display: block;
           height: 18px;
           width: 18px;
@@ -4121,10 +4121,10 @@ export default function CRMPipelinePage() {
 
         .crmMissingTask {
           align-items: center;
-          background: #f7c948;
+          background: rgb(var(--crm-bg-f7c948));
           border: 0;
           clip-path: polygon(50% 0, 100% 92%, 0 92%);
-          color: #7a4a00;
+          color: rgb(var(--crm-fg-7a4a00));
           display: flex;
           font-size: 10px;
           font-weight: 900;
@@ -4143,11 +4143,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityBanner {
-          background: #ffffff;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 8px;
           box-shadow: 0 24px 70px rgba(21, 32, 43, 0.24);
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           display: grid;
           gap: 10px;
           max-height: calc(100vh - 112px);
@@ -4162,10 +4162,10 @@ export default function CRMPipelinePage() {
 
         .crmActivityBannerClose {
           align-items: center;
-          background: #f4f6f8;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 20px;
           font-weight: 900;
@@ -4180,8 +4180,8 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityBannerClose:hover {
-          background: #e8eef3;
-          color: #17202a;
+          background: rgb(var(--crm-bg-e8eef3));
+          color: rgb(var(--crm-fg-17202a));
         }
 
         .crmActivityBannerTop {
@@ -4193,10 +4193,10 @@ export default function CRMPipelinePage() {
 
         .crmActivityBannerCheck {
           align-items: center;
-          background: #ffffff;
-          border: 2px solid #b9bdc4;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 2px solid rgb(var(--crm-bd-b9bdc4));
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           display: flex;
           font-size: 15px;
           font-weight: 900;
@@ -4209,20 +4209,20 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityBannerCheck.overdue {
-          border-color: #dc3b38;
+          border-color: rgb(var(--crm-bd-dc3b38));
         }
 
         .crmActivityBannerCheck.today {
-          border-color: #b9bdc4;
+          border-color: rgb(var(--crm-bd-b9bdc4));
         }
 
         .crmActivityBannerCheck.future {
-          border-color: #2f9157;
+          border-color: rgb(var(--crm-bd-2f9157));
         }
 
         .crmActivityBannerCheck.done {
-          background: #2f9157;
-          border-color: #2f9157;
+          background: rgb(var(--crm-bg-2f9157));
+          border-color: rgb(var(--crm-bd-2f9157));
         }
 
         .crmActivityBanner strong {
@@ -4235,16 +4235,16 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityBanner p {
-          color: #667085;
+          color: rgb(var(--crm-fg-667085));
           font-size: 13px;
           font-weight: 800;
           margin: 4px 0 0;
         }
 
         .crmActivityBanner small {
-          background: #fff6d7;
+          background: rgb(var(--crm-bg-fff6d7));
           border-radius: 6px;
-          color: #242a31;
+          color: rgb(var(--crm-fg-242a31));
           display: block;
           font-size: 13px;
           font-weight: 700;
@@ -4253,10 +4253,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityBanner > button:not(.crmActivityBannerClose) {
-          background: #f4f6f8;
+          background: rgb(var(--crm-bg-f4f6f8));
           border: 0;
           border-radius: 6px;
-          color: #1f2937;
+          color: rgb(var(--crm-fg-1f2937));
           font: inherit;
           font-size: 15px;
           font-weight: 900;
@@ -4266,11 +4266,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopover {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           box-shadow: 0 12px 32px rgba(21, 32, 43, 0.18);
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           display: grid;
           max-height: calc(100vh - 40px);
           overflow: hidden;
@@ -4297,12 +4297,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopoverList li + li {
-          border-top: 1px solid #f0f1f3;
+          border-top: 1px solid rgb(var(--crm-bd-f0f1f3));
         }
 
         .crmTaskPopoverCheck {
-          background: #ffffff;
-          border: 1.5px solid #9ea2a8;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1.5px solid rgb(var(--crm-bd-9ea2a8));
           border-radius: 999px;
           cursor: pointer;
           height: 18px;
@@ -4311,16 +4311,16 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopoverCheck:hover {
-          background: #e6f6ec;
-          border-color: #08a742;
+          background: rgb(var(--crm-bg-e6f6ec));
+          border-color: rgb(var(--crm-bd-08a742));
         }
 
         .crmTaskPopoverCheck.overdue {
-          border-color: #dc3b38;
+          border-color: rgb(var(--crm-bd-dc3b38));
         }
 
         .crmTaskPopoverType {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 14px;
           line-height: 1;
           text-align: center;
@@ -4342,11 +4342,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopoverText:hover {
-          background: #f1f3f5;
+          background: rgb(var(--crm-bg-f1f3f5));
         }
 
         .crmTaskPopoverText:hover strong {
-          color: #2b4ba1;
+          color: rgb(var(--crm-fg-2b4ba1));
         }
 
         .crmTaskPopoverText strong {
@@ -4358,22 +4358,22 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopoverText small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
         }
 
         .crmTaskPopoverText small.overdue {
-          color: #c0392b;
+          color: rgb(var(--crm-fg-c0392b));
           font-weight: 600;
         }
 
         .crmTaskPopoverText small.today {
-          color: #08a742;
+          color: rgb(var(--crm-fg-08a742));
           font-weight: 600;
         }
 
         .crmTaskPopoverEmpty {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 13px;
           margin: 0;
           padding: 14px;
@@ -4381,10 +4381,10 @@ export default function CRMPipelinePage() {
 
         .crmTaskPopoverAdd {
           align-items: center;
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border: 0;
-          border-top: 1px solid #e3e6ea;
-          color: #21232c;
+          border-top: 1px solid rgb(var(--crm-bd-e3e6ea));
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           display: flex;
           font: inherit;
@@ -4402,12 +4402,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskPopoverAdd:hover {
-          background: #f7f7f8;
+          background: rgb(var(--crm-bg-f7f7f8));
         }
 
         .crmTaskModalBackdrop {
           align-items: center;
-          background: rgba(15, 23, 42, 0.45);
+          background: rgb(var(--crm-bg-0f172a) / 0.45);
           display: flex;
           inset: 0;
           justify-content: center;
@@ -4417,7 +4417,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskModal {
-          background: #ffffff;
+          background: rgb(var(--crm-bg-ffffff));
           border-radius: 10px;
           box-shadow: 0 24px 70px rgba(15, 23, 42, 0.3);
           display: grid;
@@ -4437,7 +4437,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmTaskModal header p {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
           font-weight: 700;
           margin: 0 0 2px;
@@ -4464,7 +4464,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTaskList {
-          border: 1px solid #e3e6ea;
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 8px;
           display: grid;
           list-style: none;
@@ -4483,17 +4483,17 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTaskList li + li {
-          border-top: 1px solid #f0f1f3;
+          border-top: 1px solid rgb(var(--crm-bd-f0f1f3));
         }
 
         .crmDailyTaskList li.overdue {
-          background: #fdf5f5;
+          background: rgb(var(--crm-bg-fdf5f5));
         }
 
         .crmDailyTaskText {
           background: transparent;
           border: 0;
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           cursor: pointer;
           display: grid;
           font: inherit;
@@ -4512,11 +4512,11 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTaskText:hover strong {
-          color: #2b4ba1;
+          color: rgb(var(--crm-fg-2b4ba1));
         }
 
         .crmDailyTaskText small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -4524,18 +4524,18 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTaskWhen {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 12px;
           font-weight: 700;
           white-space: nowrap;
         }
 
         .crmDailyTaskWhen.overdue {
-          color: #c0392b;
+          color: rgb(var(--crm-fg-c0392b));
         }
 
         .crmDailyTaskWhen.today {
-          color: #08a742;
+          color: rgb(var(--crm-fg-08a742));
         }
 
         .crmDailyTasksFooter {
@@ -4544,10 +4544,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmDailyTasksFooter button {
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font: inherit;
           font-size: 14px;
@@ -4567,10 +4567,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityTypeTabs button {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #1f2937;
+          color: rgb(var(--crm-fg-1f2937));
           font-size: 11px;
           font-weight: 900;
           min-height: 34px;
@@ -4581,9 +4581,9 @@ export default function CRMPipelinePage() {
         }
 
         .crmActivityTypeTabs button.active {
-          background: #e7f2ef;
-          border-color: #216e63;
-          color: #155149;
+          background: rgb(var(--crm-bg-e7f2ef));
+          border-color: rgb(var(--crm-bd-216e63));
+          color: rgb(var(--crm-fg-155149));
         }
 
         .crmPipelineActivityForm {
@@ -4593,10 +4593,10 @@ export default function CRMPipelinePage() {
 
         .crmPipelineActivityForm input,
         .crmPipelineActivityForm textarea {
-          background: #f9fafb;
-          border: 1px solid #d8dee7;
+          background: rgb(var(--crm-bg-f9fafb));
+          border: 1px solid rgb(var(--crm-bd-d8dee7));
           border-radius: 6px;
-          color: #17202a;
+          color: rgb(var(--crm-fg-17202a));
           font: inherit;
           font-size: 13px;
           min-height: 38px;
@@ -4613,7 +4613,7 @@ export default function CRMPipelinePage() {
 
         .crmPipelineActivityCheckbox {
           align-items: center;
-          color: #4b5563;
+          color: rgb(var(--crm-fg-4b5563));
           display: flex;
           font-size: 12px;
           font-weight: 800;
@@ -4622,7 +4622,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityForm .crmPipelineActivityCheckbox input {
-          accent-color: #216e63;
+          accent-color: rgb(var(--crm-fg-216e63));
           flex: 0 0 auto;
           height: 16px;
           min-height: 0;
@@ -4631,7 +4631,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityForm p {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           font-size: 12px;
           font-weight: 800;
           margin: 0;
@@ -4645,12 +4645,12 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityDate input[type="time"]:disabled {
-          color: #a0a6ad;
+          color: rgb(var(--crm-fg-a0a6ad));
         }
 
         .crmPipelineNoTime {
           align-items: center;
-          color: #3b3e45;
+          color: rgb(var(--crm-fg-3b3e45));
           cursor: pointer;
           display: inline-flex;
           font-size: 12px;
@@ -4660,7 +4660,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityForm .crmPipelineNoTime input {
-          accent-color: #216e63;
+          accent-color: rgb(var(--crm-fg-216e63));
           appearance: auto;
           background: none;
           border: 0;
@@ -4672,10 +4672,10 @@ export default function CRMPipelinePage() {
         }
 
         .crmPipelineActivityForm button {
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font: inherit;
           font-size: 14px;
           font-weight: 900;
@@ -4689,7 +4689,7 @@ export default function CRMPipelinePage() {
         }
 
         .crmError {
-          color: #b42318;
+          color: rgb(var(--crm-fg-b42318));
           margin: 0 0 12px;
         }
 
@@ -4716,10 +4716,10 @@ export default function CRMPipelinePage() {
 
           .crmTopbarToggle {
             align-items: center;
-            background: #f4f6f8;
-            border: 1px solid #e3e6ea;
+            background: rgb(var(--crm-bg-f4f6f8));
+            border: 1px solid rgb(var(--crm-bd-e3e6ea));
             border-radius: 8px;
-            color: #21232c;
+            color: rgb(var(--crm-fg-21232c));
             display: flex;
             flex: 0 0 auto;
             font: inherit;
@@ -4731,7 +4731,7 @@ export default function CRMPipelinePage() {
           }
 
           .crmTopbarToggle span:last-child {
-            color: #3c61c4;
+            color: rgb(var(--crm-fg-3c61c4));
             font-size: 12px;
           }
 

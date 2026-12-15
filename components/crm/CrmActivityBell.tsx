@@ -185,7 +185,7 @@ export default function CrmActivityBell() {
           background: transparent;
           border: 0;
           border-radius: 999px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           cursor: pointer;
           display: flex;
           height: 34px;
@@ -194,17 +194,17 @@ export default function CrmActivityBell() {
           width: 34px;
         }
         .crmBellButton:hover {
-          background: #f1f3f5;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f1f3f5));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmBellButton.hasUnread {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmBellButton span {
-          background: #e5484d;
-          border: 2px solid #ffffff;
+          background: rgb(var(--crm-bg-e5484d));
+          border: 2px solid rgb(var(--crm-bd-ffffff));
           border-radius: 999px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           font-size: 10px;
           font-weight: 800;
           line-height: 1;
@@ -216,8 +216,8 @@ export default function CrmActivityBell() {
           top: -3px;
         }
         .crmBellPanel {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           box-shadow: 0 16px 40px rgba(21, 32, 43, 0.18);
           max-height: min(520px, calc(100vh - 90px));
@@ -233,7 +233,7 @@ export default function CrmActivityBell() {
         }
         .crmBellPanel header {
           align-items: center;
-          border-bottom: 1px solid #e3e6ea;
+          border-bottom: 1px solid rgb(var(--crm-bd-e3e6ea));
           display: flex;
           gap: 10px;
           justify-content: space-between;
@@ -244,10 +244,10 @@ export default function CrmActivityBell() {
           gap: 1px;
         }
         .crmBellClear {
-          background: #ffffff;
-          border: 1px solid #d5d9de;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 999px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           cursor: pointer;
           flex-shrink: 0;
           font: inherit;
@@ -256,16 +256,16 @@ export default function CrmActivityBell() {
           padding: 5px 11px;
         }
         .crmBellClear:hover {
-          background: #f4f6f8;
-          border-color: #8a9099;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f4f6f8));
+          border-color: rgb(var(--crm-bd-8a9099));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmBellPanel header strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 14px;
         }
         .crmBellPanel header small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 12px;
         }
         .crmBellPanel ul {
@@ -288,26 +288,26 @@ export default function CrmActivityBell() {
           width: 100%;
         }
         .crmBellPanel li button:hover {
-          background: #f5f7fb;
+          background: rgb(var(--crm-bg-f5f7fb));
         }
         .crmBellPanel li.unread button {
-          background: #f2f6ff;
+          background: rgb(var(--crm-bg-f2f6ff));
         }
         .crmBellDot {
-          background: #c6c8cc;
+          background: rgb(var(--crm-bg-c6c8cc));
           border-radius: 999px;
           height: 8px;
           margin-top: 6px;
           width: 8px;
         }
         .crmBellPanel li.unread .crmBellDot {
-          background: #3c61c4;
+          background: rgb(var(--crm-bg-3c61c4));
         }
         .crmBellPanel li.interest .crmBellDot {
-          background: #08a742;
+          background: rgb(var(--crm-bg-08a742));
         }
         .crmBellText {
-          color: #3b3f45;
+          color: rgb(var(--crm-fg-3b3f45));
           display: grid;
           font-size: 13px;
           gap: 2px;
@@ -315,21 +315,21 @@ export default function CrmActivityBell() {
           min-width: 0;
         }
         .crmBellText strong {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmBellText em {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-style: normal;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
         .crmBellText small {
-          color: #9ea2a8;
+          color: rgb(var(--crm-fg-9ea2a8));
           font-size: 11px;
         }
         .crmBellPanel > p {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 13px;
           line-height: 1.45;
           margin: 0;

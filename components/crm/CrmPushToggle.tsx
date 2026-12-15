@@ -183,17 +183,17 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
             gap: 10px;
           }
           .crmPushInline :global(strong) {
-            color: #21232c;
+            color: rgb(var(--crm-fg-21232c));
             font-size: 15px;
           }
           .crmPushInline :global(p) {
-            color: #5b5f66;
+            color: rgb(var(--crm-fg-5b5f66));
             font-size: 13px;
             line-height: 1.5;
             margin: 0;
           }
           .crmPushInline :global(small) {
-            color: #2b4ba1;
+            color: rgb(var(--crm-fg-2b4ba1));
             font-size: 12px;
           }
           .crmPushInline :global(.crmPushActions) {
@@ -201,10 +201,10 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
             gap: 8px;
           }
           .crmPushInline :global(.crmPushActions button) {
-            background: #216e63;
+            background: rgb(var(--crm-bg-216e63));
             border: 0;
             border-radius: 6px;
-            color: #ffffff;
+            color: rgb(var(--crm-fg-ffffff));
             cursor: pointer;
             font: inherit;
             font-size: 13px;
@@ -216,9 +216,9 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
             opacity: 0.6;
           }
           .crmPushInline :global(.crmPushActions button.secondary) {
-            background: #ffffff;
-            border: 1px solid #c6c8cc;
-            color: #21232c;
+            background: rgb(var(--crm-bg-ffffff));
+            border: 1px solid rgb(var(--crm-bd-c6c8cc));
+            color: rgb(var(--crm-fg-21232c));
           }
         `}</style>
       </section>
@@ -261,7 +261,7 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           background: transparent;
           border: 0;
           border-radius: 999px;
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           cursor: pointer;
           display: flex;
           height: 34px;
@@ -270,15 +270,15 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           width: 34px;
         }
         .crmPushButton:hover {
-          background: #f1f3f5;
-          color: #21232c;
+          background: rgb(var(--crm-bg-f1f3f5));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmPushButton.on {
-          color: #08a742;
+          color: rgb(var(--crm-fg-08a742));
         }
         .crmPushButton span {
-          background: #08a742;
-          border: 2px solid #ffffff;
+          background: rgb(var(--crm-bg-08a742));
+          border: 2px solid rgb(var(--crm-bd-ffffff));
           border-radius: 999px;
           height: 9px;
           position: absolute;
@@ -287,8 +287,8 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           width: 9px;
         }
         .crmPushPanel {
-          background: #ffffff;
-          border: 1px solid #e3e6ea;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
           border-radius: 10px;
           box-shadow: 0 16px 40px rgba(21, 32, 43, 0.18);
           display: grid;
@@ -302,17 +302,17 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           z-index: 150;
         }
         .crmPushPanel :global(strong) {
-          color: #21232c;
+          color: rgb(var(--crm-fg-21232c));
           font-size: 14px;
         }
         .crmPushPanel :global(p) {
-          color: #5b5f66;
+          color: rgb(var(--crm-fg-5b5f66));
           font-size: 13px;
           line-height: 1.45;
           margin: 0;
         }
         .crmPushPanel :global(small) {
-          color: #2b4ba1;
+          color: rgb(var(--crm-fg-2b4ba1));
           font-size: 12px;
         }
         .crmPushPanel :global(.crmPushActions) {
@@ -320,10 +320,10 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           gap: 8px;
         }
         .crmPushPanel :global(.crmPushActions button) {
-          background: #216e63;
+          background: rgb(var(--crm-bg-216e63));
           border: 0;
           border-radius: 6px;
-          color: #ffffff;
+          color: rgb(var(--crm-fg-ffffff));
           cursor: pointer;
           font: inherit;
           font-size: 13px;
@@ -332,9 +332,9 @@ export default function CrmPushToggle({ inline = false }: { inline?: boolean }) 
           padding: 0 12px;
         }
         .crmPushPanel :global(.crmPushActions button.secondary) {
-          background: #ffffff;
-          border: 1px solid #c6c8cc;
-          color: #21232c;
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-c6c8cc));
+          color: rgb(var(--crm-fg-21232c));
         }
         .crmPushPanel :global(.crmPushActions button:disabled) {
           opacity: 0.6;

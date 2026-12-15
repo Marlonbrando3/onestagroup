@@ -151,16 +151,16 @@ export default function CrmConsentPanel({ contactId }: { contactId: string }) {
           grid-template-columns: 10px minmax(0, 1fr) auto;
         }
         .consentDot {
-          background: #c7cdd4;
+          background: rgb(var(--crm-bg-c7cdd4));
           border-radius: 999px;
           height: 9px;
           width: 9px;
         }
         .consentDot.yes {
-          background: #2f9e62;
+          background: rgb(var(--crm-bg-2f9e62));
         }
         .consentDot.no {
-          background: #c94a4a;
+          background: rgb(var(--crm-bg-c94a4a));
         }
         .consentText {
           display: grid;
@@ -170,14 +170,14 @@ export default function CrmConsentPanel({ contactId }: { contactId: string }) {
           font-size: 12.5px;
         }
         .consentText small {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           font-size: 11px;
         }
         .consentRow button,
         .consentHistoryToggle {
           background: transparent;
           border: 0;
-          color: #3c61c4;
+          color: rgb(var(--crm-fg-3c61c4));
           cursor: pointer;
           font: inherit;
           font-size: 11.5px;
@@ -195,7 +195,7 @@ export default function CrmConsentPanel({ contactId }: { contactId: string }) {
           grid-column: 2 / -1;
         }
         .consentEdit input {
-          border: 1px solid #d5d9de;
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
           border-radius: 6px;
           flex: 1 1 100%;
           font: inherit;
@@ -203,15 +203,15 @@ export default function CrmConsentPanel({ contactId }: { contactId: string }) {
           padding: 6px 8px;
         }
         .consentEdit button {
-          border: 1px solid #d5d9de !important;
+          border: 1px solid rgb(var(--crm-bd-d5d9de)) !important;
           border-radius: 6px;
-          color: #21232c !important;
+          color: rgb(var(--crm-fg-21232c)) !important;
           padding: 4px 10px !important;
         }
         .consentEdit button.primary {
-          background: #2f9e62;
-          border-color: #2f9e62 !important;
-          color: #ffffff !important;
+          background: rgb(var(--crm-bg-2f9e62));
+          border-color: rgb(var(--crm-bd-2f9e62)) !important;
+          color: rgb(var(--crm-fg-ffffff)) !important;
         }
         .consentHistory {
           display: grid;
@@ -221,17 +221,17 @@ export default function CrmConsentPanel({ contactId }: { contactId: string }) {
           padding: 0;
         }
         .consentHistory li {
-          color: #3b3f45;
+          color: rgb(var(--crm-fg-3b3f45));
           font-size: 11.5px;
           line-height: 1.4;
         }
         .consentHistory em {
-          color: #747678;
+          color: rgb(var(--crm-fg-747678));
           display: block;
           font-style: normal;
         }
         .consentError {
-          color: #c0392b;
+          color: rgb(var(--crm-fg-c0392b));
           font-size: 12px;
           margin: 0;
         }
