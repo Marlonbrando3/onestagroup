@@ -41,6 +41,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { formatPhoneDisplay } from "@/lib/phoneFormat";
 
 const today = new Date().toISOString().slice(0, 10);
 const crmBudgetFormatter = new Intl.NumberFormat("pl-PL", {
@@ -1418,7 +1419,7 @@ export default function CRMPipelinePage() {
                         <span className="crmContactSuggestionText">
                           <strong>{contact.name || "Klient bez nazwy"}</strong>
                           <small>
-                            {contact.phone || contact.email || "Brak danych kontaktowych"}
+                            {(contact.phone && formatPhoneDisplay(contact.phone)) || contact.email || "Brak danych kontaktowych"}
                           </small>
                         </span>
                         <span className="crmContactSuggestionStatus">

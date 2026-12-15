@@ -29,6 +29,7 @@ import { CrmFlagPicker, CrmRegisteredBadge } from "@/components/crm/CrmFlags";
 import CrmContactMover from "@/components/crm/CrmContactMover";
 import { crmCelebrate } from "@/components/crm/crmConfetti";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { formatPhoneDisplay } from "@/lib/phoneFormat";
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -1012,7 +1013,7 @@ export default function CRMContactCardPage() {
                       </div>
                       <div>
                         <dt>Telefon</dt>
-                        <dd>{contact.phone ? <a href={`tel:${contact.phone}`}>{contact.phone}</a> : "—"}</dd>
+                        <dd>{contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>{formatPhoneDisplay(contact.phone)}</a> : "—"}</dd>
                       </div>
                       <div>
                         <dt>Email</dt>

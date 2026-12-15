@@ -2,6 +2,7 @@ import CrmLayout from "@/components/crm/CrmLayout";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { formatPhoneDisplay } from "@/lib/phoneFormat";
 
 // Lead Manager – konfiguracja techniczna (tylko superadmin): Meta Lead Ads, SMSAPI, testy, dziennik.
 // Leady z Facebooka trafiają od razu do lejka CRM, właściciel dostaje push.
@@ -539,7 +540,7 @@ export default function LeadManagerPage() {
                   {diag.leads.map((lead) => (
                     <li key={lead.id}>
                       <div>
-                        <strong>{lead.name}</strong> · {lead.phone}
+                        <strong>{lead.name}</strong> · {formatPhoneDisplay(lead.phone)}
                         {lead.source === "diagnostic" ? <em className="lmTag">test</em> : null}
                         {lead.duplicate_of_existing ? <em className="lmTag">ponowne</em> : null}
                         {(lead.consents || []).map((item) => (

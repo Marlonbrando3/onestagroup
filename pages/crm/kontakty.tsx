@@ -3,6 +3,7 @@ import { crmCurrency } from "@/components/crm/types";
 import { useCrmContacts } from "@/components/crm/useCrmContacts";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { formatPhoneDisplay } from "@/lib/phoneFormat";
 
 export default function CRMContactsPage() {
   const { contacts, isLoading, error } = useCrmContacts();
@@ -69,7 +70,7 @@ export default function CRMContactsPage() {
                 <span className="crmStatusPill">{contact.status}</span>
                 <strong>{crmCurrency.format(contact.value)}</strong>
                 <div className="crmLinks">
-                  <a href={`tel:${contact.phone}`}>{contact.phone || "Brak telefonu"}</a>
+                  <a href={`tel:${contact.phone}`}>{contact.phone ? formatPhoneDisplay(contact.phone) : "Brak telefonu"}</a>
                   <a href={`mailto:${contact.email}`}>{contact.email || "Brak emaila"}</a>
                 </div>
               </article>

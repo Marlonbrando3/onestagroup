@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { startVisiblePolling } from "@/lib/visiblePolling";
+import { formatPhoneDisplay } from "@/lib/phoneFormat";
 
 // Nowe leady (np. z Facebook Lead Ads) – czekają tutaj, aż ktoś przypisze je do lejka.
 // Karta klienta jest ta sama co zawsze; lista to zwykła tabela na całą szerokość.
@@ -258,7 +259,7 @@ export default function CrmLeadsPage() {
                             </small>
                           ) : null}
                         </td>
-                        <td>{lead.phone ? <a href={`tel:${lead.phone.replace(/\s+/g, "")}`}>{lead.phone}</a> : <span className="muted">—</span>}</td>
+                        <td>{lead.phone ? <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>{formatPhoneDisplay(lead.phone)}</a> : <span className="muted">—</span>}</td>
                         <td className="emailCell">
                           {lead.email ? <a href={`mailto:${lead.email}`}>{lead.email}</a> : <span className="muted">—</span>}
                         </td>
