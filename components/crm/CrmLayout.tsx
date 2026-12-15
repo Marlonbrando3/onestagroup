@@ -241,7 +241,7 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         <aside className="crmSidebar" aria-label="CRM">
           <div className="crmBrand">
             <div className="crmBrandMark">
-              <Image alt="One CRM" height={14} priority src="/oneCRM-vertical.png" width={52} />
+              <Image alt="One CRM" height={24} priority src="/oneCRM-stacked.png" width={44} />
             </div>
             <div>
               <strong>Onesta CRM</strong>
@@ -298,14 +298,14 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
             display: flex;
             justify-content: center;
             margin-top: -13px;
-            padding: 17px 4px 13px;
-            width: 60px;
+            padding: 16px 3px 9px;
+            width: 50px;
           }
 
           .crmBrandMark :global(img) {
             display: block;
             height: auto;
-            width: 52px;
+            width: 44px;
           }
 
           .crmBrand strong,
@@ -339,9 +339,9 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
       <CrmAppHead />
       <aside className="crmSidebar" aria-label="CRM">
         <div className="crmBrand">
-          <div className="crmBrandMark">
-            <Image alt="One CRM" height={14} priority src="/oneCRM-vertical.png" width={52} />
-          </div>
+          <Link aria-label="One CRM – lejek" className="crmBrandMark" href="/crm" title="Lejek">
+            <Image alt="One CRM" height={24} priority src="/oneCRM-stacked.png" width={44} />
+          </Link>
           <div className="crmBrandText">
             <strong>Onesta CRM</strong>
             <span>Kontakty</span>
@@ -490,7 +490,8 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         /* Logo jako biała „metka” zwisająca z górnej krawędzi, zaokrąglona u dołu */
-        .crmBrandMark {
+        /* Logo jako biała „metka” – szerokość jak kafelek „Strefa agenta”, kliknięcie → lejek */
+        .crmBrand :global(.crmBrandMark) {
           align-items: center;
           background: #ffffff;
           border-radius: 0 0 8px 8px;
@@ -498,14 +499,21 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           display: flex;
           justify-content: center;
           margin-top: -13px;
-          padding: 17px 4px 13px;
-          width: 60px;
+          padding: 16px 3px 9px;
+          text-decoration: none;
+          transition: box-shadow 0.15s ease, transform 0.15s ease;
+          width: 50px;
         }
 
-        .crmBrandMark :global(img) {
+        .crmBrand :global(.crmBrandMark:hover) {
+          box-shadow: 0 8px 18px rgba(120, 50, 0, 0.32);
+          transform: translateY(1px);
+        }
+
+        .crmBrand :global(.crmBrandMark img) {
           display: block;
           height: auto;
-          width: 52px;
+          width: 44px;
         }
 
         .crmBrandText {
@@ -685,15 +693,15 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         @media (max-width: 900px) {
-          .crmBrandMark {
+          .crmBrand :global(.crmBrandMark) {
             border-radius: 0 0 8px 8px;
             margin-top: -12px;
-            padding: 11px 4px 9px;
+            padding: 12px 3px 8px;
             width: 50px;
           }
 
-          .crmBrandMark :global(img) {
-            width: 42px;
+          .crmBrand :global(.crmBrandMark img) {
+            width: 44px;
           }
 
           .crmShell {
