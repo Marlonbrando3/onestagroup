@@ -530,14 +530,27 @@ export default function AgentPage() {
                       {(() => {
                         const already = offeredToContact.get(String(property.external_id));
                         if (!already?.length) return null;
-                        const label = already.length === 1 ? "W prezentacji" : `W ${already.length} prezentacjach`;
+                        const shown = already.slice(0, 3);
                         return (
-                          <span
-                            className="absolute right-[62px] top-[22px] z-30 max-w-[150px] cursor-help truncate rounded-full bg-[#182334]/90 px-3 py-[7px] text-[10px] font-extrabold leading-none text-[#f3d58a] shadow-lg backdrop-blur"
-                            title={`Ta oferta była już u tego klienta:\n${already.map((item) => `• ${item.name} (${new Date(item.createdAt).toLocaleDateString("pl-PL")})`).join("\n")}`}
-                          >
-                            ✓ {label}
-                          </span>
+                          // Warstwa o proporcjach zdjęcia (4:3) – znacznik w prawym dolnym rogu zdjęcia, nie zasłania etykiet u góry.
+                          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 aspect-[4/3]">
+                            <div
+                              className="pointer-events-auto absolute bottom-3 right-3 max-w-[calc(100%-24px)] cursor-help rounded-xl bg-[#182334]/90 px-3 py-2 text-[#f3d58a] shadow-lg backdrop-blur"
+                              title={`Ta oferta była już u tego klienta:\n${already.map((item) => `• ${item.name} (${new Date(item.createdAt).toLocaleDateString("pl-PL")})`).join("\n")}`}
+                            >
+                              <p className="text-[11px] font-extrabold leading-tight">
+                                ✓ {already.length === 1 ? "W prezentacji:" : `W ${already.length} prezentacjach:`}
+                              </p>
+                              {shown.map((item) => (
+                                <p className="mt-0.5 truncate text-[11.5px] font-semibold leading-tight text-white" key={item.id}>
+                                  {item.name}
+                                </p>
+                              ))}
+                              {already.length > shown.length ? (
+                                <p className="mt-0.5 text-[10.5px] font-semibold text-[#f3d58a]">+ {already.length - shown.length} więcej</p>
+                              ) : null}
+                            </div>
+                          </div>
                         );
                       })()}
                       <button type="button" onClick={() => toggleOffer(property)} aria-label={selected ? "Usuń ofertę z listy" : "Dodaj ofertę do listy"} className={`absolute right-3 top-3 z-30 flex h-11 w-11 items-center justify-center rounded-full border-2 text-[17px] shadow-lg transition ${selected ? "border-white bg-[#182334] text-white" : "border-[#182334] bg-white text-[#182334] hover:bg-[#d6b66f]"}`}>
