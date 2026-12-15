@@ -75,10 +75,17 @@ export function CrmQuickDates({
           border-color: rgb(var(--crm-bd-b9bfc7));
         }
         button.active {
-          background: color-mix(in srgb, ${accent} 10%, #ffffff);
+          background: color-mix(in srgb, ${accent} 10%, rgb(var(--crm-bg-ffffff)));
           border-color: ${accent};
           box-shadow: 0 0 0 1px ${accent};
           color: ${accent};
+        }
+        /* Ciemny motyw: tło zostaje ciemne (jak przy typach zadań), zmienia się obwódka i jaśniejszy tekst */
+        :global(html[data-crm-theme="dark"]) button.active {
+          background: color-mix(in srgb, ${accent} 16%, rgb(var(--crm-bg-ffffff)));
+          border-color: color-mix(in srgb, ${accent} 70%, #ffffff);
+          box-shadow: 0 0 0 1px color-mix(in srgb, ${accent} 70%, #ffffff);
+          color: color-mix(in srgb, ${accent} 45%, #ffffff);
         }
       `}</style>
     </div>
@@ -142,10 +149,17 @@ export function CrmQuickTimes({
           border-color: rgb(var(--crm-bd-b9bfc7));
         }
         button.active {
-          background: color-mix(in srgb, ${accent} 10%, #ffffff);
+          background: color-mix(in srgb, ${accent} 10%, rgb(var(--crm-bg-ffffff)));
           border-color: ${accent};
           box-shadow: 0 0 0 1px ${accent};
           color: ${accent};
+        }
+        /* Ciemny motyw: tło zostaje ciemne (jak przy typach zadań), zmienia się obwódka i jaśniejszy tekst */
+        :global(html[data-crm-theme="dark"]) button.active {
+          background: color-mix(in srgb, ${accent} 16%, rgb(var(--crm-bg-ffffff)));
+          border-color: color-mix(in srgb, ${accent} 70%, #ffffff);
+          box-shadow: 0 0 0 1px color-mix(in srgb, ${accent} 70%, #ffffff);
+          color: color-mix(in srgb, ${accent} 45%, #ffffff);
         }
       `}</style>
     </div>

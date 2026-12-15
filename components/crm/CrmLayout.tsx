@@ -741,8 +741,18 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
           }
 
           .crmNav {
+            align-items: center;
             display: flex;
             gap: 10px;
+          }
+
+          /* Ikony ustawień (Lead Manager, czat) w poziomym menu obok siebie – pasek nie robi się wyższy */
+          .crmNavGroup {
+            align-items: center;
+            display: flex;
+            gap: 4px;
+            margin-top: 0;
+            padding: 2px 4px;
           }
         }
       `}</style>
