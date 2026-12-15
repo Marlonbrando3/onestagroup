@@ -566,6 +566,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.pipeline_id = pipelineId && pipelineId !== "default" ? pipelineId : null;
     }
 
+    // Nowy właściciel po przerzuceniu kontaktu do lejka innej osoby (do powiadomienia push).
+    let transferredTo = "";
     if (crmUser.isAdmin && typeof req.body?.pipelineOwner !== "undefined" && req.body?.takeLead !== true) {
       const owner = getVisibleCrmOwner(crmUser.email, req.body.pipelineOwner);
       if (owner !== "all") {
@@ -581,6 +583,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           const hasHistory = (activityCount.count || 0) + (noteCount.count || 0) > 0;
           payload.transferred_at = hasHistory ? new Date().toISOString() : null;
           payload.transferred_from = hasHistory ? previousOwner : null;
+          transferredTo = normalizeCrmEmail(owner);
         }
       }
     }
@@ -613,6 +616,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         url: `/crm/kontakt/${data.id}`,
         tag: `lead-assigned-${data.id}`,
       }).catch((pushError) => console.error("crm: push przypisania leada", pushError));
+    }
+
+    // Push dla osoby, której przerzucono kontakt z lejka kogoś innego (bez powiadomienia, gdy przerzucasz do siebie).
+    if (transferredTo && transferredTo !== crmUser.email && normalizeCrmEmail(data?.pipeline_owner) === transferredTo) {
+      const movedBy = getCrmUser(crmUser.email)?.label || crmUser.email;
+      await sendCrmPush(transferredTo, {
+        title: `🔀 Przekazano Ci kontakt: ${data.name || "klient"}`,
+        body: [`Przekazał(a): ${movedBy}`, data.phone || ""].filter(Boolean).join(" • "),
+        url: `/crm/kontakt/${data.id}`,
+        tag: `contact-transferred-${data.id}-${Date.now()}`,
+      }).catch((pushError) => console.error("crm: push przekazania kontaktu", pushError));
     }
 
     return res.status(200).json({
