@@ -570,11 +570,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Nowy właściciel po przerzuceniu kontaktu do lejka innej osoby (do powiadomienia push).
     let transferredTo = "";
     if (typeof req.body?.pipelineOwner !== "undefined" && req.body?.takeLead !== true) {
-      const owner = getVisibleCrmOwner(crmUser.email, req.body.pipelineOwner);
       const requestedOwner = normalizeCrmEmail(req.body.pipelineOwner);
-      // Prośba o lejek, do którego nie ma dostępu, nie może po cichu zamienić się w „mój lejek”.
-      if (requestedOwner && requestedOwner !== "all" && owner !== requestedOwner) {
-        return res.status(403).json({ error: "Nie możesz przenieść tego kontaktu do tego lejka." });
+      // Docelowy lejek = wskazana osoba z CRM (uprawnienia sprawdza canTransferCrmContact niżej).
+      const owner = requestedOwner && requestedOwner !== "all" && getCrmUser(requestedOwner) ? requestedOwner : "all";
+      if (requestedOwner && requestedOwner !== "all" && owner === "all") {
+        return res.status(400).json({ error: "Nieznany lejek docelowy." });
       }
       const { data: before } = owner !== "all"
         ? await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle()

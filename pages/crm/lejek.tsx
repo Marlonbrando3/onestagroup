@@ -23,7 +23,7 @@ import {
   getCrmUser,
   isCrmAdmin,
   normalizeCrmEmail,
-  crmTransferOwners,
+  crmTransferTargetsFor,
 } from "@/components/crm/users";
 import { supabase } from "@/lib/supabaseClient";
 import { CrmGreeting, pickCrmGreeting, takeLoginGreeting } from "@/components/crm/greetings";
@@ -177,9 +177,10 @@ export default function CRMPipelinePage() {
   const userIsAdmin = isCrmAdmin(currentUserEmail);
   // Zwykły użytkownik z wyjątkiem (np. Przemek ↔ Julia) może przełączać się między udostępnionymi lejkami
   const viewableOwners = currentUserEmail && !userIsAdmin ? crmViewableOwners(currentUserEmail) : [];
-  // Do czyich lejków wolno przerzucać kontakty: admin – wszyscy, Przemek ↔ Julia – tylko między sobą.
-  const transferTargets = crmUsers.filter((user) => crmTransferOwners(currentUserEmail).includes(normalizeCrmEmail(user.email)));
-  const canTransferContacts = transferTargets.length > 1;
+  // Do czyich lejków wolno przerzucić dany kontakt: własny – każdemu, Przemek ↔ Julia – między sobą, admin – wszędzie.
+  const transferTargetsFor = (fromOwner?: string) =>
+    crmUsers.filter((user) => crmTransferTargetsFor(currentUserEmail, fromOwner).includes(normalizeCrmEmail(user.email)));
+  const canTransferContacts = Boolean(currentUserEmail);
   const visibleOwner = currentUserEmail
     ? userIsAdmin
       ? selectedOwner
@@ -851,10 +852,8 @@ export default function CRMPipelinePage() {
     const contactId = event.dataTransfer.getData("text/plain") || draggedId;
     const contact = contacts.find((item) => item.id === contactId);
     if (contactId) {
-      const nextOwner =
-        transferTargets.find((user) => user.email !== contact?.pipelineOwner)?.email ||
-        transferTargets[0]?.email ||
-        "";
+      const targets = transferTargetsFor(contact?.pipelineOwner);
+      const nextOwner = targets.find((user) => user.email !== contact?.pipelineOwner)?.email || "";
       setTransferContactId(contactId);
       setTransferOwner(nextOwner);
       setTransferError("");
@@ -2251,7 +2250,7 @@ export default function CRMPipelinePage() {
               value={transferOwner}
               onChange={(event) => setTransferOwner(event.target.value)}
             >
-              {transferTargets
+              {transferTargetsFor(contacts.find((item) => item.id === transferContactId)?.pipelineOwner)
                 .filter((user) => user.email !== contacts.find((item) => item.id === transferContactId)?.pipelineOwner)
                 .map((user) => (
                   <option key={user.email} value={user.email}>

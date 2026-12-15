@@ -1,6 +1,6 @@
 import { DragEvent, useEffect, useState } from "react";
 import { CrmContact, CrmPipeline, CrmStatus, defaultCrmPipeline, withStagnationStage } from "@/components/crm/types";
-import { crmTransferOwners, crmUsers, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
+import { crmTransferTargetsFor, crmViewableOwners, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
 import { supabase } from "@/lib/supabaseClient";
 
 type MoveTarget = {
@@ -43,10 +43,23 @@ export default function CrmContactMover({
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) return;
-    // Admin – wszystkie lejki; Przemek ↔ Julia – swój i udostępniony; reszta – tylko własne lejki.
-    const owners = crmTransferOwners(currentEmail);
+    // Gdzie wolno przerzucić ten kontakt (własny – każdemu; Przemek ↔ Julia – między sobą; admin – wszędzie).
+    const owners = crmTransferTargetsFor(currentEmail, contact.pipelineOwner);
+    const canListPipelines = (owner: string) => userIsAdmin || crmViewableOwners(currentEmail).includes(owner);
     const lists = await Promise.all(
       owners.map(async (owner) => {
+        // Lejki dodatkowe innych osób są niewidoczne – oddajemy do ich głównego lejka.
+        if (!canListPipelines(owner)) {
+          return [
+            {
+              key: `${owner}|${defaultCrmPipeline.id}`,
+              label: getCrmUser(owner)?.label || owner,
+              ownerEmail: owner,
+              pipelineId: null,
+              stages: withStagnationStage(defaultCrmPipeline.stages),
+            },
+          ] as MoveTarget[];
+        }
         const response = await fetch(`/api/crm/pipelines?owner=${encodeURIComponent(owner)}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
