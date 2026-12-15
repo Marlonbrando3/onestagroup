@@ -16,10 +16,12 @@ type Props = {
   accessToken: string;
   value: PickedCrmContact | null;
   onChange: (value: PickedCrmContact | null) => void;
+  /** Lista wyników nad polem (gdy pole jest przy dolnej krawędzi, np. w panelu wyboru ofert). */
+  openUpward?: boolean;
 };
 
 // Skojarzenie prezentacji z klientem (szansą sprzedaży) w CRM.
-export default function CrmContactPicker({ accessToken, value, onChange }: Props) {
+export default function CrmContactPicker({ accessToken, value, onChange, openUpward = false }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -87,7 +89,7 @@ export default function CrmContactPicker({ accessToken, value, onChange }: Props
       ) : (
         <div className="relative">
           <input
-            className="presentationInput"
+            className="min-h-[46px] w-full rounded-[10px] border border-[#d9d0c4] bg-[#fcfbf8] px-[13px] text-[12px] font-semibold text-[#26364b] outline-none transition placeholder:font-medium placeholder:text-slate-400 focus:border-[#b8954c] focus:shadow-[0_0_0_3px_rgba(184,149,76,0.12)]"
             placeholder="Szukaj klienta: imię, nazwisko, telefon…"
             value={query}
             onChange={(event) => {
@@ -97,7 +99,7 @@ export default function CrmContactPicker({ accessToken, value, onChange }: Props
             onFocus={() => setIsOpen(true)}
           />
           {isOpen ? (
-            <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-[300px] overflow-y-auto rounded-xl border border-[#d9d0c4] bg-white p-1 shadow-[0_16px_40px_rgba(24,35,52,0.16)]">
+            <div className={`absolute left-0 right-0 z-40 max-h-[300px] ${openUpward ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"} overflow-y-auto rounded-xl border border-[#d9d0c4] bg-white p-1 shadow-[0_16px_40px_rgba(24,35,52,0.16)]`}>
               {isLoading && !results.length ? (
                 <p className="px-3 py-3 text-[11px] font-semibold text-slate-500">Szukam…</p>
               ) : results.length ? (

@@ -345,8 +345,8 @@ export default function AgentPage() {
         <AgentHeader active="offers" agentName={agent?.name} />
 
         <main className="mx-auto grid max-w-[1600px] items-start gap-6 px-4 py-7 lg:grid-cols-[310px_minmax(0,1fr)] lg:px-8">
-          <aside className="sticky top-6 z-20 overflow-hidden rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_16px_45px_rgba(24,35,52,0.08)]">
-            <div className="bg-[#182334] px-5 py-5 text-white">
+          <aside className="sticky top-6 z-20 rounded-2xl border border-[#ddd3c4] bg-white shadow-[0_16px_45px_rgba(24,35,52,0.08)]">
+            <div className="rounded-t-2xl bg-[#182334] px-5 py-5 text-white">
               <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#d6b66f]">Tworzona lista</p>
               <div className="mt-2 flex items-end justify-between gap-4">
                 <div>
@@ -388,7 +388,7 @@ export default function AgentPage() {
 
             {accessToken ? (
               <div className="grid gap-3 border-t border-[#e5ddd2] px-4 py-4">
-                <CrmContactPicker accessToken={accessToken} value={crmContact} onChange={changeCrmContact} />
+                <CrmContactPicker accessToken={accessToken} openUpward value={crmContact} onChange={changeCrmContact} />
                 {crmContact ? (
                   <div className="grid gap-2">
                     <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7b6844]">
@@ -530,11 +530,11 @@ export default function AgentPage() {
                       {(() => {
                         const already = offeredToContact.get(String(property.external_id));
                         if (!already?.length) return null;
-                        const label = already.length === 1 ? `W prezentacji: ${already[0].name}` : `W ${already.length} prezentacjach klienta`;
+                        const label = already.length === 1 ? "W prezentacji" : `W ${already.length} prezentacjach`;
                         return (
                           <span
-                            className="absolute right-[64px] top-4 z-30 max-w-[calc(100%-84px)] truncate rounded-full bg-[#182334]/90 px-3 py-[7px] text-[10px] font-extrabold leading-none text-[#f3d58a] shadow-lg backdrop-blur"
-                            title={already.map((item) => `${item.name} (${new Date(item.createdAt).toLocaleDateString("pl-PL")})`).join("\n")}
+                            className="absolute right-[62px] top-[22px] z-30 max-w-[150px] cursor-help truncate rounded-full bg-[#182334]/90 px-3 py-[7px] text-[10px] font-extrabold leading-none text-[#f3d58a] shadow-lg backdrop-blur"
+                            title={`Ta oferta była już u tego klienta:\n${already.map((item) => `• ${item.name} (${new Date(item.createdAt).toLocaleDateString("pl-PL")})`).join("\n")}`}
                           >
                             ✓ {label}
                           </span>
