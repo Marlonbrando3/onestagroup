@@ -1,4 +1,5 @@
 import { CrmQuickDates, CrmQuickTimes } from "@/components/crm/CrmQuickDates";
+import Link from "next/link";
 import CrmLayout from "@/components/crm/CrmLayout";
 import {
   CrmActivity,
@@ -839,6 +840,13 @@ export default function CRMContactCardPage() {
               <div className="crmDealTitleRow">
                 <div>
                   <h1 className="crmDealName">
+                    {/* Ścieżka: Lejek / klient – szybki powrót do lejka */}
+                    <Link className="crmCrumbLink" href="/crm" title="Wróć do lejka">
+                      Lejek
+                    </Link>
+                    <span className="crmCrumbSep" aria-hidden="true">
+                      /
+                    </span>
                     {contact.partnerRegistered ? <CrmRegisteredBadge size={22} /> : null}
                     {contact.name}
                   </h1>
@@ -2047,7 +2055,24 @@ export default function CRMContactCardPage() {
         .crmDealName {
           align-items: center;
           display: flex;
+          flex-wrap: wrap;
           gap: 8px;
+        }
+        .crmDealName :global(.crmCrumbLink) {
+          color: #8a8f98;
+          font-size: 0.62em;
+          font-weight: 600;
+          text-decoration: none;
+          transition: color 0.15s ease;
+        }
+        .crmDealName :global(.crmCrumbLink:hover) {
+          color: #c2560c;
+          text-decoration: underline;
+        }
+        .crmCrumbSep {
+          color: #c3c7cd;
+          font-size: 0.62em;
+          font-weight: 400;
         }
         .crmComposer {
           scroll-margin-top: 96px;
