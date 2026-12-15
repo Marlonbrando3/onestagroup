@@ -828,11 +828,17 @@ export default function CrmLayout({ active, children, fitScreen = false }: CrmLa
         }
 
         @media (max-width: 900px) {
+          /* Telefon/tablet: metka „wychodzi” z lewej krawędzi ekranu – prosta z lewej, zaokrąglona z prawej */
           .crmBrand :global(.crmBrandMark) {
-            border-radius: 0 0 8px 8px;
-            margin-top: -12px;
-            padding: 12px 3px 8px;
-            width: 50px;
+            border-radius: 0 10px 10px 0;
+            margin-left: -12px;
+            margin-top: 0;
+            min-height: 50px;
+            padding: 8px 8px 8px 14px;
+            width: auto;
+          }
+          .crmBrand :global(.crmBrandMark:hover) {
+            transform: translateX(1px);
           }
 
           .crmBrand :global(.crmBrandMark img) {
