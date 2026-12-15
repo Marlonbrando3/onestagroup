@@ -4699,12 +4699,31 @@ export default function CRMPipelinePage() {
           }
         }
 
+        /* Tablet w poziomie / mały laptop (901–1279 px): filtry zawijają się do drugiej linii,
+           a powitanie zawsze widoczne (wyszukiwarka się zwęża) */
+        @media (min-width: 901px) and (max-width: 1279px) {
+          .crmAppHeader {
+            grid-template-columns: auto minmax(180px, 1fr) auto;
+            gap: 12px;
+          }
+          .crmPipelineTopbar {
+            flex: 0 0 auto;
+            flex-wrap: wrap;
+            row-gap: 8px;
+          }
+          .crmPipelineTopbar button,
+          .crmPipelineTopbar :global(button) {
+            white-space: nowrap;
+          }
+        }
+
         .crmTopbarToggle {
           display: none;
         }
 
-        @media (max-width: 760px) {
-          /* Telefon: cała strona w wysokości ekranu, kolumny lejka przewijają się w środku */
+        @media (max-width: 900px) {
+          /* Telefon i tablet (do 900 px, jak górne menu): cała strona w wysokości ekranu,
+             filtry zwijane, kolumny lejka przewijają się w środku */
           .crmPipelinePage {
             flex: 1 1 auto;
             gap: 8px;
