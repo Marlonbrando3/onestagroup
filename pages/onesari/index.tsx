@@ -2198,7 +2198,12 @@ export default function OnesariPage() {
       typeof window !== "undefined" &&
       ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-    if (!isLocalhost && process.env.NEXT_PUBLIC_IMPORT_RUNTIME !== "vercel") {
+    // Netlify: funkcja w tle (202 + odpytywanie). Vercel i Cloud Run: zwykłe API z postępem na żywo
+    // (Cloud Run trzyma zapytanie do 60 min – nie zamykaj karty w trakcie ręcznego importu).
+    if (
+      !isLocalhost &&
+      !["vercel", "cloudrun"].includes(String(process.env.NEXT_PUBLIC_IMPORT_RUNTIME || ""))
+    ) {
       const endpoint =
         kind === "metainmo"
           ? "/.netlify/functions/metainmoToSupabase-background"

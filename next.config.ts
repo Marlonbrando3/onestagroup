@@ -1,12 +1,20 @@
 import type { NextConfig } from "next";
 
+// Google Cloud Run (od 16.12.2026): build z HOSTING=cloudrun (Dockerfile) – samodzielny serwer Node,
+// zdjęcia zmniejsza nasz serwer (next/image), a gotowe pliki trzyma w pamięci Cloudflare.
+const isCloudRun = process.env.HOSTING === "cloudrun";
+
 const nextConfig: NextConfig = {
   compress: true,
+  ...(isCloudRun ? { output: "standalone" as const } : {}),
   env: {
     // Import XML w /onesari: na Vercelu (VERCEL=1 przy buildzie) idzie przez /api/...,
     // na Netlify przez funkcje w tle. Ustawiane automatycznie, bez ręcznej zmiennej.
-    NEXT_PUBLIC_IMPORT_RUNTIME:
-      process.env.VERCEL === "1" ? "vercel" : process.env.NEXT_PUBLIC_IMPORT_RUNTIME || "",
+    NEXT_PUBLIC_IMPORT_RUNTIME: isCloudRun
+      ? "cloudrun"
+      : process.env.VERCEL === "1"
+        ? "vercel"
+        : process.env.NEXT_PUBLIC_IMPORT_RUNTIME || "",
   },
   async redirects() {
     return [
@@ -63,6 +71,9 @@ const nextConfig: NextConfig = {
     // ~90, a Next pozwala na 50 wzorców; na Netlify robi to Image CDN (netlify.toml).
     // Zdjęcia idą wtedy prosto ze źródła — działa i nie zużywa limitu optymalizacji Vercela.
     unoptimized: process.env.VERCEL === "1",
+    // Cloud Run: zdjęcia z feedów (~90 hostów, limit Next to 50 wzorców) idą przez nasze
+    // /api/property-image (lista dozwolonych hostów), a next/image zmniejsza je jak plik lokalny.
+    ...(isCloudRun ? { loader: "custom" as const, loaderFile: "./lib/nextImageLoader.ts" } : {}),
     localPatterns: [
       // The proxy accepts a dynamic, validated `url` query parameter.
       { pathname: "/api/property-image" },
@@ -97,7 +108,8 @@ const nextConfig: NextConfig = {
     ],
     formats: ["image/avif", "image/webp"],
     qualities: [70, 75],
-    minimumCacheTTL: 86_400,
+    // Cloud Run: 30 dni – zdjęcia ofert się nie zmieniają, Cloudflare dłużej trzyma gotowe wersje.
+    minimumCacheTTL: isCloudRun ? 2_592_000 : 86_400,
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
   },
   typescript: {

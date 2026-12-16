@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.history
+.netlify
+_to_delete
+analitycs
+docs
+parsed-output.json
+tsconfig.tsbuildinfo
+.env
+.env*.local
+token
+*.log
