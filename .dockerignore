@@ -4,8 +4,6 @@ node_modules
 .history
 .netlify
 _to_delete
-analitycs
-docs
 parsed-output.json
 tsconfig.tsbuildinfo
 .env
