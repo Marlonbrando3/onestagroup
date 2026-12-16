@@ -17,7 +17,7 @@ const BLOCKED_EXACT = new Set([
 const ANY_BOT = /(bot|crawl|spider|slurp|scrapy|python-requests|httpclient|curl\/|wget|headless|facebookexternalhit|preview)/i;
 const PRIVATE_PREFIXES = ["/crm", "/agent", "/agentlogin", "/logincrm", "/login", "/admin", "/onesari", "/api/"];
 // Wyjątki: podglądy linków (Facebook/LinkedIn), zdjęcia ofert (Google Grafika) i zadania cykliczne (Cloud Scheduler).
-const ALLOWED_API = ["/api/og", "/api/property-image", "/api/cron"];
+const ALLOWED_API = ["/api/og", "/api/property-image", "/api/img", "/api/cron"];
 
 function forbidden() {
   return new NextResponse("Forbidden", {

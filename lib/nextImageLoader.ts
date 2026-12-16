@@ -1,13 +1,11 @@
 // Loader next/image dla Google Cloud Run (next.config.ts → images.loaderFile, tylko HOSTING=cloudrun).
-// Zdjęcia z zewnętrznych hostów (feedy biur) przechodzą przez /api/property-image, które sprawdza
-// listę dozwolonych hostów (lib/propertyImageSources.ts). Wbudowany optymalizator /_next/image
-// traktuje je wtedy jak plik lokalny, a Cloudflare zapamiętuje gotową, zmniejszoną wersję.
-// Hosty zdjęć redakcyjnych dozwolone wprost w next.config.ts (images.remotePatterns).
-const DIRECT_REMOTE = /^https:\/\/(images\.pexels\.com|images\.unsplash\.com)\//i;
-
+// Przy własnym loaderze Next wyłącza /_next/image, więc zdjęcia zmniejsza pages/api/img.ts
+// (pliki lokalne z /public i zdjęcia z feedów z listy lib/propertyImageSources.ts).
+// Cloudflare zapamiętuje każdą gotową wersję, więc serwer liczy ją tylko raz.
 type LoaderProps = { src: string; width: number; quality?: number };
 
 export default function nextImageLoader({ src, width, quality }: LoaderProps) {
-  const source = /^https?:\/\//i.test(src) && !DIRECT_REMOTE.test(src) ? `/api/property-image?url=${encodeURIComponent(src)}` : src;
-  return `/_next/image?url=${encodeURIComponent(source)}&w=${width}&q=${quality || 75}`;
+  // SVG i data: bez przeliczania – podajemy plik wprost.
+  if (/^data:/i.test(src) || /\.svg($|\?)/i.test(src)) return src;
+  return `/api/img?url=${encodeURIComponent(src)}&w=${width}&q=${quality || 75}`;
 }
