@@ -2,37 +2,45 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import {
-  HomePlayfairSans as PlayfairSans,
-  HomeWorkSans as WorkSans,
-} from "../../fonts/homeFonts";
+import { BlogDisplayFont, BlogSerifFont } from "../../fonts/homeFonts";
 
-// Strona główna bloga (od 18.12.2026): wyszukiwarka, klikalne tematy, „Najnowsze” w układzie magazynu,
-// ścieżka dla początkujących i sekcje tematyczne. Temat artykułu = pole `topic` w pliku .mdx.
+// Strona główna bloga (od 18.12.2026). Charakter: przewodnik kupującego – w nagłówku spis
+// najczęstszych pytań klientów prowadzących do odpowiedzi, dalej spokojne listy jak w przewodniku.
+// Temat artykułu = pole `topic` w pliku .mdx.
 export const BLOG_TOPICS = [
-  { id: "proces", label: "Proces zakupu", hint: "Krok po kroku od wyboru do aktu notarialnego" },
-  { id: "koszty", label: "Koszty i podatki", hint: "Ile naprawdę kosztuje zakup i utrzymanie" },
-  { id: "wynajem", label: "Wynajem i inwestycja", hint: "Przepisy, zarobki, licencje" },
-  { id: "ceny", label: "Ceny i regiony", hint: "Dane z naszej bazy ofert i przewodniki po miejscowościach" },
-  { id: "prawo", label: "Prawo i bezpieczeństwo", hint: "Zmiany przepisów, okupas, ryzyka" },
-  { id: "cypr", label: "Cypr", hint: "Zakup na Cyprze Południowym" },
-  { id: "inne", label: "Inne kraje", hint: "Chorwacja, Portugalia" },
+  { id: "proces", label: "Proces zakupu", hint: "Od pierwszej decyzji do aktu notarialnego." },
+  { id: "koszty", label: "Koszty i podatki", hint: "Ile naprawdę kosztuje zakup i utrzymanie mieszkania." },
+  { id: "wynajem", label: "Wynajem", hint: "Przepisy, licencje i realne zarobki z najmu." },
+  { id: "ceny", label: "Ceny i regiony", hint: "Liczby z naszej bazy ofert i przewodniki po miejscowościach." },
+  { id: "prawo", label: "Prawo i bezpieczeństwo", hint: "Zmiany przepisów i ryzyka, o które pytają klienci." },
+  { id: "cypr", label: "Cypr", hint: "Zakup na Cyprze Południowym." },
+  { id: "inne", label: "Inne kraje", hint: "Chorwacja i Portugalia." },
 ];
 
-// „Zaczynasz? Przeczytaj w tej kolejności”
+// Pytania, które klienci zadają najczęściej – każde prowadzi do artykułu z odpowiedzią.
+const QUESTIONS = [
+  { q: "Ile kosztuje zakup poza samą ceną mieszkania?", slug: "koszty-zakupu-nieruchomosci-hiszpania-costa-blanca" },
+  { q: "Jak wygląda zakup krok po kroku?", slug: "nieruchomosci-w-hiszpanii-jak-wyglada-proces" },
+  { q: "Ile można zarobić na wynajmie?", slug: "wynajem-nieruchomosci-w-hiszpanii-sytuacja-rynkowa-prognozy" },
+  { q: "Czy widok na morze jest wart dopłaty?", slug: "widok-na-morze-hiszpania" },
+  { q: "O ile podrożały mieszkania na Costa del Sol?", slug: "ceny-nieruchomosci-costa-del-sol-2020-2026" },
+  { q: "Polskie czy hiszpańskie biuro nieruchomości?", slug: "jak-wybrac-biuro-nieruchomosci-w-hiszpanii" },
+];
+
+// Pierwszy zakup: teksty w kolejności, w jakiej warto je przeczytać.
 const START_PATH = [
-  "jak-kupic-nieruchomosc-w-hiszpanii",
-  "nieruchomosci-w-hiszpanii-jak-wyglada-proces",
-  "koszty-zakupu-nieruchomosci-hiszpania-costa-blanca",
-  "jak-wybrac-biuro-nieruchomosci-w-hiszpanii",
+  { slug: "jak-kupic-nieruchomosc-w-hiszpanii", step: "Określ cel zakupu" },
+  { slug: "nieruchomosci-w-hiszpanii-jak-wyglada-proces", step: "Poznaj proces" },
+  { slug: "koszty-zakupu-nieruchomosci-hiszpania-costa-blanca", step: "Policz koszty" },
+  { slug: "jak-wybrac-biuro-nieruchomosci-w-hiszpanii", step: "Wybierz biuro" },
 ];
 
 const monthFormatter = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric" });
 
-function updatedLabel(post) {
+function metaLine(post) {
   const parsed = new Date(post.updatedAt || post.date);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return monthFormatter.format(parsed);
+  const month = Number.isNaN(parsed.getTime()) ? "" : monthFormatter.format(parsed);
+  return `${post.readingMinutes} min czytania, aktualizacja: ${month}`;
 }
 
 function topicLabel(id) {
@@ -51,113 +59,30 @@ function normalize(text) {
     .replace(/ł/g, "l");
 }
 
-function Meta({ post, light = false }) {
+function Arrow({ className = "" }) {
   return (
-    <p className={`text-xs ${light ? "text-white/80" : "text-[#7c8796]"}`}>
-      Aktualizacja: {updatedLabel(post)} · {post.readingMinutes} min czytania
-    </p>
+    <svg aria-hidden="true" className={className} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   );
 }
 
-function TopicTag({ id, light = false }) {
+// Wiersz listy: miniatura, temat, tytuł, opis, czas czytania.
+function PostRow({ post, showTopic = true }) {
   return (
-    <span
-      className={`text-[11px] font-bold uppercase tracking-[0.16em] ${
-        light ? "text-[#f0d79f]" : "text-[#9b7a36]"
-      }`}
-    >
-      {topicLabel(id)}
-    </span>
-  );
-}
-
-function PostCard({ post, priority = false }) {
-  return (
-    <article className="group flex flex-col">
-      <Link
-        href={`/blog/${post.slug}`}
-        className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-[#e8ddca]"
-        aria-label={post.title}
-        tabIndex={-1}
-      >
-        <Image
-          className="object-cover transition duration-500 group-hover:scale-[1.04]"
-          src={post.image}
-          fill
-          sizes="(min-width: 1280px) 380px, (min-width: 768px) 45vw, 92vw"
-          alt=""
-          priority={priority}
-        />
+    <article className="group grid grid-cols-[96px_1fr] gap-5 border-t border-[#D7E1E8] py-6 first:border-t-0 first:pt-0 sm:grid-cols-[150px_1fr] sm:gap-7">
+      <Link href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden rounded-md bg-[#EEF4F7]">
+        <Image className="object-cover" src={post.image} fill sizes="150px" alt="" />
       </Link>
-      <div className="mt-4 flex flex-1 flex-col">
-        <TopicTag id={post.topic} />
-        <h3 className={`${PlayfairSans.className} mt-2 text-xl font-semibold leading-snug text-[#182334]`}>
-          <Link href={`/blog/${post.slug}`} className="transition hover:text-[#9b7a36]">
+      <div className="min-w-0">
+        {showTopic ? <p className="text-[13px] font-medium text-[#0F3D5E]">{topicLabel(post.topic)}</p> : null}
+        <h3 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.01em] text-[#13202C] sm:text-[21px]">
+          <Link href={`/blog/${post.slug}`} className="decoration-[#E3A83E] decoration-2 underline-offset-4 group-hover:underline">
             {post.title}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#5f6b7a]">{post.description}</p>
-        <div className="mt-3">
-          <Meta post={post} />
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function LeadStory({ post }) {
-  return (
-    <article className="group relative overflow-hidden rounded-2xl bg-[#182334] lg:row-span-2">
-      <Link href={`/blog/${post.slug}`} className="block h-full" aria-label={post.title}>
-        <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[460px]">
-          <Image
-            className="object-cover opacity-80 transition duration-700 group-hover:scale-[1.03]"
-            src={post.image}
-            fill
-            sizes="(min-width: 1024px) 760px, 92vw"
-            alt=""
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f1724] via-[#0f1724]/55 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-            <TopicTag id={post.topic} light />
-            <h3 className={`${PlayfairSans.className} mt-3 max-w-2xl text-2xl font-semibold leading-tight text-white md:text-[34px]`}>
-              {post.title}
-            </h3>
-            <p className="mt-3 hidden max-w-2xl text-[15px] leading-7 text-white/85 md:line-clamp-2">
-              {post.description}
-            </p>
-            <div className="mt-4">
-              <Meta post={post} light />
-            </div>
-          </div>
-        </div>
-      </Link>
-    </article>
-  );
-}
-
-function SideStory({ post }) {
-  return (
-    <article className="group grid grid-cols-[120px_1fr] gap-4 sm:grid-cols-[160px_1fr]">
-      <Link
-        href={`/blog/${post.slug}`}
-        className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-[#e8ddca]"
-        aria-label={post.title}
-        tabIndex={-1}
-      >
-        <Image className="object-cover transition duration-500 group-hover:scale-[1.04]" src={post.image} fill sizes="160px" alt="" />
-      </Link>
-      <div>
-        <TopicTag id={post.topic} />
-        <h3 className={`${PlayfairSans.className} mt-1.5 text-lg font-semibold leading-snug text-[#182334]`}>
-          <Link href={`/blog/${post.slug}`} className="transition hover:text-[#9b7a36]">
-            {post.title}
-          </Link>
-        </h3>
-        <div className="mt-2">
-          <Meta post={post} />
-        </div>
+        <p className={`${BlogSerifFont.className} mt-2 line-clamp-2 text-[16px] leading-7 text-[#4A5866]`}>{post.description}</p>
+        <p className="mt-2 text-[13px] text-[#6B7785]">{metaLine(post)}</p>
       </div>
     </article>
   );
@@ -168,26 +93,26 @@ export default function BlogIndex({ posts = [] }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("");
 
-  // ?temat=koszty – link do konkretnego tematu
+  // ?temat=koszty – link prosto do jednego tematu
   useEffect(() => {
     if (!router.isReady) return;
     const fromUrl = String(router.query.temat || "");
-    if (BLOG_TOPICS.some((item) => item.id === fromUrl)) setTopic(fromUrl);
+    setTopic(BLOG_TOPICS.some((item) => item.id === fromUrl) ? fromUrl : "");
   }, [router.isReady, router.query.temat]);
 
   const chooseTopic = (id) => {
-    const next = topic === id ? "" : id;
-    setTopic(next);
-    router.replace(next ? `/blog?temat=${next}` : "/blog", undefined, { shallow: true, scroll: false });
+    setTopic(id);
+    router.replace(id ? `/blog?temat=${id}` : "/blog", undefined, { shallow: true, scroll: false });
   };
 
+  const bySlug = useMemo(() => new Map(posts.map((post) => [post.slug, post])), [posts]);
   const newest = useMemo(() => [...posts].sort(byNewest), [posts]);
   const counts = useMemo(() => {
     const result = {};
     for (const post of posts) result[post.topic] = (result[post.topic] || 0) + 1;
     return result;
   }, [posts]);
-  const startPosts = START_PATH.map((slug) => posts.find((post) => post.slug === slug)).filter(Boolean);
+  const topics = BLOG_TOPICS.filter((item) => counts[item.id]);
 
   const isFiltering = Boolean(query.trim() || topic);
   const results = useMemo(() => {
@@ -200,89 +125,119 @@ export default function BlogIndex({ posts = [] }) {
     });
   }, [newest, query, topic]);
 
-  const [lead, ...rest] = newest;
-  const side = rest.slice(0, 3);
+  const [feature, ...rest] = newest;
+  const recent = rest.slice(0, 4);
+  const startPosts = START_PATH.map((item) => ({ ...item, post: bySlug.get(item.slug) })).filter((item) => item.post);
 
   return (
-    <div className={`${WorkSans.className} bg-white text-[#182334]`}>
-      {/* Nagłówek z wyszukiwarką i tematami */}
-      <section className="bg-[#f7f3ec]">
-        <div className="mx-auto w-11/12 max-w-6xl py-10 md:py-14">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#9b7a36]">Baza wiedzy Onesta</p>
-          <h1 className={`${PlayfairSans.className} mt-3 max-w-3xl text-[34px] font-semibold leading-[1.1] md:text-5xl`}>
-            Poradnik kupującego nieruchomość za granicą
-          </h1>
-          <p className="mt-4 max-w-2xl text-[17px] leading-8 text-[#5f6b7a]">
-            Proces zakupu, koszty, podatki, wynajem i ceny w Hiszpanii i na Cyprze, opisane konkretnie i aktualizowane na bieżąco.
-          </p>
-
-          <div className="mt-7 flex max-w-2xl items-center gap-3 rounded-full border border-[#e2d4bd] bg-white px-5 py-3 shadow-sm focus-within:border-[#b8954c]">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b7a36" strokeWidth="2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              aria-label="Szukaj w poradnikach"
-              className="w-full bg-transparent text-[15px] outline-none placeholder:text-[#9aa3ae]"
-              placeholder="Szukaj, np. podatki, licencja turystyczna, Torrevieja…"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+    <div
+      className={`${BlogDisplayFont.className} bg-white text-[#13202C]`}
+      style={{ fontVariationSettings: '"wdth" 100' }}
+    >
+      {/* Nagłówek: tytuł, wyszukiwarka i spis najczęstszych pytań */}
+      <section className="bg-[#0F3D5E] text-white">
+        <div className="mx-auto grid w-11/12 max-w-6xl gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div>
+            <p className="text-[15px] text-white/70">Baza wiedzy Onesta</p>
+            <h1
+              className="mt-4 text-[44px] font-semibold leading-[1.02] tracking-[-0.015em] sm:text-[58px] lg:text-[68px]"
+              style={{ fontVariationSettings: '"wdth" 92, "opsz" 96' }}
+            >
+              Zanim kupisz mieszkanie w&nbsp;Hiszpanii
+            </h1>
+            <p className={`${BlogSerifFont.className} mt-6 max-w-xl text-[19px] leading-8 text-white/85`}>
+              Odpowiadamy na pytania, które słyszymy od klientów każdego dnia: o koszty, podatki, wynajem, ceny i formalności. Konkretnie, z liczbami i datą aktualizacji.
+            </p>
+            <label className="mt-8 flex max-w-xl items-center gap-3 rounded-lg bg-white px-4 py-3.5 text-[#13202C] shadow-[0_10px_30px_rgba(5,25,40,0.25)] focus-within:ring-2 focus-within:ring-[#E3A83E]">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span className="sr-only">Szukaj w poradnikach</span>
+              <input
+                className="w-full bg-transparent text-[16px] outline-none placeholder:text-[#7D8A96]"
+                placeholder="Czego szukasz? Np. podatki, licencja, Torrevieja"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
           </div>
 
-          {/* Telefon: tematy w jednym przewijanym rzędzie, komputer: zawijane */}
-          <div className="-mx-[4.5%] mt-5 flex gap-2 overflow-x-auto px-[4.5%] pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-            {BLOG_TOPICS.filter((item) => counts[item.id]).map((item) => (
-              <button
-                key={item.id}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                  topic === item.id
-                    ? "border-[#182334] bg-[#182334] text-white"
-                    : "border-[#e2d4bd] bg-white text-[#334155] hover:border-[#b8954c]"
-                }`}
-                type="button"
-                aria-pressed={topic === item.id}
-                onClick={() => chooseTopic(item.id)}
-              >
-                {item.label}
-                <span className={`ml-1.5 text-xs ${topic === item.id ? "text-white/70" : "text-[#9aa3ae]"}`}>
-                  {counts[item.id]}
-                </span>
-              </button>
-            ))}
-          </div>
+          <nav aria-label="Najczęstsze pytania klientów" className="lg:pt-10">
+            <p className="text-[15px] text-white/70">Najczęściej pytacie nas</p>
+            <ul className="mt-4">
+              {QUESTIONS.filter((item) => bySlug.has(item.slug)).map((item) => (
+                <li key={item.slug} className="border-t border-white/15 last:border-b">
+                  <Link
+                    href={`/blog/${item.slug}`}
+                    className="group flex items-center justify-between gap-6 py-4 text-[19px] font-medium leading-snug transition-colors hover:text-[#F2C36B] focus-visible:text-[#F2C36B] focus-visible:outline-none sm:text-[21px]"
+                  >
+                    <span>{item.q}</span>
+                    <Arrow className="shrink-0 text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-[#F2C36B]" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 
+      {/* Tematy – przyklejone pod nagłówkiem strony */}
+      <div className="sticky top-[74px] z-20 border-b border-[#D7E1E8] bg-white/95 backdrop-blur xl:top-[82px]">
+        <div className="mx-auto w-11/12 max-w-6xl">
+          <div className="-mx-[4.5%] flex gap-7 overflow-x-auto px-[4.5%] [scrollbar-width:none] md:mx-0 md:px-0" role="tablist" aria-label="Tematy">
+            {[{ id: "", label: "Wszystko", count: posts.length }, ...topics.map((item) => ({ ...item, count: counts[item.id] }))].map((item) => {
+              const active = topic === item.id;
+              return (
+                <button
+                  key={item.id || "all"}
+                  role="tab"
+                  aria-selected={active}
+                  className={`relative shrink-0 py-4 text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3A83E] ${
+                    active ? "font-semibold text-[#13202C]" : "text-[#5B6875] hover:text-[#13202C]"
+                  }`}
+                  type="button"
+                  onClick={() => chooseTopic(item.id)}
+                >
+                  {item.label}
+                  <sup className="ml-1 text-[11px] text-[#8A96A2]">{item.count}</sup>
+                  {active ? <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-t bg-[#E3A83E]" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {isFiltering ? (
-        <section className="mx-auto w-11/12 max-w-6xl py-12">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className={`${PlayfairSans.className} text-2xl font-semibold`}>
-              {topic ? topicLabel(topic) : "Wyniki wyszukiwania"}
-              <span className="ml-2 text-base font-normal text-[#7c8796]">({results.length})</span>
+        <section className="mx-auto w-11/12 max-w-3xl py-12 md:py-16">
+          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-[28px] font-semibold tracking-[-0.02em]">
+              {query.trim() ? `Wyniki dla „${query.trim()}”` : topicLabel(topic)}
             </h2>
             <button
-              className="text-sm font-semibold text-[#9b7a36] hover:underline"
+              className="text-[15px] font-medium text-[#0F3D5E] underline decoration-[#E3A83E] decoration-2 underline-offset-4"
               type="button"
               onClick={() => {
                 setQuery("");
-                if (topic) chooseTopic(topic);
+                chooseTopic("");
               }}
             >
-              Pokaż wszystkie artykuły
+              Wyczyść i pokaż wszystko
             </button>
           </div>
+          {topic && !query.trim() ? (
+            <p className={`${BlogSerifFont.className} -mt-5 mb-8 text-[17px] text-[#4A5866]`}>
+              {BLOG_TOPICS.find((item) => item.id === topic)?.hint}
+            </p>
+          ) : null}
           {results.length ? (
-            <div className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-              {results.map((post, index) => (
-                <PostCard key={post.slug} post={post} priority={index < 3} />
-              ))}
-            </div>
+            results.map((post) => <PostRow key={post.slug} post={post} showTopic={!topic} />)
           ) : (
-            <p className="mt-8 text-[#5f6b7a]">
-              Nic nie znaleźliśmy. Spróbuj innego słowa albo{" "}
-              <Link href="/polskie-biuro-nieruchomosci-w-hiszpanii" className="font-semibold text-[#9b7a36] hover:underline">
+            <p className={`${BlogSerifFont.className} text-[18px] leading-8 text-[#4A5866]`}>
+              Nie mamy jeszcze tekstu na ten temat. Spróbuj innego słowa albo{" "}
+              <Link href="/polskie-biuro-nieruchomosci-w-hiszpanii" className="font-semibold text-[#0F3D5E] underline decoration-[#E3A83E] decoration-2 underline-offset-4">
                 zapytaj nas bezpośrednio
               </Link>
               .
@@ -291,40 +246,66 @@ export default function BlogIndex({ posts = [] }) {
         </section>
       ) : (
         <>
-          {/* Najnowsze */}
-          {lead ? (
-            <section className="mx-auto w-11/12 max-w-6xl py-12 md:py-14">
-              <h2 className="text-xs font-bold uppercase tracking-[0.24em] text-[#9b7a36]">Najnowsze</h2>
-              <div className="mt-6 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
-                <LeadStory post={lead} />
-                <div className="flex flex-col justify-between gap-6">
-                  {side.map((post) => (
-                    <SideStory key={post.slug} post={post} />
+          {/* Nowe i zaktualizowane */}
+          {feature ? (
+            <section className="mx-auto w-11/12 max-w-6xl py-14 md:py-20">
+              <h2 className="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Nowe i zaktualizowane</h2>
+              <div className="mt-8 grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+                <article className="group">
+                  <Link href={`/blog/${feature.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[16/10] overflow-hidden rounded-md bg-[#EEF4F7]">
+                    <Image className="object-cover" src={feature.image} fill sizes="(min-width: 1024px) 640px, 92vw" alt="" priority />
+                  </Link>
+                  <p className="mt-6 text-[13px] font-medium text-[#0F3D5E]">{topicLabel(feature.topic)}</p>
+                  <h3 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[34px]" style={{ fontVariationSettings: '"wdth" 90, "opsz" 72' }}>
+                    <Link href={`/blog/${feature.slug}`} className="decoration-[#E3A83E] decoration-[3px] underline-offset-[6px] group-hover:underline">
+                      {feature.title}
+                    </Link>
+                  </h3>
+                  <p className={`${BlogSerifFont.className} mt-4 text-[18px] leading-8 text-[#4A5866]`}>{feature.description}</p>
+                  <p className="mt-4 text-[13px] text-[#6B7785]">{metaLine(feature)}</p>
+                </article>
+                <div className="lg:border-l lg:border-[#D7E1E8] lg:pl-12">
+                  {recent.map((post) => (
+                    <article key={post.slug} className="group border-t border-[#D7E1E8] py-5 first:border-t-0 first:pt-0">
+                      <p className="text-[13px] font-medium text-[#0F3D5E]">{topicLabel(post.topic)}</p>
+                      <h3 className="mt-1 text-[19px] font-semibold leading-snug tracking-[-0.01em]">
+                        <Link href={`/blog/${post.slug}`} className="decoration-[#E3A83E] decoration-2 underline-offset-4 group-hover:underline">
+                          {post.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-[13px] text-[#6B7785]">{metaLine(post)}</p>
+                    </article>
                   ))}
                 </div>
               </div>
             </section>
           ) : null}
 
-          {/* Ścieżka dla początkujących */}
+          {/* Pierwszy zakup: prawdziwa kolejność, więc numerowane kroki na osi */}
           {startPosts.length ? (
-            <section className="bg-[#182334] text-white">
-              <div className="mx-auto w-11/12 max-w-6xl py-12 md:py-14">
-                <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#d6b36a]">Zaczynasz?</p>
-                <h2 className={`${PlayfairSans.className} mt-3 text-2xl font-semibold md:text-3xl`}>
-                  Przeczytaj w tej kolejności
-                </h2>
-                <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                  {startPosts.map((post, index) => (
-                    <li key={post.slug}>
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className="group flex h-full flex-col rounded-xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-[#d6b36a]/60 hover:bg-white/[0.08]"
-                      >
-                        <span className={`${PlayfairSans.className} text-3xl font-semibold text-[#d6b36a]`}>{index + 1}</span>
-                        <span className="mt-3 font-semibold leading-snug">{post.title}</span>
-                        <span className="mt-auto pt-4 text-xs text-white/60">{post.readingMinutes} min czytania →</span>
-                      </Link>
+            <section className="bg-[#EEF4F7]">
+              <div className="mx-auto w-11/12 max-w-6xl py-14 md:py-20">
+                <h2 className="text-[28px] font-semibold tracking-[-0.02em] md:text-[32px]">Pierwszy raz kupujesz w Hiszpanii?</h2>
+                <p className={`${BlogSerifFont.className} mt-3 max-w-2xl text-[18px] leading-8 text-[#4A5866]`}>
+                  Te cztery teksty przeprowadzą Cię od pomysłu do wyboru biura. Czytaj je po kolei.
+                </p>
+                <ol className="relative mt-10 grid gap-8 md:grid-cols-4 md:gap-6">
+                  <span aria-hidden="true" className="absolute left-[19px] top-5 hidden h-px bg-[#0F3D5E]/25 md:block md:left-5 md:right-[calc(25%-20px)]" />
+                  {startPosts.map(({ slug, step, post }, index) => (
+                    <li key={slug} className="relative grid grid-cols-[40px_1fr] gap-4 md:block">
+                      <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#0F3D5E] text-[17px] font-semibold text-white">
+                        {index + 1}
+                      </span>
+                      <div className="md:mt-5">
+                        <p className="text-[15px] font-semibold text-[#0F3D5E]">{step}</p>
+                        <Link
+                          href={`/blog/${slug}`}
+                          className={`${BlogSerifFont.className} mt-1 block text-[17px] leading-7 text-[#13202C] underline decoration-[#0F3D5E]/25 underline-offset-4 transition hover:decoration-[#E3A83E] hover:decoration-2`}
+                        >
+                          {post.title}
+                        </Link>
+                        <p className="mt-2 text-[13px] text-[#6B7785]">{post.readingMinutes} min czytania</p>
+                      </div>
                     </li>
                   ))}
                 </ol>
@@ -332,33 +313,31 @@ export default function BlogIndex({ posts = [] }) {
             </section>
           ) : null}
 
-          {/* Sekcje tematyczne */}
-          <div className="mx-auto w-11/12 max-w-6xl">
-            {BLOG_TOPICS.filter((item) => counts[item.id]).map((item) => {
+          {/* Tematy */}
+          <div className="mx-auto w-11/12 max-w-6xl py-6 md:py-10">
+            {topics.map((item) => {
               const topicPosts = newest.filter((post) => post.topic === item.id);
               return (
-                <section key={item.id} className="border-b border-[#eee6d8] py-12 last:border-b-0">
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <h2 className={`${PlayfairSans.className} text-2xl font-semibold md:text-[28px]`}>{item.label}</h2>
-                      <p className="mt-1 text-sm text-[#7c8796]">{item.hint}</p>
-                    </div>
+                <section key={item.id} className="grid gap-6 border-t border-[#D7E1E8] py-12 first:border-t-0 lg:grid-cols-[280px_1fr] lg:gap-14">
+                  <div className="lg:sticky lg:top-[150px] lg:h-fit">
+                    <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">{item.label}</h2>
+                    <p className={`${BlogSerifFont.className} mt-2 text-[17px] leading-7 text-[#4A5866]`}>{item.hint}</p>
                     {topicPosts.length > 3 ? (
                       <button
-                        className="text-sm font-semibold text-[#9b7a36] hover:underline"
+                        className="mt-4 inline-flex items-center gap-2 text-[15px] font-medium text-[#0F3D5E] underline decoration-[#E3A83E] decoration-2 underline-offset-4"
                         type="button"
                         onClick={() => {
                           chooseTopic(item.id);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
                       >
-                        Wszystkie ({topicPosts.length}) →
+                        Wszystkie artykuły ({topicPosts.length})
                       </button>
                     ) : null}
                   </div>
-                  <div className="mt-7 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+                  <div>
                     {topicPosts.slice(0, 3).map((post) => (
-                      <PostCard key={post.slug} post={post} />
+                      <PostRow key={post.slug} post={post} showTopic={false} />
                     ))}
                   </div>
                 </section>
@@ -369,19 +348,19 @@ export default function BlogIndex({ posts = [] }) {
       )}
 
       {/* Konsultacja */}
-      <section className="bg-[#f7f3ec]">
-        <div className="mx-auto flex w-11/12 max-w-6xl flex-col items-start gap-6 py-12 md:flex-row md:items-center md:justify-between">
+      <section className="bg-[#0F3D5E] text-white">
+        <div className="mx-auto grid w-11/12 max-w-6xl gap-8 py-14 md:grid-cols-[1fr_auto] md:items-center md:py-16">
           <div>
-            <h2 className={`${PlayfairSans.className} text-2xl font-semibold md:text-3xl`}>
-              Masz pytanie, którego tu nie ma?
+            <h2 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] md:text-[38px]" style={{ fontVariationSettings: '"wdth" 92, "opsz" 96' }}>
+              Nie znalazłeś odpowiedzi?
             </h2>
-            <p className="mt-2 max-w-xl text-[#5f6b7a]">
-              Porozmawiaj z nami. Bezpłatnie doradzimy, od czego zacząć i na co uważać przy zakupie.
+            <p className={`${BlogSerifFont.className} mt-3 max-w-xl text-[18px] leading-8 text-white/85`}>
+              Zadaj pytanie nam. Doradzimy bezpłatnie, od czego zacząć i na co uważać przy zakupie w Hiszpanii.
             </p>
           </div>
           <Link
             href="/polskie-biuro-nieruchomosci-w-hiszpanii"
-            className="inline-flex shrink-0 items-center rounded-full bg-[#182334] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#b8954c]"
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#E3A83E] px-7 py-4 text-[16px] font-semibold text-[#13202C] transition hover:bg-[#F2C36B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Umów bezpłatną konsultację
           </Link>

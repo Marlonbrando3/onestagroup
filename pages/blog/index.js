@@ -3,7 +3,6 @@ import Header from "../../components/Header";
 import BlogIndex from "../../components/blog/BlogIndex";
 import SeoHead from "@/components/SeoHead";
 import { siteConfig } from "@/lib/siteConfig";
-import { HomeWorkSans as WorkSans } from "../../fonts/homeFonts";
 
 export default function Blog({ posts }) {
   const jsonLd = {
@@ -22,7 +21,7 @@ export default function Blog({ posts }) {
   };
 
   return (
-    <div className={`${WorkSans.className} bg-white text-[#182334]`}>
+    <div className="bg-white text-[#13202C]">
       <SeoHead
         title="Baza wiedzy - nieruchomości za granicą | Onesta Group"
         description="Praktyczne artykuły o zakupie nieruchomości w Hiszpanii, Chorwacji, Portugalii i innych krajach. Proces zakupu, regiony, koszty i inwestowanie."

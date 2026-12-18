@@ -1,5 +1,7 @@
 import {
   Allura,
+  Bricolage_Grotesque,
+  Source_Serif_4,
   Inter,
   Manrope,
   Montserrat,
@@ -55,6 +57,24 @@ export const CrmInterSans = Inter({
 export const HomeHandwritingFont = Allura({
   subsets: ["latin-ext"],
   weight: ["400"],
+  display: "swap",
+  preload: false,
+});
+
+// Blog (od 18.12.2026): nagłówki i interfejs – Bricolage Grotesque (osie szerokości i rozmiaru optycznego),
+// opisy artykułów – Source Serif 4 (styl przewodnika, dobrze się czyta w dłuższych akapitach).
+export const BlogDisplayFont = Bricolage_Grotesque({
+  subsets: ["latin-ext"],
+  weight: "variable",
+  axes: ["opsz", "wdth"],
+  display: "swap",
+  preload: false,
+});
+
+export const BlogSerifFont = Source_Serif_4({
+  subsets: ["latin-ext"],
+  weight: "variable",
+  axes: ["opsz"],
   display: "swap",
   preload: false,
 });
