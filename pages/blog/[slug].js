@@ -162,7 +162,7 @@ export default function BlogPost({ post, mdxSource, relatedPosts }) {
         {relatedPosts.length > 0 && (
           <section className="mx-auto mt-16 w-11/12 max-w-6xl pb-20">
             <h2 className="text-2xl font-bold text-gray-950">
-              Powiazane artykuly
+              Powiązane artykuły
             </h2>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
               {relatedPosts.map((relatedPost) => (
