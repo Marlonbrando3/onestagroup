@@ -143,10 +143,10 @@ export default function BlogIndex({ posts = [] }) {
               className="mt-4 text-[44px] font-semibold leading-[1.02] tracking-[-0.015em] sm:text-[58px] lg:text-[68px]"
               style={{ fontVariationSettings: '"wdth" 92, "opsz" 96' }}
             >
-              Zanim kupisz mieszkanie w&nbsp;Hiszpanii
+              Zanim kupisz mieszkanie za&nbsp;granicą
             </h1>
             <p className={`${BlogSerifFont.className} mt-6 max-w-xl text-[19px] leading-8 text-white/85`}>
-              Odpowiadamy na pytania, które słyszymy od klientów każdego dnia: o koszty, podatki, wynajem, ceny i formalności. Konkretnie, z liczbami i datą aktualizacji.
+              Hiszpania, Cypr, Chorwacja, Portugalia. Odpowiadamy na pytania, które klienci zadają nam każdego dnia: o koszty, podatki, wynajem, ceny i formalności. Konkretnie, z liczbami i datą aktualizacji.
             </p>
             <label className="mt-8 flex max-w-xl items-center gap-3 rounded-lg bg-white px-4 py-3.5 text-[#13202C] shadow-[0_10px_30px_rgba(5,25,40,0.25)] focus-within:ring-2 focus-within:ring-[#E3A83E]">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F3D5E" strokeWidth="2" strokeLinecap="round">
