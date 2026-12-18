@@ -31,6 +31,7 @@ import CrmWelcomeScreen from "@/components/crm/CrmWelcomeScreen";
 import CrmActivityBell from "@/components/crm/CrmActivityBell";
 import CrmPushToggle from "@/components/crm/CrmPushToggle";
 import CrmAccountMenu from "@/components/crm/CrmAccountMenu";
+import CrmHiddenBelow from "@/components/crm/CrmHiddenBelow";
 import { useRouter } from "next/router";
 import { CrmFlagChips, CrmRegisteredBadge, useCrmFlags } from "@/components/crm/CrmFlags";
 import {
@@ -1787,6 +1788,9 @@ export default function CRMPipelinePage() {
                                 : undefined
                           }
                           data-presentation-signal={hasPresentationSignal(contact) ? "1" : undefined}
+                          data-task-tone={
+                            isActivitiesLoading ? undefined : activity ? getActivityTone(activity) : "none"
+                          }
                           draggable
                           key={contact.id}
                           onClick={(event) => openContact(event, contact.id)}
@@ -1990,6 +1994,7 @@ export default function CRMPipelinePage() {
                       <span>+</span>
                     </button>
                   </div>
+                  <CrmHiddenBelow />
                 </section>
               );
             })}
