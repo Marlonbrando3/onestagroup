@@ -25,6 +25,7 @@ const QUESTIONS = [
   { q: "Czy widok na morze jest wart dopłaty?", slug: "widok-na-morze-hiszpania" },
   { q: "O ile podrożały mieszkania na Costa del Sol?", slug: "ceny-nieruchomosci-costa-del-sol-2020-2026" },
   { q: "Polskie czy hiszpańskie biuro nieruchomości?", slug: "jak-wybrac-biuro-nieruchomosci-w-hiszpanii" },
+  { q: "Czym jest Title Deed na Cyprze i co sprawdzić?", slug: "title-deed-cypr" },
 ];
 
 // Pierwszy zakup: teksty w kolejności, w jakiej warto je przeczytać.
