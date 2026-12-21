@@ -66,7 +66,7 @@ export default function SearchInput({
             />
           )}
           {!hideFilters && (
-            <h2 className="mx-auto w-[90vw] max-w-[1300px] text-[28px] mt-[10px]">
+            <h2 className="mx-auto w-[90vw] max-w-[1300px] text-[28px] mt-[10px] xl:w-[86vw] xl:max-w-[1200px]">
               {isEn ? "Property listings" : "Oferty nieruchomości"}
             </h2>
           )}

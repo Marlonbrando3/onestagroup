@@ -1,7 +1,7 @@
 import { PropertiesNavigation, MobilePropertiesNavigation } from "./PropertiesNavigation";
 import { menuScope } from "@/lib/propertyNavigation";
 import { parseCatalogPath, catalogRoutePath } from "@/lib/catalogRouting";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { useRouter } from "next/router";
 import { FaRegUser } from "react-icons/fa";
 import { HomeHandwritingFont, HomeMontserratSans as MontserratSans } from "../fonts/homeFonts";
 import { localePath, SiteLocale } from "@/lib/i18n";
+import overlayStyles from "@/styles/headerOverlay.module.css";
 
 type HeaderProps = {
   /** Odręczny podpis pod logo, np. „Z wami już od 9 lat” (tylko wybrane strony). */
@@ -19,6 +20,11 @@ type HeaderProps = {
   loadLoader?: () => void;
   locale?: SiteLocale;
   languagePaths?: Partial<Record<SiteLocale, string>>;
+  /**
+   * Katalog ofert: strona zaczyna się zdjęciem pod menu, więc na samej górze belka jest przezroczysta.
+   * Menu jest wyśrodkowane i ma szerokość wyszukiwarki: "wide" = Hiszpania PL, "narrow" = Cypr i EN.
+   */
+  overHero?: "wide" | "narrow";
 };
 
 const ConsultationPopup = dynamic(
@@ -32,11 +38,21 @@ export default function Header({
   locale = "pl",
   languagePaths,
   logoTagline,
+  overHero,
 }: HeaderProps) {
   const router = useRouter();
   const isHomepage = router.pathname === "/" || router.pathname === "/en";
   const [menuOpen, setMenuOpen] = useState(false);
   const [consultationOpen, setConsultationOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overHero]);
+  const overlay = overHero && !scrolled && !menuOpen;
   const isEn = locale === "en";
   const paths = localePath[locale];
   const navItems: { label: string; href: string; children?: { label: string; href: string }[] }[] = isEn
@@ -146,6 +162,7 @@ export default function Header({
         <>
           <button
             type="button"
+            data-hero="link"
             className="flex h-11 items-center gap-2 whitespace-nowrap bg-transparent px-2 text-[12px] font-bold uppercase tracking-[0.12em] text-[#182334] underline-offset-4 transition hover:text-[#9b7a36] hover:underline"
             aria-label={isEn ? "Change language" : "Zmień język"}
           >
@@ -171,6 +188,17 @@ export default function Header({
     </div>
   );
 
+  const contactLink = (
+    <Link
+      href="#contact"
+      scroll={false}
+      data-hero="link"
+      className="whitespace-nowrap px-3 py-3 text-[12px] 2xl:px-4 2xl:text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:text-[#9b7a36]"
+    >
+      {isEn ? "Contact" : "Kontakt"}
+    </Link>
+  );
+
   return (
     <>
       {consultationOpen && (
@@ -181,11 +209,16 @@ export default function Header({
         />
       )}
       <header
-        className={`${MontserratSans.className} fixed left-0 top-0 z-40 w-full border-b border-[#ebe7e0] bg-white/95 text-[#182334] shadow-[0_10px_30px_rgba(24,35,52,0.08)] backdrop-blur-xl`}
+        className={`${MontserratSans.className} ${overHero ? overlayStyles.header : ""} ${overlay ? overlayStyles.overlay : ""} fixed left-0 top-0 z-40 w-full border-b border-[#ebe7e0] bg-white/95 text-[#182334] shadow-[0_10px_30px_rgba(24,35,52,0.08)] backdrop-blur-xl`}
       >
-        <div className="mx-auto flex h-[74px] w-11/12 max-w-7xl items-center justify-between gap-5 xl:h-[82px] xl:w-[calc(100%-50px)] xl:max-w-[1760px] xl:justify-start xl:gap-4 2xl:gap-6">
+        <div className={`mx-auto flex h-[74px] items-center justify-between xl:h-[82px] ${
+          overHero
+            ? `w-[90vw] gap-5 lg:w-[calc(100%-50px)] xl:grid xl:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] xl:gap-3 ${overHero === "wide" ? "xl:w-[86%] xl:max-w-[1440px]" : "xl:w-[86vw] xl:max-w-[1200px]"}`
+            : "w-11/12 max-w-7xl gap-5 xl:w-[calc(100%-50px)] xl:max-w-[1760px] xl:justify-start xl:gap-4 2xl:gap-6"
+        }`}>
           <Link
             href={paths.home}
+            data-hero="logo"
             onClick={handleBackToMainPage}
             aria-label={
               isEn ? "Onesta Group - homepage" : "Onesta Group - strona główna"
@@ -217,7 +250,7 @@ export default function Header({
             ) : null}
           </Link>
 
-          <nav aria-label={isEn ? "Main navigation" : "Menu główne"} className="hidden self-stretch items-center justify-end gap-0 xl:ml-auto xl:flex 2xl:gap-1">
+          <nav data-hero="menu" aria-label={isEn ? "Main navigation" : "Menu główne"} className={`hidden self-stretch items-center gap-0 xl:flex 2xl:gap-1 ${overHero ? "justify-center" : "justify-end xl:ml-auto"}`}>
             <PropertiesNavigation key={router.asPath} locale={locale} scope={menuScope(router.asPath)} onConsultation={handleConsultationClick} />
             {navItems.map((item) =>
               item.children ? (
@@ -226,6 +259,7 @@ export default function Header({
                     href={item.href}
                     onClick={closeMenu}
                     aria-haspopup="true"
+                    data-hero="link"
                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-3 text-[12px] font-semibold uppercase tracking-[0.08em] 2xl:px-4 2xl:text-[13px] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36] group-hover:text-[#9b7a36]"
                   >
                     {item.label}
@@ -252,6 +286,7 @@ export default function Header({
                   key={item.href}
                   href={item.href}
                   onClick={closeMenu}
+                  data-hero="link"
                   // Newsletter chowamy na węższych laptopach (do 1439 px), żeby menu mieściło się w jednym rzędzie.
                   className={`whitespace-nowrap rounded-full px-3 py-3 text-[12px] font-semibold uppercase tracking-[0.08em] 2xl:px-4 2xl:text-[13px] text-[#334155] transition hover:bg-[#f6f3ee] hover:text-[#9b7a36] ${item.href === "/newsletter" ? "max-[1439px]:hidden" : ""}`}
                 >
@@ -259,13 +294,15 @@ export default function Header({
                 </Link>
               ),
             )}
+            {overHero && contactLink}
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
+          <div className="hidden shrink-0 items-center justify-end gap-2 xl:flex 2xl:gap-3">
             {handleShowOffersPopup && (
               <button
                 type="button"
                 onClick={handleOffersClick}
+                data-hero="pill"
                 className="h-11 whitespace-nowrap rounded-full border border-[#d7c8ad] bg-white px-4 2xl:px-5 text-[12px] font-bold uppercase tracking-[0.12em] text-[#9b7a36] transition hover:border-[#b8954c] hover:bg-[#fffaf0]"
               >
                 {isEn ? "TOP 10 offers" : "TOP 10 ofert"}
@@ -278,20 +315,15 @@ export default function Header({
             >
               {isEn ? "Book a consultation" : "Umów konsultację"}
             </button>
-            <Link
-              href="#contact"
-              scroll={false}
-              className="whitespace-nowrap px-3 py-3 text-[12px] 2xl:px-4 2xl:text-[13px] font-semibold uppercase tracking-[0.08em] text-[#334155] transition hover:text-[#9b7a36]"
-            >
-              {isEn ? "Contact" : "Kontakt"}
-            </Link>
+            {!overHero && contactLink}
             <LanguageSwitcher />
             {/* Strefa agenta – ikona na każdej podstronie. */}
             <Link
               href="/agentlogin"
               aria-label={isEn ? "Agent zone" : "Strefa agenta"}
               title={isEn ? "Agent zone" : "Strefa agenta"}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#b8954c] bg-white text-[18px] text-[#182334] shadow-sm transition hover:bg-[#182334] hover:text-white"
+              data-hero="pill"
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#b8954c] bg-white text-[18px] text-[#182334] shadow-sm transition hover:bg-[#182334] hover:text-white ${overHero ? "ml-2 -mr-[60px]" : ""}`}
             >
               <FaRegUser aria-hidden="true" />
               <span className="sr-only">{isEn ? "Agent zone" : "Strefa agenta"}</span>
@@ -310,6 +342,7 @@ export default function Header({
                   : "Otwórz menu"
             }
             aria-expanded={menuOpen}
+            data-hero="pill"
             onClick={() => setMenuOpen((open) => !open)}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d7c8ad] bg-white text-[#182334] shadow-sm xl:hidden"
           >

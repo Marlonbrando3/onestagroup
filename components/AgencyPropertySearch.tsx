@@ -22,7 +22,11 @@ import {
   type MenuTown,
 } from "@/lib/propertyNavigation";
 import { loadLive } from "@/components/PropertiesNavigation";
+import SelectPicker, { type PickerOption } from "@/components/SelectPicker";
 import styles from "@/styles/polishAgencyHero.module.css";
+import { keepPriceTo, priceOptions } from "@/lib/priceSteps";
+import { normalizeOfferRef } from "@/lib/offerRef";
+import { SEA_DISTANCES, seaFromQuery, seaToQuery } from "@/lib/seaDistances";
 import { AMENITIES, parseAmenities } from "@/lib/amenities";
 import type { IconType } from "react-icons";
 import { LuCar, LuDumbbell, LuFlagTriangleRight, LuPackage, LuShieldCheck, LuSun, LuSunset, LuTrees, LuWaves } from "react-icons/lu";
@@ -39,34 +43,14 @@ const AMENITY_ICONS: Record<string, IconType> = {
   storage: LuPackage,
 };
 
-// Rynek i odległość od morza są w „Więcej filtrów”; domyślnie pokazujemy wszystkie oferty.
+// Rynek jest w „Więcej filtrów”; domyślnie pokazujemy wszystkie oferty.
 const MARKETS = [
   { value: "", label: "Każdy rynek" },
   { value: "true", label: "Rynek pierwotny" },
   { value: "false", label: "Rynek wtórny" },
 ];
 
-// Odległość od morza mamy tylko dla ofert z rynku pierwotnego (feed dewelopera).
-const SEA_DISTANCES = [
-  { value: "300", label: "do 300 m" },
-  { value: "500", label: "do 500 m" },
-  { value: "1000", label: "do 1 km" },
-  { value: "2000", label: "do 2 km" },
-  { value: "5000", label: "do 5 km" },
-];
-
-// Widełki cenowe dobrane do rozkładu ofert w Hiszpanii (każdy przedział ma kilkaset ofert).
-const PRICE_RANGES = [
-  { value: "-200000", label: "do 200 tys. €" },
-  { value: "200000-300000", label: "200–300 tys. €" },
-  { value: "300000-400000", label: "300–400 tys. €" },
-  { value: "400000-500000", label: "400–500 tys. €" },
-  { value: "500000-750000", label: "500–750 tys. €" },
-  { value: "750000-1000000", label: "750 tys. – 1 mln €" },
-  { value: "1000000-", label: "powyżej 1 mln €" },
-];
-
-const FIELDS = ["region", "location", "town", "type", "priceMin", "priceMax", "market", "seaMax", "bedsMin", "bedsMax", "bathsMin", "amenities"];
+const FIELDS = ["region", "location", "town", "type", "priceMin", "priceMax", "market", "seaMax", "seaMin", "bedsMin", "bedsMax", "bathsMin", "amenities"];
 
 // Pole „Region”: 4 wybrzeża ze stronami regionów + mniejsze kierunki filtrowane po prowincji (?region=Baleares).
 const SEARCH_REGIONS = [
@@ -129,6 +113,8 @@ type SearchState = {
   baths: string;
   amenities: string[];
   sea: string;
+  // Numer oferty z karty; gdy wpisany, pozostałe filtry są pomijane.
+  nr: string;
 };
 
 const SEARCH_TYPES = PROPERTY_TYPES.filter((type) => type.seoEnabled);
@@ -204,10 +190,20 @@ const offersLabel = (n: number) => {
 };
 
 const first = (value: string | string[] | undefined) => csv(value)[0] || "";
-const bracketLabel = (price: string) => {
-  const [min, max] = price.split("-").map((v) => (v ? Number(v).toLocaleString("pl-PL") : ""));
-  return min && max ? `${min}–${max} €` : min ? `od ${min} €` : `do ${max} €`;
-};
+
+// Wartość z adresu spoza listy (np. ?bathsMin=7) też musi być widoczna w polu.
+const withCurrent = (options: PickerOption[], value: string, label: (value: string) => string) =>
+  !value || options.some((option) => option.value === value) ? options : [...options, { value, label: label(value) }];
+const bedOptions = (word: "od" | "do", value: string) =>
+  withCurrent(
+    [
+      { value: "", label: word },
+      { value: "0", label: `${word} 0 (kawalerka)` },
+      ...[1, 2, 3, 4, 5, 6].map((count) => ({ value: String(count), label: `${word} ${count}` })),
+    ],
+    value,
+    (current) => `${word} ${current}`,
+  );
 
 /** Filters currently applied in a catalogue URL, mapped onto this form's fields. */
 function stateFromUrl(asPath: string): SearchState {
@@ -217,8 +213,10 @@ function stateFromUrl(asPath: string): SearchState {
   let city = first(query.location);
   if (route.city) {
     const seoCity = SEO_CITIES.find((item) => item.slug === route.city && item.region === route.region);
-    const town = seoCity && menuTownCandidates(coastId(seoCity.region)).find((candidate) =>
-      seoCity.aliases.some((alias) => slugify(alias) === slugify(candidate.name)));
+    const candidates = seoCity ? menuTownCandidates(coastId(seoCity.region)) : [];
+    // Najpierw nazwa miasta ze strony, dopiero potem jej dzielnice (np. Pilar de la Horadada przed Mil Palmeras).
+    const town = seoCity && (candidates.find((candidate) => slugify(candidate.name) === slugify(seoCity.name)) ||
+      candidates.find((candidate) => seoCity.aliases.some((alias) => slugify(alias) === slugify(candidate.name))));
     city = town?.id || "";
   }
   if (city && !region) {
@@ -244,11 +242,12 @@ function stateFromUrl(asPath: string): SearchState {
     baths: first(query.bathsMin) || first(query.baths),
     // Stary parametr ?pool=true to teraz udogodnienie „Basen”.
     amenities: parseAmenities([...csv(query.amenities), ...(first(query.pool) === "true" ? ["pool"] : [])]),
-    sea: first(query.seaMax),
+    sea: seaFromQuery(first(query.seaMax), first(query.seaMin)),
+    nr: first(query.nr),
   };
 }
 
-const EMPTY: SearchState = { region: "", city: "", town: "", market: "", type: "", beds: "", bedsMax: "", price: "", baths: "", amenities: [], sea: "" };
+const EMPTY: SearchState = { region: "", city: "", town: "", market: "", type: "", beds: "", bedsMax: "", price: "", baths: "", amenities: [], sea: "", nr: "" };
 
 type Props = {
   /** Catalogue pages: start from the filters in the current URL instead of the defaults. */
@@ -272,9 +271,9 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
   const set = (patch: Partial<SearchState>) => setState((current) => ({ ...current, ...patch }));
   const { region, city, market, price } = state;
   const provinceTowns = useProvinceTowns(region);
-  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.amenities.length || fromUrl.market || fromUrl.sea));
+  const [advanced, setAdvanced] = useState(Boolean(fromUrl.baths || fromUrl.amenities.length || fromUrl.market));
   const [priceMin, priceMax] = price ? price.split("-") : ["", ""];
-  const customPrice = price && !PRICE_RANGES.some((range) => range.value === price);
+  const setPrice = (from: string, to: string) => set({ price: from || to ? `${from}-${to}` : "" });
   // The town from the current URL stays selectable even when it is outside the list.
   const townsFor = (slug: string): MenuTown[] => {
     const list = towns[coastId(slug)] || [];
@@ -284,8 +283,21 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
       : list;
   };
 
+  const byProvince = PROVINCE_REGIONS.includes(region);
+  const cityOptions: PickerOption[] = [
+    { value: "", label: "Dowolne" },
+    ...(byProvince
+      ? withCurrent(provinceTowns.map((town) => ({ value: town.value, label: town.name })), state.town, (value) => value.split("|")[0])
+      : region
+        ? townsFor(region).map((town) => ({ value: town.id, label: town.name }))
+        : agencyRegions.flatMap(({ name, slug }) =>
+            townsFor(slug).map((town) => ({ value: town.id, label: town.name, group: name })))),
+  ];
+
   // Adres katalogu dla bieżących filtrów – do wyszukiwania i do licznika ofert.
   function destinationFor(current: SearchState, withSort: boolean) {
+    const nr = normalizeOfferRef(current.nr);
+    if (nr) return buildCatalogUrl("hiszpania", { nr }, "pl");
     const [min, max] = current.price ? current.price.split("-") : ["", ""];
     const values: Record<string, string> = {
       region: current.region,
@@ -295,7 +307,7 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
       priceMin: min,
       priceMax: max,
       market: current.market,
-      seaMax: current.market === "false" ? "" : current.sea,
+      ...seaToQuery(current.market === "false" ? "" : current.sea),
       bedsMin: current.beds,
       bedsMax: current.bedsMax,
       bathsMin: current.baths,
@@ -366,42 +378,28 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
         aria-label="Wyszukaj nieruchomość w Hiszpanii"
       >
         <div className={styles.fields}>
-          <label className={fieldClass(region)}>
-            <span>Region</span>
-            <div className={styles.select}>
-              <select name="region" value={region} onChange={(event) => set({ region: event.target.value, city: "", town: "" })}>
-                <option value="">Wszystkie</option>
-                {SEARCH_REGIONS.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
-            </div>
-          </label>
-          <label className={fieldClass(city || state.town)}>
+          <div className={fieldClass(region)}>
+            <span>Wybrzeże</span>
+            <SelectPicker
+              label="Wybrzeże"
+              name="region"
+              value={region}
+              options={[{ value: "", label: "Wszystkie" }, ...SEARCH_REGIONS.map(({ name, slug }) => ({ value: slug, label: name }))]}
+              onChange={(value) => set({ region: value, city: "", town: "" })}
+            />
+          </div>
+          <div className={fieldClass(city || state.town)}>
             <span>Miasto</span>
-            <div className={styles.select}>
-              {PROVINCE_REGIONS.includes(region) ? (
-                <select name="town" value={state.town} onChange={(event) => set({ town: event.target.value })}>
-                  <option value="">Dowolne</option>
-                  {state.town && !provinceTowns.some((town) => town.value === state.town) ? (
-                    <option value={state.town}>{state.town.split("|")[0]}</option>
-                  ) : null}
-                  {provinceTowns.map((town) => <option key={town.value} value={town.value}>{town.name}</option>)}
-                </select>
-              ) : (
-              <select name="location" value={city} onChange={(event) => set({ city: event.target.value })}>
-                <option value="">Dowolne</option>
-                {region
-                  ? townsFor(region).map((town) => <option key={town.id} value={town.id}>{town.name}</option>)
-                  : agencyRegions.map(({ name, slug }) => (
-                      <optgroup key={slug} label={name}>
-                        {townsFor(slug).map((town) => <option key={town.id} value={town.id}>{town.name}</option>)}
-                      </optgroup>
-                    ))}
-              </select>
-              )}
-              <FiChevronDown aria-hidden="true" />
-            </div>
-          </label>
+            <SelectPicker
+              label="Miasto"
+              name={byProvince ? "town" : "location"}
+              value={byProvince ? state.town : city}
+              options={cityOptions}
+              onChange={(value) => set(byProvince ? { town: value } : { city: value })}
+              searchPlaceholder="Wpisz nazwę miasta"
+              emptyLabel="Nie ma takiego miasta na liście"
+            />
+          </div>
           <div className={fieldClass(state.type)}>
             <span>Typ</span>
             <TypePicker value={state.type} onChange={(type) => set({ type })} />
@@ -410,58 +408,85 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
           <div className={fieldClass(state.beds || state.bedsMax)} role="group" aria-label="Sypialnie od – do">
             <span>Sypialnie</span>
             <div className={styles.range}>
-              <div className={styles.select}>
-                <select
-                  name="bedsMin"
-                  aria-label="Sypialnie od"
-                  value={state.beds}
-                  onChange={(event) => {
-                    const beds = event.target.value;
-                    set({ beds, ...(beds && state.bedsMax && Number(beds) > Number(state.bedsMax) ? { bedsMax: beds } : {}) });
-                  }}
-                >
-                  <option value="">od</option>
-                  <option value="0">od 0 (kawalerka)</option>
-                  {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>od {count}</option>)}
-                </select>
-                <FiChevronDown aria-hidden="true" />
-              </div>
-              <div className={styles.select}>
-                <select
-                  name="bedsMax"
-                  aria-label="Sypialnie do"
-                  value={state.bedsMax}
-                  onChange={(event) => {
-                    const bedsMax = event.target.value;
-                    set({ bedsMax, ...(bedsMax && state.beds && Number(state.beds) > Number(bedsMax) ? { beds: bedsMax } : {}) });
-                  }}
-                >
-                  <option value="">do</option>
-                  <option value="0">do 0 (kawalerka)</option>
-                  {[1, 2, 3, 4, 5, 6].map((count) => <option key={count} value={count}>do {count}</option>)}
-                </select>
-                <FiChevronDown aria-hidden="true" />
-              </div>
+              <SelectPicker
+                label="Sypialnie od"
+                name="bedsMin"
+                value={state.beds}
+                options={bedOptions("od", state.beds)}
+                onChange={(beds) =>
+                  set({ beds, ...(beds && state.bedsMax && Number(beds) > Number(state.bedsMax) ? { bedsMax: beds } : {}) })
+                }
+              />
+              <SelectPicker
+                label="Sypialnie do"
+                name="bedsMax"
+                align="right"
+                value={state.bedsMax}
+                options={bedOptions("do", state.bedsMax)}
+                onChange={(bedsMax) =>
+                  set({ bedsMax, ...(bedsMax && state.beds && Number(state.beds) > Number(bedsMax) ? { beds: bedsMax } : {}) })
+                }
+              />
             </div>
           </div>
-          <label className={fieldClass(price)}>
-            <span>Cena</span>
-            <div className={styles.select}>
-              <select value={price} onChange={(event) => set({ price: event.target.value })}>
-                <option value="">Dowolna</option>
-                {customPrice && <option value={price}>{bracketLabel(price)}</option>}
-                {PRICE_RANGES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
+          {/* Cena od–do; „do” pokazuje tylko kwoty wyższe od „od”. */}
+          <div className={fieldClass(price)} role="group" aria-label="Cena od – do">
+            <span>Cena (€)</span>
+            <div className={styles.range}>
+              <SelectPicker
+                label="Cena od"
+                name="priceMin"
+                value={priceMin}
+                options={priceOptions("from", priceMin, "")}
+                onChange={(value) => setPrice(value, keepPriceTo(value, priceMax))}
+              />
+              <SelectPicker
+                label="Cena do"
+                name="priceMax"
+                align="right"
+                value={priceMax}
+                options={priceOptions("to", priceMax, priceMin)}
+                onChange={(value) => setPrice(priceMin, value)}
+              />
             </div>
-            {/* Widełki trafiają do katalogu jako zwykłe priceMin / priceMax (działa też bez JS). */}
-            <input type="hidden" name="priceMin" value={priceMin} disabled={!priceMin} />
-            <input type="hidden" name="priceMax" value={priceMax} disabled={!priceMax} />
-          </label>
+          </div>
           <button type="submit" className={pending ? `${styles.submit} ${styles.submitPending}` : styles.submit}>
             <FiSearch aria-hidden="true" />
             Szukaj
           </button>
+        </div>
+
+        <div className={styles.quick}>
+          <div className={styles.quickItem}>
+          <div className={state.sea && market !== "false" ? `${styles.quickField} ${styles.quickActive}` : styles.quickField}>
+            <span>Odległość od morza *</span>
+            <SelectPicker
+              label="Odległość od morza"
+              value={market === "false" ? "" : state.sea}
+              disabled={market === "false"}
+              describedBy={`${anchorId}-sea-hint`}
+              options={withCurrent([{ value: "", label: "Dowolna" }, ...SEA_DISTANCES], state.sea, (value) => (value.endsWith("+") ? `powyżej ${value.slice(0, -1)} m` : `do ${value} m`))}
+              onChange={(sea) => set({ sea })}
+            />
+          </div>
+          <p id={`${anchorId}-sea-hint`} className={styles.quickHint}>* ten parametr dotyczy wyłącznie rynku pierwotnego</p>
+          </div>
+          <div className={styles.quickItem}>
+          <label className={state.nr ? `${styles.quickField} ${styles.quickActive}` : styles.quickField}>
+            <span>Numer oferty</span>
+            <input
+              type="text"
+              name="nr"
+              value={state.nr}
+              maxLength={40}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="np. MTI-3118"
+              onChange={(event) => set({ nr: event.target.value })}
+            />
+          </label>
+          {normalizeOfferRef(state.nr) ? <p className={styles.quickHint}>pozostałe filtry są pomijane</p> : null}
+          </div>
         </div>
 
         <div className={styles.searchFooter}>
@@ -492,45 +517,30 @@ export default function AgencyPropertySearch({ syncWithUrl = false, onNavigate, 
         </div>
 
         <div id={advancedId} className={styles.advanced} hidden={!advanced}>
-          <label className={fieldClass(market)}>
+          <div className={fieldClass(market)}>
             <span>Rynek</span>
-            <div className={styles.select}>
-              <select
-                name="market"
-                value={market}
-                onChange={(event) => set({ market: event.target.value, ...(event.target.value === "false" ? { sea: "" } : {}) })}
-              >
-                {MARKETS.map(({ value, label }) => <option key={label} value={value}>{label}</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
-            </div>
-          </label>
-          <label className={fieldClass(state.sea && market !== "false")}>
-            <span>Odległość od morza *</span>
-            <div className={styles.select}>
-              <select
-                name="seaMax"
-                value={state.sea}
-                disabled={market === "false"}
-                onChange={(event) => set({ sea: event.target.value })}
-              >
-                <option value="">Dowolna</option>
-                {SEA_DISTANCES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
-            </div>
-            <small className={styles.fieldHint}>* tylko rynek pierwotny</small>
-          </label>
-          <label className={fieldClass(state.baths)}>
+            <SelectPicker
+              label="Rynek"
+              name="market"
+              value={market}
+              options={MARKETS}
+              onChange={(value) => set({ market: value, ...(value === "false" ? { sea: "" } : {}) })}
+            />
+          </div>
+          <div className={fieldClass(state.baths)}>
             <span>Łazienki</span>
-            <div className={styles.select}>
-              <select name="bathsMin" value={state.baths} onChange={(event) => set({ baths: event.target.value })}>
-                <option value="">Dowolnie</option>
-                {[1, 2, 3, 4].map((count) => <option key={count} value={count}>{count}+</option>)}
-              </select>
-              <FiChevronDown aria-hidden="true" />
-            </div>
-          </label>
+            <SelectPicker
+              label="Łazienki"
+              name="bathsMin"
+              value={state.baths}
+              options={withCurrent(
+                [{ value: "", label: "Dowolnie" }, ...[1, 2, 3, 4].map((count) => ({ value: String(count), label: `${count}+` }))],
+                state.baths,
+                (value) => `${value}+`,
+              )}
+              onChange={(baths) => set({ baths })}
+            />
+          </div>
           <fieldset className={styles.amenities}>
             <legend>Udogodnienia</legend>
             <div>

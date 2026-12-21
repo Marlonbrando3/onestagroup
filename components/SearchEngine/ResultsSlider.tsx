@@ -346,7 +346,7 @@ export default function ResultsSlider({
                     alt=""
                     sizes={
                       isCbtopAppearance
-                        ? "(max-width: 767px) 92vw, (max-width: 1199px) 44vw, 390px"
+                        ? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, (max-width: 1679px) 29vw, 465px"
                         : "(max-width: 767px) 90vw, (max-width: 1023px) 30vw, 305px"
                     }
                     quality={70}
@@ -392,7 +392,7 @@ export default function ResultsSlider({
                   }
                   sizes={
                     isCbtopAppearance
-                      ? "(max-width: 767px) 92vw, (max-width: 1199px) 44vw, 390px"
+                      ? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, (max-width: 1679px) 29vw, 465px"
                       : "(max-width: 767px) 90vw, (max-width: 1023px) 30vw, 305px"
                   }
                   quality={70}
@@ -423,7 +423,7 @@ export default function ResultsSlider({
                   alt=""
                   sizes={
                     isCbtopAppearance
-                      ? "(max-width: 767px) 92vw, (max-width: 1199px) 44vw, 390px"
+                      ? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, (max-width: 1679px) 29vw, 465px"
                       : "(max-width: 767px) 90vw, (max-width: 1023px) 30vw, 305px"
                   }
                   quality={70}

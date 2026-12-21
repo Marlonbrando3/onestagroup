@@ -3,6 +3,7 @@ import locationsData from "@/data/locations.json";
 import { expandLocationSelection, getLocationCountry, type LocationEntry } from "@/lib/locations";
 import { FILTER_KEYS } from "@/lib/publicSeo";
 import { amenityOrFilter, AMENITY_IDS, parseAmenities } from "@/lib/amenities";
+import { OFFER_REF_PATTERN, offerRefOrFilter } from "@/lib/offerRef";
 import { regionOrFilter, type SeoRegion } from "@/lib/seoLocations";
 
 type Scope = SeoRegion | undefined;
@@ -50,7 +51,7 @@ export function validFilters(query: Record<string, any>) {
     // Miejscowość z regionu filtrowanego po prowincji; warianty pisowni rozdzielone „|”.
     if (key === "town" && (value.length > 300 || !/^[\p{L}0-9 ,'()./|_-]+$/u.test(value))) return false;
     if (
-      (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax") &&
+      (/^(price|beds|baths)(Min|Max)$/.test(key) || key === "seaMax" || key === "seaMin") &&
       (!/^\d+(\.\d+)?$/.test(value) || !Number.isFinite(Number(value)))
     )
       return false;
@@ -61,6 +62,7 @@ export function validFilters(query: Record<string, any>) {
       return false;
     if (["market", "pool"].includes(key) && !["true", "false"].includes(value))
       return false;
+    if (key === "nr" && value && !OFFER_REF_PATTERN.test(value.toUpperCase())) return false;
     if (key === "type" && !/^[a-zA-Z ,/-]+$/.test(value)) return false;
     if (key === "location" && !/^[a-zA-Z0-9_, -]+$/.test(value)) return false;
   }
@@ -157,6 +159,17 @@ export function applyCatalogFilters<Q extends any>(
   const seaMax = Number(filterQuery.seaMax);
   if (filterQuery.seaMax !== undefined && Number.isFinite(seaMax) && seaMax > 0)
     query = query.not("distance_to_sea_m", "is", null).lte("distance_to_sea_m", seaMax);
+  // „Powyżej 5 km”: tylko rynek pierwotny, razem z ofertami bez podanej odległości
+  // (rynek wtórny nie ma tych danych wcale, więc inaczej trafiłby tu w całości).
+  const seaMin = Number(filterQuery.seaMin);
+  if (filterQuery.seaMin !== undefined && Number.isFinite(seaMin) && seaMin > 0)
+    query = query.eq("new_build", true).or(`distance_to_sea_m.gt.${seaMin},distance_to_sea_m.is.null`);
+  // Numer oferty z karty (?nr=MTI-3118).
+  if (filterQuery.nr) {
+    const condition = offerRefOrFilter(filterQuery.nr);
+    if (!condition) return null;
+    query = query.or(condition);
+  }
   // Sortowanie „Tylko rynek pierwotny / wtórny – od najniższej ceny” zawęża też rynek.
   if (filterQuery.sort === "primary_price_asc") query = query.eq("new_build", true);
   if (filterQuery.sort === "secondary_price_asc") query = query.eq("new_build", false);

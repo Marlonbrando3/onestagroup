@@ -1,0 +1,27 @@
+/* Nagłówek katalogu ofert: zdjęcie sięga pod menu, na nim okruszki i H1. */
+.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 290px; padding: 98px 0 58px; overflow: hidden; border-radius: 0 0 36px 36px; background: #24394a; color: #fff; }
+.photo { position: absolute; z-index: -1; inset: 0; }
+.photo img { object-fit: cover; object-position: 30% 40%; }
+/* Góra: czytelne menu. Lewa strona: czytelny H1. Prawa zostaje jasna – widać morze i słońce. */
+.photo::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(180deg, #0c1b28c7 0%, #0c1b288f 82px, #0c1b2800 190px),
+  linear-gradient(90deg, #0c1b28b3 0%, #0c1b2880 38%, #0c1b2800 78%); }
+.inner { width: 90vw; max-width: 1300px; margin-inline: auto; }
+.title { max-width: 20ch; margin: 0; font-size: clamp(33px, 9vw, 44px); font-weight: 700; line-height: 1.06; letter-spacing: -.03em; text-wrap: balance; text-shadow: 0 2px 18px #0a162a73; }
+/* inline-block: „w Hiszpanii” przechodzi do nowej linii w całości */
+.title em { display: inline-block; color: #f3cf8b; font-style: normal; }
+@media (min-width: 1024px) {
+  /* Dolna krawędź zdjęcia wypada w połowie (zwiniętej) wyszukiwarki. --overlap = o tyle wyszukiwarka
+     nachodzi na zdjęcie; te same wartości są w pages/nieruchomosci/[country]/index.tsx (Hiszpania PL)
+     i MainSearchInSearchEngine.tsx (Cypr, EN – tam nad ramką są jeszcze zakładki krajów). */
+  .hero { --overlap: 124px; min-height: 417px; padding: 96px 0 calc(var(--overlap) + 56px); border-radius: 0 0 56px 56px; }
+  .heroWide { --overlap: 117px; min-height: 394px; padding-bottom: calc(var(--overlap) + 40px); }
+  .photo img { object-position: center 42%; }
+  .title { max-width: none; font-size: clamp(44px, 4.3vw, 66px); }
+  .wide { width: calc(100% - 50px); max-width: 1760px; }
+}
+/* Nad wyszukiwarką tekst w jednej osi z jej lewą krawędzią. */
+@media (min-width: 1280px) {
+  .wide { width: 86%; max-width: 1440px; }
+  .inner:not(.wide) { width: 86vw; max-width: 1200px; }
+}

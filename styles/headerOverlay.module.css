@@ -1,0 +1,15 @@
+/* Menu na zdjęciu (katalog ofert, prop `overHero`): przezroczyste na samej górze strony.
+   Po przewinięciu, w menu mobilnym i przy otwartym panelu „Oferty” wraca zwykła jasna belka. */
+.header { transition: background-color .25s, border-color .25s, box-shadow .25s; }
+.header [data-hero] { transition: color .2s, background-color .2s, border-color .2s; }
+.overlay:not(:has([aria-expanded="true"])) { border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="logo"] img { filter: drop-shadow(0 1px 6px #0a162a99); }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="link"] { color: #fff; text-shadow: 0 1px 10px #0a162a80; }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="link"]:hover { background: #ffffff2b; color: #fff; }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="link"] span { color: inherit; }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="pill"],
+.overlay:not(:has([aria-expanded="true"])) [data-hero="menu"] > div > button { border-color: #ffffff8c; background: #0c1b2857; color: #fff; }
+.overlay:not(:has([aria-expanded="true"])) [data-hero="pill"]:hover,
+.overlay:not(:has([aria-expanded="true"])) [data-hero="menu"] > div > button:hover { border-color: #fff; background: #0c1b2899; color: #fff; }
+.overlay :focus-visible { outline: 2px solid #f0d39a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .header, .header [data-hero] { transition: none; } }

@@ -25,6 +25,9 @@ import {
   PROPERTY_COUNTRY_OPTIONS,
 } from "@/lib/propertyCountries";
 import { SiteLocale } from "@/lib/i18n";
+import { normalizeOfferRef } from "@/lib/offerRef";
+import { SEA_DISTANCES, seaFromQuery, seaToQuery } from "@/lib/seaDistances";
+import SelectPicker from "@/components/SelectPicker";
 
 type LocationItem = LocationEntry;
 
@@ -37,6 +40,9 @@ type FiltersState = {
   bedrooms: string[];
   bathrooms: string[];
   price: PriceRange;
+  // Maks. odległość od morza w metrach (tylko rynek pierwotny) i numer oferty z karty.
+  sea: string;
+  nr: string;
 };
 
 type Props = {
@@ -233,6 +239,8 @@ export default function Home({
     bedrooms: [],
     bathrooms: [],
     price: DEFAULT_PRICE,
+    sea: "",
+    nr: "",
   });
 
   const activeRoute = parseCatalogPath(router.asPath);
@@ -281,6 +289,9 @@ export default function Home({
       "priceMax",
       "minPrice",
       "maxPrice",
+      "seaMax",
+      "seaMin",
+      "nr",
     ])
       delete q[key];
 
@@ -303,6 +314,12 @@ export default function Home({
       const picked = next.market[0];
       const mapped = MARKET_LABEL_TO_QUERY[picked];
       if (mapped) q.market = mapped;
+    }
+
+    if (next.sea && MARKET_LABEL_TO_QUERY[next.market[0]] !== "false") {
+      const { seaMin, seaMax } = seaToQuery(next.sea);
+      if (seaMin) q.seaMin = seaMin;
+      if (seaMax) q.seaMax = seaMax;
     }
 
     if (next.bedrooms.length === 1) {
@@ -358,13 +375,15 @@ export default function Home({
   };
 
   const pushFiltersToQuery = (next: FiltersState) => {
-    const query = buildQueryFromFilters(next);
+    // Numer oferty szuka w całym kraju, bez pozostałych filtrów.
+    const nr = normalizeOfferRef(next.nr);
+    const query = nr ? { nr } : buildQueryFromFilters(next);
     const sameLocations = JSON.stringify(next.locations) === JSON.stringify(initialFilters.current?.locations);
     const destination = buildCatalogUrl(
       selectedCountry.slug,
       query,
       locale,
-      sameLocations && activeRoute ? { region: activeRoute.region, city: activeRoute.city } : {},
+      !nr && sameLocations && activeRoute ? { region: activeRoute.region, city: activeRoute.city } : {},
     )!;
     if (destination === router.asPath) {
       setLoader(false);
@@ -381,7 +400,7 @@ export default function Home({
     if (normalizedCountry === selectedCountry.slug) return;
 
     const nextCountry = getPropertyCountryOption(normalizedCountry);
-    const next = { ...filters, locations: [] };
+    const next = { ...filters, locations: [], nr: "" };
     const query = buildQueryFromFilters(next);
 
     delete query.region;
@@ -477,6 +496,8 @@ export default function Home({
       bedrooms,
       bathrooms,
       price: { min: priceMin, max: priceMax },
+      sea: seaFromQuery(parseCsv(activeQuery.seaMax)[0] || "", parseCsv(activeQuery.seaMin)[0] || ""),
+      nr: parseCsv(activeQuery.nr)[0] || "",
     };
     initialFilters.current = restored;
     setFilters(restored);
@@ -552,6 +573,66 @@ export default function Home({
     ]),
   );
 
+  const resaleOnly = MARKET_LABEL_TO_QUERY[filters.market[0]] === "false";
+  // Drugi rząd (desktop) i pola w oknie mobilnym: odległość od morza oraz numer oferty.
+  const quickFields = (
+    <>
+      <div>
+      <div className="flex h-11 items-center gap-3 rounded-[14px] border border-[#e5dac7] bg-white px-4 text-[#182334] focus-within:border-[#b8954c]">
+        <span className="shrink-0 text-xs font-semibold text-[#5f6b7a]">
+          {isEn ? "Distance to sea *" : "Odległość od morza *"}
+        </span>
+        <div className="min-w-0 flex-1 lg:w-[130px]">
+          <SelectPicker
+            label={isEn ? "Distance to sea" : "Odległość od morza"}
+            value={resaleOnly ? "" : filters.sea}
+            disabled={resaleOnly}
+            options={[
+              { value: "", label: isEn ? "Any" : "Dowolna" },
+              ...SEA_DISTANCES.map((item) => ({ value: item.value, label: isEn ? item.labelEn : item.label })),
+            ]}
+            onChange={(value) => updateFilter("sea", value)}
+          />
+        </div>
+      </div>
+      <p className="ml-4 mt-1 text-[11px] text-[#6f7785]">
+        {isEn ? "* this filter applies to new-build properties only" : "* ten parametr dotyczy wyłącznie rynku pierwotnego"}
+      </p>
+      </div>
+      <div>
+      <label className="flex h-11 items-center gap-3 rounded-[14px] border border-[#e5dac7] bg-white px-4 text-[#182334] focus-within:border-[#b8954c]">
+        <span className="shrink-0 text-xs font-semibold text-[#5f6b7a]">
+          {isEn ? "Reference no." : "Numer oferty"}
+        </span>
+        <input
+          type="text"
+          value={filters.nr}
+          maxLength={40}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={
+            selectedCountry.slug === "cypr"
+              ? isEn ? "from the listing" : "z karty oferty"
+              : isEn ? "e.g. MTI-3118" : "np. MTI-3118"
+          }
+          onChange={(event) => updateFilter("nr", event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return;
+            handleSearch();
+            setMobileModalOpen(false);
+          }}
+          className="min-w-0 flex-1 bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-[#767e8b] lg:w-[170px] lg:text-sm"
+        />
+      </label>
+      {normalizeOfferRef(filters.nr) ? (
+        <p className="ml-4 mt-1 text-[11px] text-[#6f7785]">
+          {isEn ? "other filters are ignored" : "pozostałe filtry są pomijane"}
+        </p>
+      ) : null}
+      </div>
+    </>
+  );
+
   return (
     <>
       {countryTransition.active ? (
@@ -609,7 +690,7 @@ export default function Home({
 
       <div
         id="search-wrapper"
-        className={`${OutfitSans.className} mx-auto tracking-[1.2px] w-[90vw] max-w-[1330px] lg:relative lg:z-30 mb-[30px] mt-0 lg:-mt-[44px]`}
+        className={`${OutfitSans.className} mx-auto tracking-[1.2px] w-[90vw] max-w-[1330px] xl:w-[86vw] xl:max-w-[1200px] lg:relative lg:z-[34] mb-[30px] mt-0 lg:-mt-[124px]`}
       >
         <div className="ml-[22px] hidden lg:flex">
           <CountrySelect
@@ -621,9 +702,10 @@ export default function Home({
         </div>
 
         {/* DESKTOP SEARCH BAR */}
-        <div className="hidden rounded-[16px] border border-[#e5dac7] bg-white shadow-xl lg:flex lg:h-20 lg:flex-row lg:gap-0 text-sm">
+        <div className="hidden rounded-[20px] border border-[#e5dac7] bg-white p-5 shadow-xl lg:block">
+        <div className="flex h-20 flex-row rounded-[16px] border border-[#e5dac7] text-sm">
           {/* LOCATION */}
-          <div className="h-full w-full border-[#e5dac7] pl-4 lg:flex-[4.20] lg:border-r">
+          <div className="h-full w-full border-[#e5dac7] pl-4 lg:flex-[2.6] lg:border-r">
             <LocationSearch
               className="h-full w-full rounded-l-[15px] rounded-r-none"
               countrySlug={selectedCountry.slug}
@@ -645,7 +727,7 @@ export default function Home({
           </div>
 
           {/* RYNEK */}
-          <div className="flex h-full w-full min-w-0 items-center border-[#e5dac7] px-4 lg:flex-[0.75] lg:border-r">
+          <div className="flex h-full w-full min-w-0 items-center border-[#e5dac7] px-4 lg:min-w-[112px] lg:flex-[0.95] lg:border-r">
             <div className="w-full">
               <label className="mb-1 block text-xs font-semibold text-[#5f6b7a]">
                 {isEn ? "Market" : "Rynek"}
@@ -662,7 +744,7 @@ export default function Home({
           <div className="h-full w-full border-[#e5dac7] px-4 lg:flex-[0.75] lg:border-r">
             <MultiSelect
               options={NUMBER_OPTIONS}
-              label={isEn ? "Bedrooms" : "Sypilani"}
+              label={isEn ? "Bedrooms" : "Sypialni"}
               value={filters.bedrooms}
               onChange={(val) => updateFilter("bedrooms", val)}
               locale={locale}
@@ -681,7 +763,7 @@ export default function Home({
           </div>
 
           {/* CENA */}
-          <div className="h-full w-full border-[#e5dac7] px-4 lg:flex-[1.25] lg:border-r">
+          <div className="h-full w-full border-[#e5dac7] px-4 lg:flex-[2.2] lg:border-r">
             <PriceSelect
               value={filters.price}
               onChange={(val: PriceRange) => updateFilter("price", val)}
@@ -710,6 +792,11 @@ export default function Home({
                 />
               </svg>
             </button>
+          </div>
+        </div>
+
+          <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2 tracking-normal">
+            {quickFields}
           </div>
         </div>
 
@@ -793,7 +880,7 @@ export default function Home({
                   </label>
                   <MultiSelect
                     options={NUMBER_OPTIONS}
-                    label={isEn ? "Bedrooms" : "Sypilani"}
+                    label={isEn ? "Bedrooms" : "Sypialni"}
                     value={filters.bedrooms}
                     onChange={(val) => updateFilter("bedrooms", val)}
                     locale={locale}
@@ -816,15 +903,14 @@ export default function Home({
 
                 {/* CENA */}
                 <div className="relative">
-                  <label className="mb-2 block text-sm font-semibold text-[#182334]">
-                    {isEn ? "Price" : "Cena"}
-                  </label>
                   <PriceSelect
                     value={filters.price}
                     onChange={(val: PriceRange) => updateFilter("price", val)}
                     locale={locale}
                   />
                 </div>
+
+                <div className="space-y-3">{quickFields}</div>
 
                 {/* SEARCH BUTTON */}
                 <button

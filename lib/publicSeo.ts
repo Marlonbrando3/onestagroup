@@ -22,6 +22,8 @@ export const FILTER_KEYS = [
   "maxPrice",
   "pool",
   "seaMax",
+  "seaMin",
+  "nr",
   "amenities",
   "town",
 ];

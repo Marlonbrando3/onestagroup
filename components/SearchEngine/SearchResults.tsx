@@ -5,6 +5,7 @@ import { HomeRedHatDisplayFont as Red_Hat_DisplayFont } from "@/fonts/homeFonts"
 import { useRouter } from "next/router";
 import PropertyCardSkeleton from "../../components/SearchEngine/propertycardsceleton";
 import { MdOutlineIosShare } from "react-icons/md";
+import SelectPicker from "@/components/SelectPicker";
 
 export default function SearchResults(props: any) {
   const router = useRouter();
@@ -42,8 +43,7 @@ export default function SearchResults(props: any) {
     }
   }, [router.isReady, router.query.sort]);
 
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newSort = e.target.value;
+  const handleSortChange = (newSort: string) => {
     setSort(newSort);
     setLoader(true);
 
@@ -65,11 +65,11 @@ export default function SearchResults(props: any) {
 
   return (
     <div
-      className={`${Red_Hat_DisplayFont.className} w-[90vw] max-w-[1300px] mx-auto ${hideResultsCount ? "lg:w-[calc(100%-50px)] lg:max-w-[1760px]" : ""}`}
+      className={`${Red_Hat_DisplayFont.className} w-[90vw] max-w-[1300px] mx-auto ${catalogWidth(hideResultsCount)}`}
     >
       <div
         id="summary"
-        className={`mb-6 flex flex-col gap-4 border-b border-[#e5dac7] p-4 shadow-sm md:flex-row md:items-center md:justify-between ${hideResultsCount ? "mt-[10px]" : ""}`}
+        className={`relative z-[25] mb-8 flex flex-col gap-4 border-b border-[#e5dac7] py-4 md:flex-row md:items-center md:justify-between ${hideResultsCount ? "mt-[10px]" : ""}`}
       >
         {hideResultsCount ? (
           resultsHeading ? (
@@ -95,28 +95,21 @@ export default function SearchResults(props: any) {
           >
             <MdOutlineIosShare className="h-5 w-5" />
           </button> */}
-          <select
-            value={sort}
-            onChange={handleSortChange}
-            className="h-11 cursor-pointer appearance-none rounded-[12px] border border-[#d7c8ad] bg-white bg-[length:14px] bg-[right_16px_center] bg-no-repeat pl-5 pr-11 text-[14px] font-semibold text-[#182334] outline-none transition hover:border-[#b8954c] focus:border-[#b8954c]"
-            style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239b7a36' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
-          >
-            <option value="recommended">
-              {isEn ? "Recommended listings" : "Rekomendowane oferty"}
-            </option>
-            <option value="price_asc">
-              {isEn ? "Lowest price first" : "Od najniższej ceny"}
-            </option>
-            <option value="price_desc">
-              {isEn ? "Highest price first" : "Od najwyższej ceny"}
-            </option>
-            <option value="primary_price_asc">
-              {isEn ? "New builds only – lowest price" : "Tylko rynek pierwotny – od najniższej ceny"}
-            </option>
-            <option value="secondary_price_asc">
-              {isEn ? "Resale only – lowest price" : "Tylko rynek wtórny – od najniższej ceny"}
-            </option>
-          </select>
+          <div className="flex h-11 w-full items-center rounded-[12px] border border-[#d7c8ad] bg-white px-[18px] transition focus-within:border-[#b8954c] hover:border-[#b8954c] md:w-[290px] [&>div]:w-full">
+            <SelectPicker
+              label={isEn ? "Sort by" : "Sortowanie"}
+              value={sort}
+              align="right"
+              onChange={handleSortChange}
+              options={[
+                { value: "recommended", label: isEn ? "Recommended listings" : "Rekomendowane oferty" },
+                { value: "price_asc", label: isEn ? "Lowest price first" : "Od najniższej ceny" },
+                { value: "price_desc", label: isEn ? "Highest price first" : "Od najwyższej ceny" },
+                { value: "primary_price_asc", label: isEn ? "New builds only – lowest price" : "Rynek pierwotny – od najniższej ceny" },
+                { value: "secondary_price_asc", label: isEn ? "Resale only – lowest price" : "Rynek wtórny – od najniższej ceny" },
+              ]}
+            />
+          </div>
         </div>
       </div>
       {!loader && Number(count) === 0 && (
@@ -134,7 +127,7 @@ export default function SearchResults(props: any) {
           </a>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-5 gap-y-7 md:grid-cols-2 lg:grid-cols-3 xl:gap-x-7 xl:gap-y-9">
         {loader
           ? Array.from({ length: 6 }).map((_, i) => (
               <PropertyCardSkeleton key={`sk-${i}`} />
@@ -152,6 +145,11 @@ export default function SearchResults(props: any) {
     </div>
   );
 }
+
+// Lista ofert ma szerokość wyszukiwarki nad nią (3 karty w rzędzie, od 21.12.2026).
+// Hiszpania PL: pages/nieruchomosci/[country]/index.tsx; Cypr i EN: MainSearchInSearchEngine.tsx.
+export const catalogWidth = (wide: boolean) =>
+  wide ? "lg:w-[calc(100%-50px)] xl:w-[86%] xl:max-w-[1440px]" : "xl:w-[86vw] xl:max-w-[1200px]";
 
 // 1 ogłoszenie, 2–4 ogłoszenia (ale 12–14 ogłoszeń), 5+ ogłoszeń.
 function plOffersLabel(n: number) {

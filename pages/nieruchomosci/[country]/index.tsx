@@ -23,7 +23,7 @@ import { useState, useRef, useEffect } from "react";
 import { GetServerSideProps } from "next";
 import { supabaseServer } from "@/lib/supabaseClient";
 import { useRouter } from "next/router";
-import MiniHomeView from "../../../components/SearchEngine/MiniHomeView";
+import MiniHomeView, { CatalogTitle } from "../../../components/SearchEngine/MiniHomeView";
 import Header from "../../../components/Header";
 import SearchEngine from "../../../components/SearchEngine/SearchEngine";
 import Footer from "../../../components/Footer";
@@ -295,46 +295,27 @@ export default function ListingsPage(props: PageProps) {
       />
       <Header
         handleConsultationPopUp={handleConsultationPopUp}
-        handleShowOffersPopup={() => {
-          setShowOffersPopup(true);
-          hasShownPopupRef.current = false;
-        }}
         locale={locale}
+        overHero={spainSearch ? "wide" : "narrow"}
       />
-      <div className="pt-[74px] xl:pt-[82px]" />
       <MiniHomeView wide={spainSearch}>
-        <header>
-          <SeoBreadcrumbs
-            items={breadcrumbs}
-            className="hidden lg:flex lg:text-white/60 lg:[&_a:hover]:text-white/90"
-          />
-          <h1 className="max-w-4xl text-3xl font-semibold leading-tight md:text-4xl lg:text-[42px] lg:drop-shadow-sm">
-            {h1}
-          </h1>
-          {!filtered && content.intro ? (
-            <p className="mt-3 max-w-4xl leading-7">{content.intro}</p>
-          ) : isSpainLanding && !filtered ? (
-            <p className="mt-3 w-full max-w-[1000px] text-sm leading-5 text-[#4a5568] lg:text-white/90 lg:drop-shadow-sm">
-              Szukasz nieruchomości w Hiszpanii? W Onesta znajdziesz{" "}
-              <strong>apartamenty, mieszkania, domy i wille na sprzedaż</strong>{" "}
-              w najpopularniejszych regionach hiszpańskiego wybrzeża, między
-              innymi na Costa Blanca, Costa del Sol, Costa Cálida i Costa de
-              Almería. Prezentujemy oferty z rynku pierwotnego i wtórnego oraz
-              pomagamy przejść przez cały proces zakupu — od wyboru odpowiedniej
-              lokalizacji i nieruchomości, przez prezentacje i formalności, aż
-              do finalizacji transakcji i odbioru nieruchomości. Skorzystaj z
-              filtrów poniżej, aby wybrać region, typ nieruchomości, liczbę
-              sypialni i budżet.
-            </p>
-          ) : (
-            <p className="mt-3 max-w-4xl leading-7 text-[#4a5568] lg:text-white/90 lg:drop-shadow-sm">
-              {description}
-            </p>
-          )}
-        </header>
+        <SeoBreadcrumbs
+          items={breadcrumbs}
+          className="hidden lg:mb-[5px] lg:flex lg:text-white/80 lg:[&_a:hover]:text-white"
+        />
+        <CatalogTitle
+          text={h1}
+          places={[
+            city?.name,
+            region?.name,
+            ...(country === "cypr"
+              ? ["na Cyprze", "in Cyprus", "Cypr", "Cyprus"]
+              : ["w Hiszpanii", "in Spain", "Hiszpania", "Spain"]),
+          ]}
+        />
       </MiniHomeView>
       {spainSearch && (
-        <div ref={searchRef} className="relative z-30 mx-auto w-[90vw] max-w-[1300px] lg:w-[calc(100%-50px)] lg:max-w-[1760px] lg:-mt-[60px]">
+        <div ref={searchRef} className="relative z-[34] mx-auto -mt-[26px] w-[90vw] max-w-[1300px] lg:w-[calc(100%-50px)] lg:-mt-[117px] xl:w-[86%] xl:max-w-[1440px]">
           <AgencyPropertySearch syncWithUrl onNavigate={() => setLoader(true)} />
         </div>
       )}
@@ -379,6 +360,13 @@ export default function ListingsPage(props: PageProps) {
           <span className="w-6 h-6 bg-yellow-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
           <span className="w-6 h-6 bg-yellow-500 rounded-full animate-bounce" />
         </div>
+      )}
+
+      {/* Opis miejsca: wcześniej na zdjęciu, od 21.12.2026 pod ofertami. Główna strona Hiszpanii ma niżej pełny tekst. */}
+      {!filtered && !isSpainLanding && props.currentPage === 1 && (
+        <p className="mx-auto w-[90vw] max-w-[1180px] pt-4 text-[17px] leading-8 text-[#263244]">
+          {content.intro || description}
+        </p>
       )}
 
       {!filtered && content.bottomContent ? (
