@@ -69,6 +69,20 @@ export default function CrmHiddenBelow() {
 
   const total = TONES.reduce((sum, { tone }) => sum + counts[tone], 0);
 
+  useEffect(() => {
+    const row = selfRef.current;
+    const pill = row?.querySelector<HTMLElement>(".crmHiddenBelowPill");
+    if (!row || !pill) return;
+
+    const resize = new ResizeObserver(() => {
+      const scale = Math.min(1, (row.clientWidth - 8) / pill.offsetWidth);
+      pill.style.setProperty("--counter-scale", String(scale));
+    });
+    resize.observe(row);
+    resize.observe(pill);
+    return () => resize.disconnect();
+  }, [total > 0]);
+
   const scrollTo = (tone: Tone) => {
     const cards = container();
     if (!cards) return;
@@ -81,12 +95,13 @@ export default function CrmHiddenBelow() {
       {total ? (
         <div className="crmHiddenBelowPill" title={`Niżej w tym etapie: ${total} (przewiń, aby zobaczyć)`}>
           <span className="crmHiddenBelowArrow" aria-hidden="true">↓</span>
-          {TONES.filter(({ tone }) => counts[tone] > 0).map(({ tone, label }) => (
+          {TONES.map(({ tone, label }) => (
             <button
-              aria-label={`Niżej: ${counts[tone]} ${label} – przewiń do pierwszej`}
+              aria-label={`Niżej: ${counts[tone]} ${label}${counts[tone] ? " – przewiń do pierwszej" : ""}`}
+              disabled={!counts[tone]}
               className="crmHiddenBelowItem"
               key={tone}
-              title={`Niżej: ${counts[tone]} ${label} – kliknij, aby przewinąć`}
+              title={`Niżej: ${counts[tone]} ${label}${counts[tone] ? " – kliknij, aby przewinąć" : ""}`}
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
@@ -149,7 +164,30 @@ export default function CrmHiddenBelow() {
           gap: 4px;
           padding: 2px 4px;
         }
-        .crmHiddenBelowItem:hover {
+        @media (min-width: 901px) {
+          .crmHiddenBelowPill {
+            flex: none;
+            flex-wrap: nowrap;
+            max-width: none;
+            transform: scale(var(--counter-scale, 1));
+            transform-origin: bottom center;
+            padding-inline: 3px;
+          }
+          .crmHiddenBelowItem {
+            gap: 2px;
+            padding-inline: 2px;
+          }
+        }
+        .crmHiddenBelowItem:disabled {
+          cursor: default;
+          opacity: 0.65;
+        }
+        @media (max-width: 900px) {
+          .crmHiddenBelowItem:disabled {
+            display: none;
+          }
+        }
+        .crmHiddenBelowItem:enabled:hover {
           background: rgb(var(--crm-bd-d8dee7) / 0.6);
         }
         .crmHiddenBelowCount {

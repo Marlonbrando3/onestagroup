@@ -38,7 +38,7 @@ const REGION_DETAILS: Record<string, RegionDetails> = {
     market:
       "Costa Blanca jest rozległym i zróżnicowanym rynkiem. Poziom cen zmienia się między południową i północną częścią wybrzeża, a także w zależności od standardu, widoku, infrastruktury osiedla i faktycznej drogi do plaży. Porównuj konkretne adresy, nie tylko nazwy miejscowości.",
     guideHref: "/blog/nieruchomosci-costa-blanca",
-    guideLabel: "Przeczytaj przewodnik po Costa Blanca",
+    guideLabel: "Porównaj miejscowości na Costa Blanca, ceny i odległości od lotniska",
     faqs: [
       [
         "Jakie miejscowości warto porównać na Costa Blanca?",
@@ -174,6 +174,11 @@ function PolishRegionContent({
             Jak wybrać lokalizację na {region.name}?
           </h2>
           <p className="mt-5 max-w-4xl leading-7">{region.copy.pl.advice}</p>
+          {region.slug === "costa-blanca" && (
+            <Link href={details.guideHref} className="mt-4 inline-block font-semibold underline underline-offset-4">
+              {details.guideLabel}
+            </Link>
+          )}
         </section>
 
         <section aria-labelledby="miejscowosci-region">
@@ -240,7 +245,9 @@ function PolishRegionContent({
             i przygotować pytania do sprzedającego oraz prawnika.
           </p>
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 underline underline-offset-4">
-            <Link href={details.guideHref}>{details.guideLabel}</Link>
+            {region.slug !== "costa-blanca" && (
+              <Link href={details.guideHref}>{details.guideLabel}</Link>
+            )}
             <Link href="/blog/koszty-zakupu-nieruchomosci-hiszpania-costa-blanca">
               Sprawdź koszty zakupu
             </Link>

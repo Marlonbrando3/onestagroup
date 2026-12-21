@@ -10,7 +10,9 @@ import ContactFormBlogPost from "@/components/ContactFormBlogPost";
 import SeoHead from "@/components/SeoHead";
 import { siteConfig } from "@/lib/siteConfig";
 
-export default function BlogPost({ post, mdxSource, relatedPosts }) {
+import CostaExamples from "@/components/blog/CostaExamples";
+
+export default function BlogPost({ post, mdxSource, relatedPosts, examples }) {
   const metaTitle = post.metaTitle || post.title;
   const seoTitle = /\| Onesta(?: Group)?$/.test(metaTitle)
     ? metaTitle
@@ -149,7 +151,13 @@ export default function BlogPost({ post, mdxSource, relatedPosts }) {
 
         <div className="mx-auto mt-12 grid w-10/12 max-w-7xl gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,820px)_380px] xl:gap-10">
           <article className="blog-article">
-            <MDXRemote {...mdxSource} components={{ Link, Image }} />
+            <MDXRemote
+              {...mdxSource}
+              components={{
+                Link, Image,
+                CostaExamples: ({ group }) => <CostaExamples section={examples?.[group]} />,
+              }}
+            />
           </article>
 
           <aside className="blog-contact-column">
@@ -219,8 +227,15 @@ export async function getStaticProps({ params }) {
     mdxOptions: { remarkPlugins: [remarkGfm] },
   });
 
+  const isGuide = post.slug === "nieruchomosci-costa-blanca";
+  const examples = isGuide
+    ? await (await import("@/lib/costaBlancaExamples")).getExamples()
+    : null;
+
   return {
+    ...(isGuide ? { revalidate: 3600 } : {}),
     props: {
+      ...(isGuide ? { examples } : {}),
       post: { ...post, content: "" },
       mdxSource,
       relatedPosts: getRelatedBlogPosts(post.slug),

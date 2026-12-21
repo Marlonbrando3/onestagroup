@@ -1,0 +1,243 @@
+{
+  "pilar": {
+    "name": "Pilar de la Horadada",
+    "cards": [
+      {
+        "id": "MTI-2256-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Apartament 2 km od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-2984-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Apartament na kameralnym osiedlu",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-3224-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Bungalow blisko centrum",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "torre": {
+    "name": "Torre de la Horadada",
+    "cards": [
+      {
+        "id": "MTI-3236-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Bungalow 500 m od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-3237-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Bungalow 500 m od plaży",
+        "imageIndex": 2
+      },
+      {
+        "id": "MTI-2670-115-10-115",
+        "town": "Pilar de La Horadada",
+        "label": "Bungalow 800 m od plaży",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "torrevieja": {
+    "name": "Torrevieja",
+    "cards": [
+      {
+        "id": "MTI-341-115-10-115",
+        "town": "Torrevieja",
+        "label": "Bungalow w Los Balcones z widokiem na lagunę",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1405-115-10-115",
+        "town": "Torrevieja",
+        "label": "Apartament w centrum, 100 m od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-2781-115-10-115",
+        "town": "Torrevieja",
+        "label": "Apartament w La Hoya",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "punta": {
+    "name": "Punta Prima",
+    "cards": [
+      {
+        "id": "MTI-493-115-10-115",
+        "town": "Orihuela Costa",
+        "label": "Willa w Punta Prima, 700 m od morza",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "villajoyosa": {
+    "name": "Villajoyosa",
+    "cards": [
+      {
+        "id": "MTI-2630-115-10-115",
+        "town": "Villajoyosa",
+        "label": "Apartament przy Playa del Torres",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1438-87-10-115",
+        "town": "Villajoyosa",
+        "label": "Apartament z bezpośrednim zejściem na plażę",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1391-87-10-115",
+        "town": "Villajoyosa",
+        "label": "Apartament 450 m od morza",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "benidorm": {
+    "name": "Benidorm",
+    "cards": [
+      {
+        "id": "MTI-1385-87-10-115",
+        "town": "Benidorm",
+        "label": "Apartament 450 m od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1601-87-10-115",
+        "town": "Benidorm",
+        "label": "Willa z basenem w Rincón de Loix",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1604-87-10-115",
+        "town": "Benidorm",
+        "label": "Willa z basenem w Rincón de Loix",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "calpe": {
+    "name": "Calpe",
+    "cards": [
+      {
+        "id": "MTI-2265-115-10-115",
+        "town": "Calpe",
+        "label": "Apartament 400 m od plaży Arenal-Bol",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1504-87-10-115",
+        "town": "Calpe",
+        "label": "Apartament 450 m od plaży Cantal Roig",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-2429-115-10-115",
+        "town": "Calpe",
+        "label": "Apartament 200 m od plaży Arenal",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "altea": {
+    "name": "Altea",
+    "cards": [
+      {
+        "id": "MTI-1319-87-10-115",
+        "town": "Altea",
+        "label": "Willa w Altei",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1117-87-10-115",
+        "town": "Altea",
+        "label": "Willa z widokiem na morze w Altea Hills",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1544-87-10-115",
+        "town": "Altea",
+        "label": "Willa z panoramą morza w Altea Hills",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "alicante": {
+    "name": "Alicante",
+    "cards": [
+      {
+        "id": "MTI-3422-115-10-115",
+        "town": "Alicante",
+        "label": "Apartament 2 km od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-2741-115-10-115",
+        "town": "Alicante",
+        "label": "Dwupoziomowy loft w Benalúa",
+        "imageIndex": 3
+      },
+      {
+        "id": "MTI-1357-87-10-115",
+        "town": "Alicante",
+        "label": "Penthouse w San Agustín",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "guardamar": {
+    "name": "Guardamar del Segura",
+    "cards": [
+      {
+        "id": "MTI-2541-115-10-115",
+        "town": "Guardamar del Segura",
+        "label": "Apartament 1,4 km od plaży",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-3238-115-10-115",
+        "town": "Guardamar del Segura",
+        "label": "Apartament w El Raso",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-3315-115-10-115",
+        "town": "Guardamar del Segura",
+        "label": "Penthouse 600 m od plaży",
+        "imageIndex": 0
+      }
+    ]
+  },
+  "denia": {
+    "name": "Dénia i Jávea",
+    "cards": [
+      {
+        "id": "MTI-1467-115-10-115",
+        "town": "Denia",
+        "label": "Dénia — apartament przy plaży L’Estanyó",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-2316-115-10-115",
+        "town": "Denia",
+        "label": "Dénia — penthouse przy plaży L’Estanyó",
+        "imageIndex": 0
+      },
+      {
+        "id": "MTI-1653-87-10-115",
+        "town": "Jávea Xàbia",
+        "label": "Jávea — apartament w Cala Blanca, 100 m od morza",
+        "imageIndex": 0
+      }
+    ]
+  }
+}
