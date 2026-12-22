@@ -89,7 +89,7 @@ export default function CRMAccountPage() {
 
         <div className="crmAccountCard">
           <h2>Wygląd</h2>
-          <p className="crmAccountHint">Motyw CRM na tym urządzeniu.</p>
+          <p className="crmAccountHint">Motyw CRM i strefy agenta – zapisany na Twoim koncie, na wszystkich urządzeniach.</p>
           <div className="crmThemePicker" role="radiogroup" aria-label="Motyw">
             {(
               [

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { pickCrmGreeting, type CrmGreeting } from "@/components/crm/greetings";
 import { supabase } from "@/lib/supabaseClient";
 import { canAccessCrm } from "@/components/crm/users";
+import CrmThemeStyles, { useCrmThemePreference } from "@/components/crm/CrmTheme";
 import AgentNotifications from "@/components/agent/AgentNotifications";
 
 type AgentHeaderProps = {
@@ -82,6 +83,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
   const [agentEmail, setAgentEmail] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
+  const [themePreference, setThemePreference] = useCrmThemePreference();
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -121,6 +123,7 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
 
   return (
     <>
+    <CrmThemeStyles />
     <header className="agentTopbar">
       <div className="agentTopbarTitle">
         <h1>{active === "offers" ? "Stwórz prezentację" : active === "editor" ? "Edycja prezentacji" : "Prezentacje"}</h1>
@@ -161,6 +164,27 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
                 <strong>{agentName || "Agent"}</strong>
                 <small>{agentEmail}</small>
               </header>
+              <div aria-label="Motyw" className="agentThemePicker" role="radiogroup">
+                {(
+                  [
+                    ["light", "Jasny", "☀️"],
+                    ["dark", "Ciemny", "🌙"],
+                    ["system", "System", "💻"],
+                  ] as const
+                ).map(([value, label, icon]) => (
+                  <button
+                    aria-checked={themePreference === value}
+                    className={themePreference === value ? "active" : ""}
+                    key={value}
+                    role="radio"
+                    type="button"
+                    onClick={() => setThemePreference(value)}
+                  >
+                    <span aria-hidden="true">{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
               <button type="button" onClick={logout}>
                 <LogoutIcon />
                 Wyloguj
@@ -525,6 +549,30 @@ export default function AgentHeader({ agentName, active }: AgentHeaderProps) {
 
         .agentAccountPanel button:hover {
           background: #f4f6f8;
+        }
+
+        .agentThemePicker {
+          border-bottom: 1px solid #eef1f4;
+          display: grid;
+          gap: 6px;
+          grid-template-columns: repeat(3, 1fr);
+          margin-bottom: 6px;
+          padding: 4px 4px 10px;
+        }
+
+        .agentAccountPanel .agentThemePicker button {
+          border: 1px solid #e3e6ea;
+          flex-direction: column;
+          font-size: 11px;
+          font-weight: 700;
+          gap: 3px;
+          padding: 7px 2px;
+        }
+
+        .agentAccountPanel .agentThemePicker button.active {
+          background: #fff4ea;
+          border-color: #f3842b;
+          color: #c2560c;
         }
 
         .agentAccountPanel button svg {

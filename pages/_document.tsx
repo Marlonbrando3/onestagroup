@@ -1,5 +1,6 @@
 import { Html, Head, Main, NextScript } from "next/document";
 import Script from "next/script";
+import { CRM_THEME_BOOT_SCRIPT, isThemedPath } from "@/components/crm/crmThemeBoot";
 
 export default function Document(props: any) {
   const path = props.__NEXT_DATA__?.page || "";
@@ -7,6 +8,7 @@ export default function Document(props: any) {
     <Html lang={path === "/en" || path.startsWith("/en/") ? "en" : "pl"}>
       <Head>
         <link rel="icon" type="image/png" href="/logotype_Onesta.png" />
+        {isThemedPath(path) ? <script dangerouslySetInnerHTML={{ __html: CRM_THEME_BOOT_SCRIPT }} /> : null}
       </Head>
       <body className="antialiased">
         <Script id="google-tag-manager" strategy="beforeInteractive">

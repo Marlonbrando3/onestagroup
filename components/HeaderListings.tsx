@@ -28,7 +28,6 @@ export default function Header({
   // }, []);
 
   const handleBackToMainPage = () => {
-    window.localStorage.clear();
   };
 
   const toggleMenu = () => {

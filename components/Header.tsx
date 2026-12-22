@@ -78,7 +78,6 @@ export default function Header({
   const toggleLocalConsultation = () => setConsultationOpen((open) => !open);
 
   const handleBackToMainPage = () => {
-    window.localStorage.clear();
     closeMenu();
   };
 

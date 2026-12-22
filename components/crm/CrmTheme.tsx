@@ -1,20 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { AGENT_THEME_CSS } from "@/components/agent/agentThemeDark";
 import { CRM_THEME_CSS, CRM_THEME_OVERRIDES } from "./crmThemeTokens";
+import { THEME_STORAGE_KEY } from "./crmThemeBoot";
 
-// Motyw CRM: „light” | „dark” | „system” (jak w ustawieniach komputera/telefonu).
-// Wybór zapamiętywany w tej przeglądarce (localStorage „crmTheme”); atrybut data-crm-theme na <html>
-// ustawiany tylko w CRM – po wyjściu z CRM znika, więc reszta strony zawsze jest jasna.
+// Motyw CRM i strefy agenta: „light” | „dark” | „system” (jak w ustawieniach komputera/telefonu).
+// Wybór jest zapisany w przeglądarce (szybki start bez mignięcia) ORAZ na koncie użytkownika
+// (Supabase user_metadata) – wraca po wyczyszczeniu pamięci i działa na innych urządzeniach. Wygrywa nowszy.
+// Atrybut data-crm-theme na <html> jest tylko w /crm i /agent (CrmLayout, AgentHeader) – reszta strony zawsze jasna.
 export type CrmThemePreference = "light" | "dark" | "system";
-const STORAGE_KEY = "crmTheme";
+const CHANGED_AT_KEY = "crmThemeAt";
+const USER_KEY = "crmThemeUser";
 const CHANGE_EVENT = "crm-theme-changed";
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// Zapas, gdy przeglądarka blokuje localStorage
+let memoryPreference: CrmThemePreference | null = null;
+
+function parsePreference(value: unknown): CrmThemePreference | null {
+  return value === "light" || value === "dark" || value === "system" ? value : null;
+}
+
+function readStored(key: string) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function store(preference: CrmThemePreference, changedAt: number, userId?: string) {
+  memoryPreference = preference;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, preference);
+    window.localStorage.setItem(CHANGED_AT_KEY, String(changedAt));
+    if (userId) window.localStorage.setItem(USER_KEY, userId);
+  } catch {
+    // zostaje w pamięci karty i na koncie
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
 
 export function readCrmThemePreference(): CrmThemePreference {
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "system" ? value : "light";
-  } catch {
-    return "light";
-  }
+  return parsePreference(readStored(THEME_STORAGE_KEY)) || memoryPreference || "light";
 }
 
 function resolve(preference: CrmThemePreference) {
@@ -28,43 +56,77 @@ function apply(preference: CrmThemePreference) {
   document.documentElement.dataset.crmTheme = resolve(preference);
 }
 
-export function setCrmThemePreference(preference: CrmThemePreference) {
+async function saveToAccount(preference: CrmThemePreference, changedAt: number) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, preference);
+    await supabase.auth.updateUser({ data: { panel_theme: preference, panel_theme_at: changedAt } });
   } catch {
-    // bez zapamiętywania
+    // brak sieci – wybór zostaje w przeglądarce i dopisze się na konto przy następnym wejściu
   }
-  apply(preference);
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+export function setCrmThemePreference(preference: CrmThemePreference) {
+  const changedAt = Date.now();
+  store(preference, changedAt);
+  void saveToAccount(preference, changedAt);
+}
+
+// Uzgodnienie przeglądarki z kontem.
+async function syncWithAccount() {
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return;
+  const accountPreference = parsePreference(user.user_metadata?.panel_theme);
+  const accountAt = Number(user.user_metadata?.panel_theme_at) || 0;
+  const localUser = readStored(USER_KEY);
+  // Wspólny komputer: wybór poprzedniej osoby nie przechodzi na konto następnej.
+  const otherUser = Boolean(localUser && localUser !== user.id);
+  const localPreference = otherUser ? null : parsePreference(readStored(THEME_STORAGE_KEY));
+  const localAt = Number(readStored(CHANGED_AT_KEY)) || 0;
+
+  if (accountPreference && (!localPreference || accountAt > localAt)) {
+    store(accountPreference, accountAt, user.id);
+  } else if (localPreference && (!accountPreference || localAt > accountAt)) {
+    const changedAt = localAt || Date.now();
+    store(localPreference, changedAt, user.id);
+    await saveToAccount(localPreference, changedAt);
+  } else if (otherUser) {
+    store("light", 0, user.id);
+  }
 }
 
 export function useCrmThemePreference() {
   const [preference, setPreference] = useState<CrmThemePreference>("light");
   useEffect(() => {
-    setPreference(readCrmThemePreference());
     const onChange = () => setPreference(readCrmThemePreference());
+    onChange();
     window.addEventListener(CHANGE_EVENT, onChange);
-    return () => window.removeEventListener(CHANGE_EVENT, onChange);
+    window.addEventListener("storage", onChange);
+    return () => {
+      window.removeEventListener(CHANGE_EVENT, onChange);
+      window.removeEventListener("storage", onChange);
+    };
   }, []);
   return [preference, setCrmThemePreference] as const;
 }
 
-// Skrypt w <head>: ustawia motyw przed narysowaniem strony (bez mignięcia na biało).
-export const CRM_THEME_BOOT_SCRIPT = `(function(){try{var p=localStorage.getItem("${STORAGE_KEY}");var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.crmTheme=d?"dark":"light";}catch(e){}})();`;
-
-// Zmienne kolorów + ustawienie motywu na czas pobytu w CRM.
+// Zmienne kolorów + ustawienie motywu na czas pobytu w CRM lub strefie agenta.
 export default function CrmThemeStyles() {
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const sync = () => apply(readCrmThemePreference());
     sync();
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");
     media?.addEventListener?.("change", sync);
     window.addEventListener(CHANGE_EVENT, sync);
+    window.addEventListener("storage", sync);
     return () => {
       media?.removeEventListener?.("change", sync);
       window.removeEventListener(CHANGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
       delete document.documentElement.dataset.crmTheme;
     };
   }, []);
-  return <style dangerouslySetInnerHTML={{ __html: CRM_THEME_CSS + CRM_THEME_OVERRIDES }} />;
+  useEffect(() => {
+    syncWithAccount().catch(() => undefined);
+  }, []);
+  return <style dangerouslySetInnerHTML={{ __html: CRM_THEME_CSS + CRM_THEME_OVERRIDES + AGENT_THEME_CSS }} />;
 }

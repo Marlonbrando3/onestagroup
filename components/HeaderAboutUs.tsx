@@ -38,7 +38,6 @@ export default function Header() {
   const menu = useRef<any>();
 
   const handleBackToMainPage = () => {
-    window.localStorage.clear();
     // setSearchShow(false);
   };
 
@@ -84,7 +83,6 @@ export default function Header() {
 
   const handleClearData = () => {
     async function cleardata() {
-      await window.localStorage.clear();
     }
     cleardata();
   };
