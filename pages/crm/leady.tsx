@@ -49,6 +49,11 @@ function ownerOf(lead: CrmContact) {
   return normalizeCrmEmail(lead.leadOwner || lead.leadAssignedTo || lead.pipelineOwner);
 }
 
+// Kolor na tej liście: leady Karoliny różowe, pozostałych osób zielone.
+function isKarolina(lead: CrmContact) {
+  return Boolean(getCrmUser(ownerOf(lead))?.label.startsWith("Karolina"));
+}
+
 export default function CrmLeadsPage() {
   const [leads, setLeads] = useState<CrmContact[]>(leadsCache || []);
   const [isLoading, setIsLoading] = useState(!leadsCache);
@@ -390,7 +395,7 @@ export default function CrmLeadsPage() {
                               {lead.duplicateWaiting ? (
                                 <strong>↻ Ponowne zgłoszenie – kontakt czeka na przypisanie</strong>
                               ) : (
-                                <strong>
+                                <strong className={isKarolina(lead) ? "ownerKarolina" : ""}>
                                   ↻ Automatycznie przypisano: {getCrmUser(ownerOf(lead))?.label || ownerOf(lead) || "—"}
                                 </strong>
                               )}
@@ -445,7 +450,7 @@ export default function CrmLeadsPage() {
                             </div>
                           ) : (
                             <div className="assignedInfo">
-                              <strong>
+                              <strong className={isKarolina(lead) ? "ownerKarolina" : ""}>
                                 ✓ Przypisano właściciela: {getCrmUser(ownerOf(lead))?.label || ownerOf(lead)}
                               </strong>
                               {lead.source === TEST_LEAD_SOURCE ? (
@@ -876,6 +881,9 @@ export default function CrmLeadsPage() {
         }
         .duplicateInfo strong {
           color: rgb(var(--crm-fg-8a5a00));
+        }
+        .assignedInfo strong.ownerKarolina {
+          color: #e75a96;
         }
         .leadsTable tbody tr.pending td:first-child {
           box-shadow: inset 3px 0 0 #3c61c4;
