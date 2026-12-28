@@ -349,7 +349,10 @@ export default function CrmLeadsPage() {
                     const rowKey = lead.duplicateLeadId || lead.id;
                     const expanded = expandedId === rowKey;
                     return (
-                      <tr className={lead.duplicateLead ? "assigned duplicate" : lead.leadInbox ? "pending" : "assigned"} key={rowKey}>
+                      <tr
+                        className={`${lead.duplicateLead ? "assigned duplicate" : lead.leadInbox ? "pending" : "assigned"} ${expanded ? "open" : ""}`}
+                        key={rowKey}
+                      >
                         <td className="dateCell">
                           {lead.duplicateLead ? <span className="dupBadge">🔁 Dubel</span> : null}
                           <strong>{received.date}</strong>
@@ -363,7 +366,7 @@ export default function CrmLeadsPage() {
                             </small>
                           ) : null}
                         </td>
-                        <td>{lead.phone ? <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>{formatPhoneDisplay(lead.phone)}</a> : <span className="muted">—</span>}</td>
+                        <td className="phoneCell">{lead.phone ? <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>{formatPhoneDisplay(lead.phone)}</a> : <span className="muted">—</span>}</td>
                         <td className="emailCell">
                           {lead.email ? <a href={`mailto:${lead.email}`}>{lead.email}</a> : <span className="muted">—</span>}
                         </td>
@@ -500,6 +503,12 @@ export default function CrmLeadsPage() {
                               ) : null}
                             </div>
                           )}
+                        </td>
+                        {/* Tylko telefon: e-mail i treść zapytania są schowane pod „Rozwiń” */}
+                        <td className="toggleCell">
+                          <button aria-expanded={expanded} type="button" onClick={() => setExpandedId(expanded ? "" : rowKey)}>
+                            {expanded ? "Zwiń ▴" : "Rozwiń ▾"}
+                          </button>
                         </td>
                       </tr>
                     );
@@ -673,6 +682,7 @@ export default function CrmLeadsPage() {
           font-size: 13px;
           gap: 16px;
           min-height: 100vh;
+          min-width: 0;
           padding: 22px 24px;
         }
         .leadsHeader {
@@ -1010,6 +1020,9 @@ export default function CrmLeadsPage() {
         .assignButton:disabled {
           opacity: 0.6;
         }
+        .toggleCell {
+          display: none;
+        }
         .leadsEmpty {
           align-items: center;
           color: rgb(var(--crm-fg-667085));
@@ -1045,7 +1058,159 @@ export default function CrmLeadsPage() {
         }
         @media (max-width: 700px) {
           .leadsPage {
-            padding: 16px;
+            padding: 16px 12px;
+          }
+          .leadsSearch {
+            font-size: 16px;
+            width: 100%;
+          }
+          .leadsTools {
+            width: 100%;
+          }
+          /* Telefon: każdy lead to kafelek. 1. linia: data, imię, telefon; 2. linia: właściciel i „Rozwiń”. */
+          .leadsTableWrap {
+            overflow: hidden;
+          }
+          .leadsTable {
+            display: block;
+            min-width: 0;
+          }
+          .leadsTable thead {
+            display: none;
+          }
+          .leadsTable tbody {
+            display: block;
+          }
+          .leadsTable tbody tr {
+            border-bottom: 1px solid rgb(var(--crm-bd-e3e6ea));
+            column-gap: 10px;
+            display: grid;
+            grid-template-areas:
+              "date name phone phone"
+              "action action action toggle"
+              "email email email email"
+              "inquiry inquiry inquiry inquiry";
+            grid-template-columns: auto minmax(0, 1fr) auto auto;
+            padding: 12px;
+            row-gap: 8px;
+          }
+          .leadsTable tbody tr:last-child {
+            border-bottom: 0;
+          }
+          .leadsTable tbody tr td {
+            background: none !important;
+            border: 0;
+            box-shadow: none !important;
+            min-width: 0;
+            padding: 0;
+          }
+          .leadsTable tbody tr.assigned {
+            background: rgb(var(--crm-bg-fbfcfb));
+          }
+          .leadsTable tbody tr.duplicate {
+            background: rgb(var(--crm-bg-fff8db));
+            box-shadow: inset 3px 0 0 #f0b429;
+          }
+          .leadsTable tbody tr.pending {
+            box-shadow: inset 3px 0 0 #3c61c4;
+          }
+          .leadsTable .dateCell {
+            font-size: 12px;
+            grid-area: date;
+          }
+          .leadsTable .nameCell {
+            grid-area: name;
+            overflow-wrap: anywhere;
+          }
+          .leadsTable .nameCell :global(a) {
+            white-space: normal;
+          }
+          .leadsTable .phoneCell {
+            grid-area: phone;
+            text-align: right;
+          }
+          .leadsTable .actionCell {
+            grid-area: action;
+            white-space: normal;
+          }
+          .leadsTable .toggleCell {
+            align-self: end;
+            display: block;
+            grid-area: toggle;
+            justify-self: end;
+          }
+          .toggleCell button {
+            background: none;
+            border: 0;
+            color: rgb(var(--crm-fg-2b4fae));
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            height: 36px;
+            padding: 0 0 0 8px;
+            white-space: nowrap;
+          }
+          .leadsTable .emailCell,
+          .leadsTable .inquiryCell {
+            display: none;
+          }
+          .leadsTable tr.open .emailCell,
+          .leadsTable tr.open .inquiryCell {
+            display: block;
+            max-width: none;
+            width: auto;
+          }
+          .leadsTable tr.open .emailCell {
+            border-top: 1px solid rgb(var(--crm-bd-e3e6ea));
+            grid-area: email;
+            padding-top: 10px;
+          }
+          .leadsTable tr.open .inquiryCell {
+            grid-area: inquiry;
+          }
+          .inquiry.expanded {
+            overflow-wrap: anywhere;
+          }
+          .assignedInfo strong {
+            white-space: normal;
+          }
+          .assignRow,
+          .ownerEdit {
+            flex-wrap: wrap;
+          }
+          .actionCell select {
+            flex: 1 1 150px;
+            font-size: 16px;
+            height: 36px;
+            margin-right: 0;
+            min-width: 0;
+          }
+          .assignRow .assignButton,
+          .ownerEdit .assignButton,
+          .ownerEdit .ownerButton,
+          .assignRow .deleteTestButton {
+            height: 36px;
+          }
+          .assignedInfo > .ownerButton {
+            height: 34px;
+          }
+          .ownerDialogRow select {
+            font-size: 16px;
+          }
+          .leadsTable .skeletonRow td:nth-child(1) {
+            grid-area: date;
+          }
+          .leadsTable .skeletonRow td:nth-child(2) {
+            grid-area: name;
+          }
+          .leadsTable .skeletonRow td:nth-child(3) {
+            grid-area: phone;
+          }
+          .leadsTable .skeletonRow td:nth-child(4) {
+            grid-area: action;
+          }
+          .leadsTable .skeletonRow td:nth-child(n + 5) {
+            display: none;
           }
         }
       `}</style>
