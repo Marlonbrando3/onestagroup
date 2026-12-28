@@ -107,6 +107,7 @@ function mapContact(row: any) {
     leadAssignedAt: row.lead_assigned_at || null,
     leadAssignedBy: row.lead_assigned_by || null,
     leadAssignedTo: row.lead_assigned_to || null,
+    leadOwner: row.lead_owner || null,
   };
 }
 
@@ -458,7 +459,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Same flagi / „wysoki potencjał” nie są kontaktem z klientem – nie przesuwamy daty ostatniego kontaktu.
-    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal"]);
+    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal", "leadOwner"]);
     const isFlagOnly = Object.keys(req.body || {}).every((key) => flagOnlyKeys.has(key));
     const payload: Record<string, string | number | boolean | string[] | null> = isFlagOnly
       ? {}
@@ -486,6 +487,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       payload.lead_assigned_to = payload.pipeline_owner;
       payload.pipeline_id = null;
       payload.status = "Zakwalifikowano";
+    }
+
+    // „Zmień właściciela” z listy Nowe leady: sam właściciel leada; lejek zmienia się tylko, gdy przyszedł też pipelineOwner.
+    if (typeof req.body?.leadOwner !== "undefined") {
+      if (!crmUser.isAdmin) return res.status(403).json({ error: "Właściciela leada zmieniają administratorzy." });
+      const leadOwner = normalizeCrmEmail(req.body.leadOwner);
+      if (!getCrmUser(leadOwner)) return res.status(400).json({ error: "Nieznany właściciel." });
+      payload.lead_owner = leadOwner;
     }
 
     // Ponowne włączenie sygnału „klient oglądał prezentację” (gaśnie po wejściu w kartę).
@@ -577,7 +586,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "Nieznany lejek docelowy." });
       }
       const { data: before } = owner !== "all"
-        ? await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle()
+        ? await supabaseServer.from(tableName).select("*").eq("id", id).maybeSingle()
         : { data: null };
       const previousOwner = normalizeCrmEmail(before?.pipeline_owner);
       if (before && previousOwner !== normalizeCrmEmail(owner) && !canTransferCrmContact(crmUser.email, previousOwner, owner)) {
@@ -595,6 +604,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           payload.transferred_at = hasHistory ? new Date().toISOString() : null;
           payload.transferred_from = hasHistory ? previousOwner : null;
           transferredTo = normalizeCrmEmail(owner);
+          // Zwykłe przerzucenie do innej osoby: właścicielem jest znów właściciel lejka
+          if (typeof req.body?.leadOwner === "undefined" && before.lead_owner) payload.lead_owner = null;
         }
       }
     }

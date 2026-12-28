@@ -1,6 +1,6 @@
 import CrmLayout from "@/components/crm/CrmLayout";
-import { crmUsers, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
-import { defaultCrmPipeline, withStagnationStage, type CrmContact } from "@/components/crm/types";
+import { crmUsers, crmViewableOwners, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
+import { defaultCrmPipeline, withStagnationStage, type CrmContact, type CrmPipeline } from "@/components/crm/types";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -43,6 +43,11 @@ function inquiryText(note: string) {
     .join(" · ");
 }
 
+// Właściciel leada: ustawiony ręcznie na tej liście albo – domyślnie – właściciel lejka.
+function currentOwnerOf(lead: CrmContact) {
+  return normalizeCrmEmail(lead.leadOwner || lead.pipelineOwner);
+}
+
 export default function CrmLeadsPage() {
   const [leads, setLeads] = useState<CrmContact[]>(leadsCache || []);
   const [isLoading, setIsLoading] = useState(!leadsCache);
@@ -55,6 +60,20 @@ export default function CrmLeadsPage() {
   // „Zmień właściciela” przy przypisanym leadzie: otwarty wiersz i wybrana osoba
   const [ownerEditId, setOwnerEditId] = useState("");
   const [newOwner, setNewOwner] = useState("");
+  // Okienko „Co dalej z tym leadem?” – wybór lejka po zmianie właściciela
+  const [ownerDialog, setOwnerDialog] = useState<CrmContact | null>(null);
+  const [extraPipelines, setExtraPipelines] = useState<CrmPipeline[]>([]);
+  const [pipelineKey, setPipelineKey] = useState("");
+  const [dialogError, setDialogError] = useState("");
+
+  useEffect(() => {
+    if (!ownerDialog) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOwnerDialog(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [ownerDialog]);
   const [view, setView] = useState<"pending" | "all">("all");
 
   const authHeaders = useCallback(async () => {
@@ -127,32 +146,82 @@ export default function CrmLeadsPage() {
     }
   }
 
-  // Przypisany lead → lejek innej osoby. Pierwsze przypisanie (raport) zostaje bez zmian; nowy właściciel dostaje push.
-  async function changeOwner(lead: CrmContact) {
+  // „Zmień właściciela”: po wyborze osoby okienko pyta, do którego lejka przenieść klienta.
+  async function openOwnerDialog(lead: CrmContact) {
+    if (!newOwner) return;
+    setOwnerDialog(lead);
+    setDialogError("");
+    setPipelineKey(`${newOwner}|default`);
+    const headers = await authHeaders();
+    if (!headers) return;
+    try {
+      const response = await fetch("/api/crm/pipelines?owner=all", { headers });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setExtraPipelines(((result.pipelines || []) as CrmPipeline[]).filter((item) => !item.isDefault && item.id !== defaultCrmPipeline.id));
+    } catch {
+      setDialogError("Nie udało się pobrać dodatkowych lejków – widać tylko główne.");
+    }
+  }
+
+  // Lejki do wyboru: najpierw nowego właściciela, potem pozostałych osób.
+  const pipelineTargets = useMemo(() => {
+    const main = crmUsers.map((user) => ({
+      key: `${normalizeCrmEmail(user.email)}|default`,
+      label: user.label,
+      ownerEmail: normalizeCrmEmail(user.email),
+      pipelineId: null as string | null,
+      stages: withStagnationStage(defaultCrmPipeline.stages),
+    }));
+    const extra = extraPipelines.map((pipeline) => ({
+      key: `${normalizeCrmEmail(pipeline.ownerEmail)}|${pipeline.id}`,
+      label: `${getCrmUser(pipeline.ownerEmail)?.label || pipeline.ownerEmail} – ${pipeline.name}`,
+      ownerEmail: normalizeCrmEmail(pipeline.ownerEmail),
+      pipelineId: pipeline.id as string | null,
+      stages: withStagnationStage(pipeline.stages.length ? pipeline.stages : defaultCrmPipeline.stages),
+    }));
+    const isNewOwner = (email: string) => (email === normalizeCrmEmail(newOwner) ? 0 : 1);
+    return [...main, ...extra].sort((a, b) => isNewOwner(a.ownerEmail) - isNewOwner(b.ownerEmail));
+  }, [extraPipelines, newOwner]);
+
+  // move = true: właściciel + wybrany lejek; false: sam właściciel, klient zostaje w obecnym lejku.
+  // Pierwsze przypisanie (raport) zostaje bez zmian.
+  async function changeOwner(lead: CrmContact, move: boolean) {
     const headers = await authHeaders();
     if (!headers || busyId || !newOwner) return;
+    const target = move ? pipelineTargets.find((item) => item.key === pipelineKey) : null;
+    if (move && !target) return;
     setBusyId(lead.id);
+    setDialogError("");
     try {
-      // Trafia do głównego lejka tej osoby; etap zostaje, o ile taki tam istnieje.
-      const status = withStagnationStage(defaultCrmPipeline.stages).includes(lead.status) ? lead.status : "Zakwalifikowano";
       const response = await fetch("/api/crm/contacts", {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, pipelineOwner: newOwner, pipelineId: null, status }),
+        body: JSON.stringify({
+          id: lead.id,
+          leadOwner: newOwner,
+          ...(target
+            ? {
+                pipelineOwner: target.ownerEmail,
+                pipelineId: target.pipelineId,
+                // Etap zostaje, o ile taki istnieje w docelowym lejku
+                status: target.stages.includes(lead.status) ? lead.status : target.stages[0] || "Zakwalifikowano",
+              }
+            : {}),
+        }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nie udało się zmienić właściciela.");
+      const { leadOwner, pipelineOwner, pipelineId, status } = result.contact;
       leadsCache = (leadsCache || leads).map((item) =>
-        item.id === lead.id && !item.duplicateLead
-          ? { ...item, pipelineOwner: result.contact.pipelineOwner, pipelineId: result.contact.pipelineId, status: result.contact.status }
-          : item,
+        item.id === lead.id && !item.duplicateLead ? { ...item, leadOwner, pipelineOwner, pipelineId, status } : item,
       );
       setLeads(leadsCache);
+      setOwnerDialog(null);
       setOwnerEditId("");
-      setError("");
       window.dispatchEvent(new Event("crm-leads-changed"));
     } catch (ownerError: any) {
-      setError(ownerError?.message || "Nie udało się zmienić właściciela.");
+      setDialogError(ownerError?.message || "Nie udało się zmienić właściciela.");
     } finally {
       setBusyId("");
     }
@@ -389,17 +458,20 @@ export default function CrmLeadsPage() {
                                 {formatReceived(lead.leadAssignedAt).date}
                                 {lead.leadAssignedBy ? ` · przypisał(a) ${getCrmUser(lead.leadAssignedBy)?.label.split(" ")[0] || lead.leadAssignedBy}` : ""}
                               </small>
-                              {lead.leadAssignedTo && normalizeCrmEmail(lead.pipelineOwner) !== normalizeCrmEmail(lead.leadAssignedTo) ? (
+                              {lead.leadAssignedTo && currentOwnerOf(lead) !== normalizeCrmEmail(lead.leadAssignedTo) ? (
                                 <span className="currentOwner">
-                                  → Obecny właściciel: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}
+                                  → Obecny właściciel: {getCrmUser(currentOwnerOf(lead))?.label || currentOwnerOf(lead)}
                                 </span>
+                              ) : null}
+                              {currentOwnerOf(lead) !== normalizeCrmEmail(lead.pipelineOwner) ? (
+                                <small>Klient w lejku: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}</small>
                               ) : null}
                               {isAdmin && ownerEditId === lead.id ? (
                                 <div className="ownerEdit">
                                   <select aria-label="Nowy właściciel" value={newOwner} onChange={(event) => setNewOwner(event.target.value)}>
                                     <option value="">Wybierz osobę…</option>
                                     {crmUsers
-                                      .filter((user) => normalizeCrmEmail(user.email) !== normalizeCrmEmail(lead.pipelineOwner))
+                                      .filter((user) => normalizeCrmEmail(user.email) !== currentOwnerOf(lead))
                                       .map((user) => (
                                         <option key={user.email} value={user.email}>
                                           {user.label}
@@ -410,9 +482,9 @@ export default function CrmLeadsPage() {
                                     className="assignButton"
                                     disabled={!newOwner || busyId === lead.id}
                                     type="button"
-                                    onClick={() => changeOwner(lead)}
+                                    onClick={() => openOwnerDialog(lead)}
                                   >
-                                    {busyId === lead.id ? "Zmieniam…" : "Zmień"}
+                                    Zmień
                                   </button>
                                   <button className="ownerButton" type="button" onClick={() => setOwnerEditId("")}>
                                     Anuluj
@@ -448,7 +520,155 @@ export default function CrmLeadsPage() {
         </div>
       </section>
 
+      {ownerDialog ? (
+        <div
+          className="ownerDialogBackdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOwnerDialog(null);
+          }}
+        >
+          <section aria-labelledby="ownerDialogTitle" aria-modal="true" className="ownerDialog" role="dialog">
+            <button aria-label="Zamknij" className="ownerDialogClose" type="button" onClick={() => setOwnerDialog(null)}>
+              ×
+            </button>
+            <h2 id="ownerDialogTitle">Co dalej z tym leadem?</h2>
+            <p>
+              <strong>{ownerDialog.name || "Klient"}</strong> – nowy właściciel: <strong>{getCrmUser(newOwner)?.label || newOwner}</strong>
+            </p>
+            <label htmlFor="ownerDialogPipeline">Przenieś do lejka</label>
+            <div className="ownerDialogRow">
+              <select autoFocus id="ownerDialogPipeline" value={pipelineKey} onChange={(event) => setPipelineKey(event.target.value)}>
+                {pipelineTargets.map((target) => (
+                  <option key={target.key} value={target.key}>
+                    {target.label}
+                    {target.key === `${normalizeCrmEmail(ownerDialog.pipelineOwner)}|${ownerDialog.pipelineId || "default"}` ? " (obecny)" : ""}
+                  </option>
+                ))}
+              </select>
+              <button className="assignButton" disabled={busyId === ownerDialog.id} type="button" onClick={() => changeOwner(ownerDialog, true)}>
+                {busyId === ownerDialog.id ? "Zapisuję…" : "Zapisz"}
+              </button>
+            </div>
+            {dialogError ? <p className="ownerDialogError">{dialogError}</p> : null}
+            <div className="ownerDialogKeep">
+              <button className="keepButton" disabled={busyId === ownerDialog.id} type="button" onClick={() => changeOwner(ownerDialog, false)}>
+                Zostaw tak jak jest
+              </button>
+              <small>
+                Zmieni się tylko właściciel, klient zostanie w lejku: {getCrmUser(ownerDialog.pipelineOwner)?.label || ownerDialog.pipelineOwner}.
+                {!isCrmAdmin(newOwner) && !crmViewableOwners(newOwner).includes(normalizeCrmEmail(ownerDialog.pipelineOwner))
+                  ? ` Uwaga: ${getCrmUser(newOwner)?.label || newOwner} nie widzi tego lejka, więc nie zobaczy klienta w swoim CRM.`
+                  : ""}
+              </small>
+            </div>
+          </section>
+        </div>
+      ) : null}
+
       <style jsx>{`
+        .ownerDialogBackdrop {
+          align-items: center;
+          background: rgba(15, 20, 28, 0.55);
+          display: flex;
+          inset: 0;
+          justify-content: center;
+          padding: 16px;
+          position: fixed;
+          z-index: 200;
+        }
+        .ownerDialog {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-e3e6ea));
+          border-radius: 12px;
+          box-shadow: 0 24px 70px rgba(15, 20, 28, 0.35);
+          color: rgb(var(--crm-fg-21232c));
+          font-size: 13.5px;
+          max-width: 460px;
+          padding: 22px;
+          position: relative;
+          width: 100%;
+        }
+        .ownerDialog h2 {
+          font-size: 18px;
+          font-weight: 700;
+          margin: 0 34px 6px 0;
+        }
+        .ownerDialog p {
+          color: rgb(var(--crm-fg-667085));
+          margin: 0 0 16px;
+        }
+        .ownerDialog p strong {
+          color: rgb(var(--crm-fg-21232c));
+        }
+        .ownerDialog label {
+          display: block;
+          font-weight: 700;
+          margin-bottom: 6px;
+        }
+        .ownerDialogRow {
+          display: flex;
+          gap: 8px;
+        }
+        .ownerDialogRow select {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 6px;
+          color: rgb(var(--crm-fg-21232c));
+          flex: 1;
+          font: inherit;
+          height: 38px;
+          min-width: 0;
+          padding: 0 8px;
+        }
+        .ownerDialogRow .assignButton {
+          height: 38px;
+          padding: 0 18px;
+        }
+        .ownerDialog p.ownerDialogError {
+          color: rgb(var(--crm-fg-b42318));
+          margin: 10px 0 0;
+        }
+        .ownerDialogKeep {
+          border-top: 1px solid rgb(var(--crm-bd-eef1f4));
+          display: grid;
+          gap: 8px;
+          margin-top: 18px;
+          padding-top: 16px;
+        }
+        .keepButton {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 6px;
+          color: rgb(var(--crm-fg-3b3e45));
+          cursor: pointer;
+          font: inherit;
+          font-weight: 700;
+          height: 38px;
+        }
+        .keepButton:hover {
+          background: rgb(var(--crm-bg-f7f8fa));
+        }
+        .keepButton:disabled {
+          opacity: 0.6;
+        }
+        .ownerDialogKeep small {
+          color: rgb(var(--crm-fg-667085));
+          font-size: 12px;
+          line-height: 1.45;
+        }
+        .ownerDialogClose {
+          background: none;
+          border: 0;
+          color: rgb(var(--crm-fg-667085));
+          cursor: pointer;
+          font-size: 24px;
+          height: 34px;
+          line-height: 1;
+          position: absolute;
+          right: 12px;
+          top: 12px;
+          width: 34px;
+        }
         .leadsPage {
           background: rgb(var(--crm-bg-ffffff));
           color: rgb(var(--crm-fg-21232c));
