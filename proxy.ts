@@ -8,6 +8,13 @@ import { NextResponse, type NextRequest } from "next/server";
 const BLOCKED_PUBLIC =
   /(YandexBot|YandexImages|YandexRenderResourcesBot|Baiduspider|Reflectionbot|pircrawl|Amzn-SearchBot|Amazonbot|WyszukiwarkaBot|KeenableBot|Bytespider|PetalBot|AhrefsBot|SemrushBot|MJ12bot|DotBot|DataForSeoBot|BLEXBot|GPTBot|CCBot|ClaudeBot|meta-externalagent|SeekportBot|serpstatbot|Barkrowler|ImagesiftBot)/i;
 
+// 28.12.2026: zasada odwrócona – każdy robot, który się przedstawia, dostaje 403, chyba że jest na liście
+// ALLOWED_BOTS (w nocy 27/28.12 PoliasBot, RiverBot i ShapBot zrobiły ~95% odsłon ofert).
+// (?<!cu) – telefony marki CUBOT to zwykli użytkownicy.
+const DECLARED_BOT = /((?<!cu)bot(?![a-z])|crawler|spider|scraper|scrapy)/i;
+const ALLOWED_BOTS =
+  /(Googlebot|AdsBot-Google|Storebot-Google|Mediapartners-Google|Google-|GoogleOther|bingbot|BingPreview|adidxbot|DuckDuckBot|DuckAssistBot|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Perplexity-User|Claude-SearchBot|Claude-User|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|Pinterestbot|redditbot|WhatsApp|CookieYes|UptimeRobot)/i;
+
 // Scrapery udające przeglądarkę – dokładne podpisy z logów (16.12.2026: ~1 100 renderów ofert/h).
 const BLOCKED_EXACT = new Set([
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -36,6 +43,7 @@ export function proxy(request: NextRequest) {
 
   const ua = (request.headers.get("user-agent") || "").trim();
   if (BLOCKED_EXACT.has(ua) || BLOCKED_PUBLIC.test(ua)) return forbidden();
+  if (DECLARED_BOT.test(ua) && !ALLOWED_BOTS.test(ua)) return forbidden();
 
   const path = request.nextUrl.pathname;
   if (
