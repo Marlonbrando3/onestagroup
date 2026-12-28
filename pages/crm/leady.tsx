@@ -43,9 +43,10 @@ function inquiryText(note: string) {
     .join(" · ");
 }
 
-// Właściciel leada: ustawiony ręcznie na tej liście albo – domyślnie – właściciel lejka.
-function currentOwnerOf(lead: CrmContact) {
-  return normalizeCrmEmail(lead.leadOwner || lead.pipelineOwner);
+// Właściciel leada jest niezależny od lejka: ostatnio wybrany („Zmień właściciela”), inaczej osoba
+// z pierwszego przypisania. Przerzucenie klienta do innego lejka nie zmienia właściciela.
+function ownerOf(lead: CrmContact) {
+  return normalizeCrmEmail(lead.leadOwner || lead.leadAssignedTo || lead.pipelineOwner);
 }
 
 export default function CrmLeadsPage() {
@@ -135,7 +136,7 @@ export default function CrmLeadsPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nie udało się przypisać leada.");
-      // Wiersz zostaje na liście jako informacja „dodano do lejka …”.
+      // Wiersz zostaje na liście jako informacja „przypisano właściciela …”.
       leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id && !item.duplicateLead ? { ...item, ...result.contact } : item));
       setLeads(leadsCache);
       window.dispatchEvent(new Event("crm-leads-changed"));
@@ -289,13 +290,13 @@ export default function CrmLeadsPage() {
             </h1>
             {lastAssigned ? (
               <p className="lastAssigned">
-                Ostatni lead przypisano: <strong>{getCrmUser(lastAssigned.leadAssignedTo || lastAssigned.pipelineOwner)?.label || lastAssigned.leadAssignedTo}</strong>
+                Ostatni lead przypisano: <strong>{getCrmUser(ownerOf(lastAssigned))?.label || ownerOf(lastAssigned)}</strong>
                 {" "}({lastAssigned.name}, {formatReceived(lastAssigned.leadAssignedAt).date})
               </p>
             ) : !isLoading ? (
               <p className="lastAssigned">Ostatni lead przypisano: <strong>jeszcze nikomu</strong></p>
             ) : null}
-            <p>Wszystkie nowe zgłoszenia. Wybierz osobę i dodaj leada do jej lejka – na liście zostanie informacja, komu i kiedy go przypisano.</p>
+            <p>Wszystkie nowe zgłoszenia. Wybierz właściciela – lead od razu trafi do jego lejka. Później możesz osobno zmienić właściciela i lejek.</p>
           </div>
           <div className="leadsTools">
           <div className="leadsViews" role="group" aria-label="Widok listy">
@@ -387,13 +388,13 @@ export default function CrmLeadsPage() {
                                 <strong>↻ Ponowne zgłoszenie – kontakt czeka na przypisanie</strong>
                               ) : (
                                 <strong>
-                                  ↻ Automatycznie przypisano: {getCrmUser(lead.leadAssignedTo)?.label || lead.leadAssignedTo || "—"}
+                                  ↻ Automatycznie przypisano: {getCrmUser(ownerOf(lead))?.label || ownerOf(lead) || "—"}
                                 </strong>
                               )}
                               <small>
                                 {lead.duplicateWaiting
                                   ? "Klient jest już na liście do przypisania"
-                                  : `Obecny właściciel klienta · karta: ${lead.duplicateOfName || lead.name}`}
+                                  : `Właściciel klienta · karta: ${lead.duplicateOfName || lead.name}`}
                               </small>
                               {lead.duplicateSeenAt ? (
                                 <small>
@@ -414,7 +415,7 @@ export default function CrmLeadsPage() {
                           ) : lead.leadInbox ? (
                             <div className="assignRow">
                               <select
-                                aria-label="Do czyjego lejka"
+                                aria-label="Właściciel leada"
                                 value={assignTo[lead.id] || userEmail}
                                 onChange={(event) => setAssignTo((current) => ({ ...current, [lead.id]: event.target.value }))}
                               >
@@ -425,7 +426,7 @@ export default function CrmLeadsPage() {
                                 ))}
                               </select>
                               <button className="assignButton" disabled={busyId === lead.id} type="button" onClick={() => assign(lead)}>
-                                {busyId === lead.id ? "Dodaję…" : "Dodaj do lejka"}
+                                {busyId === lead.id ? "Przypisuję…" : "Przypisz właściciela"}
                               </button>
                               {lead.source === TEST_LEAD_SOURCE ? (
                                 <button
@@ -442,7 +443,7 @@ export default function CrmLeadsPage() {
                           ) : (
                             <div className="assignedInfo">
                               <strong>
-                                ✓ Dodano do lejka: {getCrmUser(lead.leadAssignedTo || lead.pipelineOwner)?.label || lead.leadAssignedTo || lead.pipelineOwner}
+                                ✓ Przypisano właściciela: {getCrmUser(ownerOf(lead))?.label || ownerOf(lead)}
                               </strong>
                               {lead.source === TEST_LEAD_SOURCE ? (
                                 <button
@@ -458,20 +459,15 @@ export default function CrmLeadsPage() {
                                 {formatReceived(lead.leadAssignedAt).date}
                                 {lead.leadAssignedBy ? ` · przypisał(a) ${getCrmUser(lead.leadAssignedBy)?.label.split(" ")[0] || lead.leadAssignedBy}` : ""}
                               </small>
-                              {lead.leadAssignedTo && currentOwnerOf(lead) !== normalizeCrmEmail(lead.leadAssignedTo) ? (
-                                <span className="currentOwner">
-                                  → Obecny właściciel: {getCrmUser(currentOwnerOf(lead))?.label || currentOwnerOf(lead)}
-                                </span>
-                              ) : null}
-                              {currentOwnerOf(lead) !== normalizeCrmEmail(lead.pipelineOwner) ? (
-                                <small>Klient w lejku: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}</small>
+                              {ownerOf(lead) !== normalizeCrmEmail(lead.pipelineOwner) ? (
+                                <small>W lejku: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}</small>
                               ) : null}
                               {isAdmin && ownerEditId === lead.id ? (
                                 <div className="ownerEdit">
                                   <select aria-label="Nowy właściciel" value={newOwner} onChange={(event) => setNewOwner(event.target.value)}>
                                     <option value="">Wybierz osobę…</option>
                                     {crmUsers
-                                      .filter((user) => normalizeCrmEmail(user.email) !== currentOwnerOf(lead))
+                                      .filter((user) => normalizeCrmEmail(user.email) !== ownerOf(lead))
                                       .map((user) => (
                                         <option key={user.email} value={user.email}>
                                           {user.label}
@@ -777,11 +773,6 @@ export default function CrmLeadsPage() {
           color: rgb(var(--crm-fg-1f7a48));
           font-weight: 700;
           white-space: nowrap;
-        }
-        .currentOwner {
-          color: rgb(var(--crm-fg-2b4fae));
-          font-size: 12.5px;
-          font-weight: 700;
         }
         .ownerEdit {
           align-items: center;

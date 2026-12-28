@@ -49,7 +49,7 @@ export type CrmContact = {
   leadAssignedAt?: string | null;
   leadAssignedBy?: string | null;
   leadAssignedTo?: string | null;
-  // Właściciel leada zmieniony na liście „Nowe leady”; brak = właściciel lejka
+  // Właściciel leada zmieniony na liście „Nowe leady”; brak = leadAssignedTo (niezależny od lejka)
   leadOwner?: string | null;
   // Wiersz listy „Nowe leady” dla ponownego zgłoszenia (dubla) – automatycznie u obecnego właściciela.
   duplicateLead?: boolean;

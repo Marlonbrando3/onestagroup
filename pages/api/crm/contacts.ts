@@ -181,7 +181,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (inbox) {
-      // Nowe leady: nieprzypisane + już przypisane (raport „dodano do lejka …”), najnowsze na górze.
+      // Nowe leady: nieprzypisane + już przypisane (raport „przypisano właściciela …”), najnowsze na górze.
       query = supabaseServer
         .from(tableName)
         .select("*")
@@ -358,7 +358,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             leadInboxAt: lead.created_at,
             leadAssignedAt: waiting ? null : lead.created_at,
             leadAssignedBy: null,
-            leadAssignedTo: waiting ? null : contact.pipeline_owner || null,
+            leadAssignedTo: waiting ? null : contact.lead_owner || contact.lead_assigned_to || contact.pipeline_owner || null,
             duplicateLead: true,
             duplicateLeadId: lead.id,
             duplicateOfName: contact.name || "",
@@ -586,7 +586,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "Nieznany lejek docelowy." });
       }
       const { data: before } = owner !== "all"
-        ? await supabaseServer.from(tableName).select("*").eq("id", id).maybeSingle()
+        ? await supabaseServer.from(tableName).select("pipeline_owner").eq("id", id).maybeSingle()
         : { data: null };
       const previousOwner = normalizeCrmEmail(before?.pipeline_owner);
       if (before && previousOwner !== normalizeCrmEmail(owner) && !canTransferCrmContact(crmUser.email, previousOwner, owner)) {
@@ -604,8 +604,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           payload.transferred_at = hasHistory ? new Date().toISOString() : null;
           payload.transferred_from = hasHistory ? previousOwner : null;
           transferredTo = normalizeCrmEmail(owner);
-          // Zwykłe przerzucenie do innej osoby: właścicielem jest znów właściciel lejka
-          if (typeof req.body?.leadOwner === "undefined" && before.lead_owner) payload.lead_owner = null;
         }
       }
     }

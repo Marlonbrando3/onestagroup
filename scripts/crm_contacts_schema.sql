@@ -120,6 +120,6 @@ alter table public.crm_contacts add column if not exists lead_assigned_by text;
 create index if not exists crm_contacts_lead_inbox_at_idx on public.crm_contacts (lead_inbox_at desc) where lead_inbox_at is not null;
 -- Pierwsze przypisanie leada z listy „Nowe leady” – stałe, nie zmienia się przy przenoszeniu między lejkami.
 alter table public.crm_contacts add column if not exists lead_assigned_to text;
--- Właściciel leada zmieniony ręcznie na liście „Nowe leady” (28.12.2026); NULL = właściciel lejka.
+-- Właściciel leada zmieniony ręcznie na liście „Nowe leady” (28.12.2026); NULL = lead_assigned_to; niezależny od lejka.
 alter table public.crm_contacts add column if not exists lead_owner text;
 create index if not exists crm_contacts_lead_assigned_at_idx on public.crm_contacts (lead_assigned_at desc) where lead_assigned_at is not null;
