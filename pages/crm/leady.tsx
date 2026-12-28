@@ -1,6 +1,6 @@
 import CrmLayout from "@/components/crm/CrmLayout";
 import { crmUsers, getCrmUser, isCrmAdmin, normalizeCrmEmail } from "@/components/crm/users";
-import type { CrmContact } from "@/components/crm/types";
+import { defaultCrmPipeline, withStagnationStage, type CrmContact } from "@/components/crm/types";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -52,6 +52,9 @@ export default function CrmLeadsPage() {
   const [assignTo, setAssignTo] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState("");
   const [expandedId, setExpandedId] = useState("");
+  // „Zmień właściciela” przy przypisanym leadzie: otwarty wiersz i wybrana osoba
+  const [ownerEditId, setOwnerEditId] = useState("");
+  const [newOwner, setNewOwner] = useState("");
   const [view, setView] = useState<"pending" | "all">("all");
 
   const authHeaders = useCallback(async () => {
@@ -119,6 +122,37 @@ export default function CrmLeadsPage() {
       window.dispatchEvent(new Event("crm-leads-changed"));
     } catch (assignError: any) {
       setError(assignError?.message || "Nie udało się przypisać leada.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  // Przypisany lead → lejek innej osoby. Pierwsze przypisanie (raport) zostaje bez zmian; nowy właściciel dostaje push.
+  async function changeOwner(lead: CrmContact) {
+    const headers = await authHeaders();
+    if (!headers || busyId || !newOwner) return;
+    setBusyId(lead.id);
+    try {
+      // Trafia do głównego lejka tej osoby; etap zostaje, o ile taki tam istnieje.
+      const status = withStagnationStage(defaultCrmPipeline.stages).includes(lead.status) ? lead.status : "Zakwalifikowano";
+      const response = await fetch("/api/crm/contacts", {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, pipelineOwner: newOwner, pipelineId: null, status }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nie udało się zmienić właściciela.");
+      leadsCache = (leadsCache || leads).map((item) =>
+        item.id === lead.id && !item.duplicateLead
+          ? { ...item, pipelineOwner: result.contact.pipelineOwner, pipelineId: result.contact.pipelineId, status: result.contact.status }
+          : item,
+      );
+      setLeads(leadsCache);
+      setOwnerEditId("");
+      setError("");
+      window.dispatchEvent(new Event("crm-leads-changed"));
+    } catch (ownerError: any) {
+      setError(ownerError?.message || "Nie udało się zmienić właściciela.");
     } finally {
       setBusyId("");
     }
@@ -355,6 +389,47 @@ export default function CrmLeadsPage() {
                                 {formatReceived(lead.leadAssignedAt).date}
                                 {lead.leadAssignedBy ? ` · przypisał(a) ${getCrmUser(lead.leadAssignedBy)?.label.split(" ")[0] || lead.leadAssignedBy}` : ""}
                               </small>
+                              {lead.leadAssignedTo && normalizeCrmEmail(lead.pipelineOwner) !== normalizeCrmEmail(lead.leadAssignedTo) ? (
+                                <span className="currentOwner">
+                                  → Obecny właściciel: {getCrmUser(lead.pipelineOwner)?.label || lead.pipelineOwner}
+                                </span>
+                              ) : null}
+                              {isAdmin && ownerEditId === lead.id ? (
+                                <div className="ownerEdit">
+                                  <select aria-label="Nowy właściciel" value={newOwner} onChange={(event) => setNewOwner(event.target.value)}>
+                                    <option value="">Wybierz osobę…</option>
+                                    {crmUsers
+                                      .filter((user) => normalizeCrmEmail(user.email) !== normalizeCrmEmail(lead.pipelineOwner))
+                                      .map((user) => (
+                                        <option key={user.email} value={user.email}>
+                                          {user.label}
+                                        </option>
+                                      ))}
+                                  </select>
+                                  <button
+                                    className="assignButton"
+                                    disabled={!newOwner || busyId === lead.id}
+                                    type="button"
+                                    onClick={() => changeOwner(lead)}
+                                  >
+                                    {busyId === lead.id ? "Zmieniam…" : "Zmień"}
+                                  </button>
+                                  <button className="ownerButton" type="button" onClick={() => setOwnerEditId("")}>
+                                    Anuluj
+                                  </button>
+                                </div>
+                              ) : isAdmin ? (
+                                <button
+                                  className="ownerButton"
+                                  type="button"
+                                  onClick={() => {
+                                    setNewOwner("");
+                                    setOwnerEditId(lead.id);
+                                  }}
+                                >
+                                  Zmień właściciela
+                                </button>
+                              ) : null}
                             </div>
                           )}
                         </td>
@@ -482,6 +557,42 @@ export default function CrmLeadsPage() {
           color: rgb(var(--crm-fg-1f7a48));
           font-weight: 700;
           white-space: nowrap;
+        }
+        .currentOwner {
+          color: rgb(var(--crm-fg-2b4fae));
+          font-size: 12.5px;
+          font-weight: 700;
+        }
+        .ownerEdit {
+          align-items: center;
+          display: flex;
+          gap: 6px;
+          margin-top: 3px;
+        }
+        .ownerEdit select {
+          margin-right: 0;
+        }
+        .ownerButton {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 6px;
+          color: rgb(var(--crm-fg-3b3e45));
+          cursor: pointer;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          height: 28px;
+          justify-self: start;
+          margin-top: 3px;
+          padding: 0 10px;
+        }
+        .ownerEdit .ownerButton {
+          height: 32px;
+          margin-top: 0;
+        }
+        .ownerButton:hover {
+          border-color: rgb(var(--crm-bd-3c61c4));
+          color: rgb(var(--crm-fg-2b4fae));
         }
         .assignedInfo small {
           color: rgb(var(--crm-fg-8a8f96));
