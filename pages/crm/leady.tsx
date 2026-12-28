@@ -3,6 +3,8 @@ import { crmUsers, crmViewableOwners, getCrmUser, isCrmAdmin, normalizeCrmEmail 
 import { defaultCrmPipeline, withStagnationStage, type CrmContact, type CrmPipeline } from "@/components/crm/types";
 import { supabase } from "@/lib/supabaseClient";
 import Link from "next/link";
+import { useRouter } from "next/router";
+import { setFunnelFocus } from "@/components/crm/funnelFocus";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { startVisiblePolling } from "@/lib/visiblePolling";
 import { formatPhoneDisplay } from "@/lib/phoneFormat";
@@ -47,6 +49,92 @@ function inquiryText(note: string) {
 // z pierwszego przypisania. Przerzucenie klienta do innego lejka nie zmienia właściciela.
 function ownerOf(lead: CrmContact) {
   return normalizeCrmEmail(lead.leadOwner || lead.leadAssignedTo || lead.pipelineOwner);
+}
+
+// „Wyświetl w lejku”: aktywne dopiero po przypisaniu leada do właściciela.
+function ShowInFunnel({ lead, disabled = false }: { lead: CrmContact; disabled?: boolean }) {
+  const router = useRouter();
+  const label = "Wyświetl w lejku";
+  return (
+    <span className="showInFunnel">
+      <button
+        aria-disabled={disabled}
+        className={disabled ? "disabled" : ""}
+        type="button"
+        onClick={() => {
+          if (disabled) return;
+          setFunnelFocus({ contactId: lead.id, owner: lead.pipelineOwner || "", pipelineId: lead.pipelineId || null, status: lead.status });
+          router.push("/crm/lejek");
+        }}
+      >
+        {label}
+      </button>
+      {disabled ? <span className="hint" role="tooltip">Najpierw przypisz lead do właściciela</span> : null}
+      <style jsx>{`
+        .showInFunnel {
+          display: inline-block;
+          justify-self: start;
+          margin-top: 3px;
+          position: relative;
+        }
+        button {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 6px;
+          color: rgb(var(--crm-fg-2b4fae));
+          cursor: pointer;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          height: 28px;
+          padding: 0 10px;
+          white-space: nowrap;
+        }
+        button:hover {
+          border-color: rgb(var(--crm-bd-3c61c4));
+        }
+        button.disabled {
+          border-color: rgb(var(--crm-bd-d5d9de));
+          color: rgb(var(--crm-fg-667085));
+          cursor: not-allowed;
+          opacity: 0.5;
+        }
+        .hint {
+          background: #21232c;
+          border: 1px solid #4b5563;
+          border-radius: 6px;
+          bottom: calc(100% + 6px);
+          color: #ffffff;
+          font-size: 11.5px;
+          font-weight: 600;
+          left: 0;
+          opacity: 0;
+          padding: 5px 9px;
+          pointer-events: none;
+          position: absolute;
+          transition: opacity 0.12s;
+          visibility: hidden;
+          white-space: nowrap;
+          z-index: 5;
+        }
+        .showInFunnel:hover .hint,
+        .showInFunnel:focus-within .hint {
+          opacity: 1;
+          visibility: visible;
+        }
+        @media (max-width: 700px) {
+          button {
+            height: 34px;
+            padding: 0 8px;
+          }
+          .hint {
+            bottom: auto;
+            top: calc(100% + 4px);
+          }
+        }
+      `}</style>
+    </span>
+  );
 }
 
 // Kolor na tej liście: leady Karoliny różowe, pozostałych osób zielone.
@@ -419,8 +507,10 @@ export default function CrmLeadsPage() {
                                   {busyId === lead.duplicateLeadId ? "Zapisuję…" : "Odnotowano ✓"}
                                 </button>
                               )}
+                              <ShowInFunnel disabled={lead.duplicateWaiting} lead={lead} />
                             </div>
                           ) : lead.leadInbox ? (
+                            <div className="assignedInfo">
                             <div className="assignRow">
                               <select
                                 aria-label="Właściciel leada"
@@ -447,6 +537,8 @@ export default function CrmLeadsPage() {
                                   Usuń
                                 </button>
                               ) : null}
+                            </div>
+                            <ShowInFunnel disabled lead={lead} />
                             </div>
                           ) : (
                             <div className="assignedInfo">
@@ -494,18 +586,23 @@ export default function CrmLeadsPage() {
                                     Anuluj
                                   </button>
                                 </div>
-                              ) : isAdmin ? (
-                                <button
-                                  className="ownerButton"
-                                  type="button"
-                                  onClick={() => {
-                                    setNewOwner("");
-                                    setOwnerEditId(lead.id);
-                                  }}
-                                >
-                                  Zmień właściciela
-                                </button>
-                              ) : null}
+                              ) : (
+                                <div className="ownerActions">
+                                  {isAdmin ? (
+                                    <button
+                                      className="ownerButton"
+                                      type="button"
+                                      onClick={() => {
+                                        setNewOwner("");
+                                        setOwnerEditId(lead.id);
+                                      }}
+                                    >
+                                      Zmień właściciela
+                                    </button>
+                                  ) : null}
+                                  <ShowInFunnel lead={lead} />
+                                </div>
+                              )}
                             </div>
                           )}
                         </td>
@@ -794,6 +891,11 @@ export default function CrmLeadsPage() {
           display: flex;
           gap: 6px;
           margin-top: 3px;
+        }
+        .ownerActions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0 6px;
         }
         .ownerEdit select {
           margin-right: 0;
@@ -1199,8 +1301,9 @@ export default function CrmLeadsPage() {
           .assignRow .deleteTestButton {
             height: 36px;
           }
-          .assignedInfo > .ownerButton {
+          .ownerActions .ownerButton {
             height: 34px;
+            padding: 0 8px;
           }
           .ownerDialogRow select {
             font-size: 16px;

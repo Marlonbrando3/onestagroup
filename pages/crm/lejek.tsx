@@ -33,6 +33,7 @@ import CrmPushToggle from "@/components/crm/CrmPushToggle";
 import CrmAccountMenu from "@/components/crm/CrmAccountMenu";
 import CrmHiddenBelow from "@/components/crm/CrmHiddenBelow";
 import { useRouter } from "next/router";
+import { clearFunnelFocus, readFunnelFocus } from "@/components/crm/funnelFocus";
 import { CrmFlagChips, CrmRegisteredBadge, useCrmFlags } from "@/components/crm/CrmFlags";
 import {
   DragEvent,
@@ -320,6 +321,40 @@ export default function CRMPipelinePage() {
   const [dailyTasksChecked, setDailyTasksChecked] = useState(false);
   // Etapy „Zakup w perspektywie” i „Stagnacja / weryfikacja” domyślnie ukryte; przycisk obok filtra go pokazuje (pamiętane w tej przeglądarce)
   const [showStagnation, setShowStagnation] = useState(false);
+  // Klient otwarty przez „Wyświetl w lejku”: czekamy, aż jego karta się wczyta, przewijamy do niej i podświetlamy
+  const [focusContactId, setFocusContactId] = useState("");
+  useEffect(() => {
+    if (!focusContactId) return;
+    let tries = 0;
+    let clearTimer = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const card = document.querySelector(`[data-contact-id="${CSS.escape(focusContactId)}"]`);
+      if (!card && tries < 100) return;
+      window.clearInterval(timer);
+      clearFunnelFocus();
+      // Przewijamy tylko tablicę i kolumnę (scrollIntoView na telefonie przesuwał w bok całą stronę)
+      if (card) {
+        const center = (scroller: Element | null, axis: "x" | "y") => {
+          if (!scroller) return;
+          const cardBox = card.getBoundingClientRect();
+          const box = scroller.getBoundingClientRect();
+          scroller.scrollBy(
+            axis === "x"
+              ? { left: cardBox.left + cardBox.width / 2 - box.left - box.width / 2, behavior: "smooth" }
+              : { top: cardBox.top + cardBox.height / 2 - box.top - box.height / 2, behavior: "smooth" },
+          );
+        };
+        center(card.closest(".crmPipelineBoard"), "x");
+        center(card.closest(".crmPipelineCards"), "y");
+      }
+      clearTimer = window.setTimeout(() => setFocusContactId(""), 5000);
+    }, 200);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(clearTimer);
+    };
+  }, [focusContactId]);
   useEffect(() => {
     try {
       setShowStagnation(window.localStorage.getItem("crmShowStagnation") === "1");
@@ -638,9 +673,15 @@ export default function CRMPipelinePage() {
       if (ignore) return;
 
       const email = normalizeCrmEmail(data.session?.user?.email);
+      // „Wyświetl w lejku” z listy leadów: otwieramy wskazany lejek i podświetlamy klienta
+      const focus = email ? readFunnelFocus() : null;
       setCurrentUserEmail(email);
-      setSelectedOwner(email);
-      setSelectedPipelineId(defaultCrmPipeline.id);
+      setSelectedOwner(focus ? normalizeCrmEmail(focus.owner) : email);
+      setSelectedPipelineId(focus?.pipelineId || defaultCrmPipeline.id);
+      if (focus) {
+        if (CRM_HIDDEN_STAGES.includes(focus.status as CrmStatus)) setShowStagnation(true);
+        setFocusContactId(focus.contactId);
+      }
     }
 
     loadCurrentUser();
@@ -1779,7 +1820,8 @@ export default function CRMPipelinePage() {
                             isActivityOpen ? "activityOpen" : ""
                           } ${contact.highPotential ? "highPotential" : ""} ${
                             dueSoonContactIds.has(contact.id) && draggedId !== contact.id ? "dueSoon" : ""
-                          }`}
+                          } ${focusContactId === contact.id ? "leadFocus" : ""}`}
+                          data-contact-id={contact.id}
                           title={
                             dueSoonContactIds.has(contact.id)
                               ? "Zadanie za mniej niż 20 minut"
@@ -3907,6 +3949,10 @@ export default function CRMPipelinePage() {
           transform: scale(0.98);
         }
 
+        .crmPipelineCard.leadFocus {
+          outline: 3px solid rgb(var(--crm-bd-3c61c4));
+          outline-offset: 2px;
+        }
         .crmCardNameRow {
           align-items: flex-start;
           display: flex;
