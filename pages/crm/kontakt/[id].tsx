@@ -403,6 +403,9 @@ export default function CRMContactCardPage() {
   });
 
   const [isEditingContact, setIsEditingContact] = useState(false);
+  // Telefon: „Dane klienta” i „Podsumowanie informacji o kliencie” są zwinięte, „Edytuj” dopiero po rozwinięciu
+  const [isDataOpen, setIsDataOpen] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isSavingContact, setIsSavingContact] = useState(false);
   const [contactFormError, setContactFormError] = useState("");
   const [contactForm, setContactForm] = useState({
@@ -974,13 +977,18 @@ export default function CRMContactCardPage() {
           {contact ? (
             <div className="crmContactGrid">
               <aside className="crmSidebar">
-                <section className="crmSideSection">
+                <section className={`crmSideSection crmFoldable ${isDataOpen || isEditingContact ? "open" : ""}`}>
                   <div className="crmSideHeader">
-                    <h2>Podsumowanie</h2>
+                    <h2>Dane klienta</h2>
                     {!isEditingContact ? (
-                      <button className="crmLinkButton" type="button" onClick={() => setIsEditingContact(true)}>
-                        Edytuj
-                      </button>
+                      <>
+                        <button className="crmLinkButton crmFoldEditTop" type="button" onClick={() => setIsEditingContact(true)}>
+                          Edytuj
+                        </button>
+                        <button aria-expanded={isDataOpen} className="crmLinkButton crmFoldToggle" type="button" onClick={() => setIsDataOpen((open) => !open)}>
+                          {isDataOpen ? "Zwiń ▴" : "Rozwiń ▾"}
+                        </button>
+                      </>
                     ) : null}
                   </div>
 
@@ -1025,7 +1033,7 @@ export default function CRMContactCardPage() {
                         <dt>Imię i nazwisko</dt>
                         <dd>{contact.name || "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Budżet max</dt>
                         <dd>{contact.maxBudget ? crmCurrency.format(contact.maxBudget) : "—"}</dd>
                       </div>
@@ -1033,47 +1041,57 @@ export default function CRMContactCardPage() {
                         <dt>Telefon</dt>
                         <dd>{contact.phone ? <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`}>{formatPhoneDisplay(contact.phone)}</a> : "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Email</dt>
                         <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Kraj</dt>
                         <dd>{contact.country || "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Wybrzeże</dt>
                         <dd>{contact.coast || "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Sypialnie / łazienki</dt>
                         <dd>
                           {contact.bedrooms || "—"} / {contact.bathrooms || "—"}
                         </dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Termin zakupu</dt>
                         <dd>{contact.purchaseTimeline || "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Źródło</dt>
                         <dd>{contact.source || "—"}</dd>
                       </div>
-                      <div>
+                      <div className="crmFoldExtra">
                         <dt>Dodano</dt>
                         <dd>{contact.createdAt ? formatDate(contact.createdAt) : "—"}</dd>
                       </div>
                     </dl>
                   )}
+                  {!isEditingContact ? (
+                    <button className="crmFoldEditBottom" type="button" onClick={() => setIsEditingContact(true)}>
+                      Edytuj
+                    </button>
+                  ) : null}
                 </section>
 
-                <section className="crmSideSection">
+                <section className={`crmSideSection crmFoldable ${isSummaryOpen || isEditingSummary ? "open" : ""}`}>
                   <div className="crmSideHeader">
                     <h2>Podsumowanie informacji o kliencie</h2>
                     {!isEditingSummary ? (
-                      <button className="crmLinkButton" type="button" onClick={() => setIsEditingSummary(true)}>
-                        {summaryText ? "Edytuj" : "Dodaj"}
-                      </button>
+                      <>
+                        <button className="crmLinkButton crmFoldEditTop" type="button" onClick={() => setIsEditingSummary(true)}>
+                          {summaryText ? "Edytuj" : "Dodaj"}
+                        </button>
+                        <button aria-expanded={isSummaryOpen} className="crmLinkButton crmFoldToggle" type="button" onClick={() => setIsSummaryOpen((open) => !open)}>
+                          {isSummaryOpen ? "Zwiń ▴" : "Rozwiń ▾"}
+                        </button>
+                      </>
                     ) : null}
                   </div>
                   {isEditingSummary ? (
@@ -1103,10 +1121,15 @@ export default function CRMContactCardPage() {
                       </div>
                     </div>
                   ) : summaryText ? (
-                    <p className="crmSummaryText">{summaryText}</p>
+                    <p className="crmSummaryText crmFoldExtra">{summaryText}</p>
                   ) : (
-                    <p className="crmMuted">Brak podsumowania. Dodaj najważniejsze informacje o kliencie.</p>
+                    <p className="crmMuted crmFoldExtra">Brak podsumowania. Dodaj najważniejsze informacje o kliencie.</p>
                   )}
+                  {!isEditingSummary ? (
+                    <button className="crmFoldEditBottom" type="button" onClick={() => setIsEditingSummary(true)}>
+                      {summaryText ? "Edytuj" : "Dodaj"}
+                    </button>
+                  ) : null}
                 </section>
 
                 <section className="crmSideSection">
@@ -3270,6 +3293,35 @@ export default function CRMContactCardPage() {
           }
           .crmTaskScheduleRow {
             grid-template-columns: 1fr;
+          }
+        }
+        .crmFoldToggle,
+        .crmFoldEditBottom {
+          display: none;
+        }
+        @media (max-width: 700px) {
+          .crmFoldEditTop,
+          .crmFoldable:not(.open) .crmFoldExtra {
+            display: none;
+          }
+          .crmFoldToggle {
+            display: block;
+            flex: 0 0 auto;
+            font-weight: 700;
+            min-height: 36px;
+          }
+          .crmFoldable.open .crmFoldEditBottom {
+            background: rgb(var(--crm-bg-ffffff));
+            border: 1px solid rgb(var(--crm-bd-d5d9de));
+            border-radius: 6px;
+            color: rgb(var(--crm-fg-3c61c4));
+            cursor: pointer;
+            display: block;
+            font: inherit;
+            font-weight: 700;
+            height: 40px;
+            margin-top: 4px;
+            width: 100%;
           }
         }
       `}</style>
