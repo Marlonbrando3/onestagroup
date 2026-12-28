@@ -406,6 +406,8 @@ export default function CRMContactCardPage() {
   // Telefon: „Dane klienta” i „Podsumowanie informacji o kliencie” są zwinięte, „Edytuj” dopiero po rozwinięciu
   const [isDataOpen, setIsDataOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [isConsentsOpen, setIsConsentsOpen] = useState(false);
+  const [isSharesOpen, setIsSharesOpen] = useState(false);
   const [isSavingContact, setIsSavingContact] = useState(false);
   const [contactFormError, setContactFormError] = useState("");
   const [contactForm, setContactForm] = useState({
@@ -1175,17 +1177,27 @@ export default function CRMContactCardPage() {
                     </p>
                   )}
                 </section>
-                <section className="crmSideSection">
+                <section className={`crmSideSection crmFoldable ${isConsentsOpen ? "open" : ""}`}>
                   <div className="crmSideHeader">
                     <h2>Zgody</h2>
+                    <button aria-expanded={isConsentsOpen} className="crmLinkButton crmFoldToggle" type="button" onClick={() => setIsConsentsOpen((open) => !open)}>
+                      {isConsentsOpen ? "Zwiń ▴" : "Rozwiń ▾"}
+                    </button>
                   </div>
-                  <CrmConsentPanel contactId={contactId} />
+                  <div className="crmFoldExtra">
+                    <CrmConsentPanel contactId={contactId} />
+                  </div>
                 </section>
-                <section className="crmSideSection">
+                <section className={`crmSideSection crmFoldable ${isSharesOpen ? "open" : ""}`}>
                   <div className="crmSideHeader">
                     <h2>Przekazania danych</h2>
+                    <button aria-expanded={isSharesOpen} className="crmLinkButton crmFoldToggle" type="button" onClick={() => setIsSharesOpen((open) => !open)}>
+                      {isSharesOpen ? "Zwiń ▴" : "Rozwiń ▾"}
+                    </button>
                   </div>
-                  <CrmDataSharesPanel contactId={contactId} />
+                  <div className="crmFoldExtra">
+                    <CrmDataSharesPanel contactId={contactId} />
+                  </div>
                 </section>
               </aside>
 
