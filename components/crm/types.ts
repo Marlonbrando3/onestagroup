@@ -51,6 +51,8 @@ export type CrmContact = {
   leadAssignedTo?: string | null;
   // Właściciel leada zmieniony na liście „Nowe leady”; brak = leadAssignedTo (niezależny od lejka)
   leadOwner?: string | null;
+  // Oznaczony ręcznie jako dubel (przycisk „Dubel” na liście „Nowe leady”)
+  leadMarkedDuplicate?: boolean;
   // Wiersz listy „Nowe leady” dla ponownego zgłoszenia (dubla) – automatycznie u obecnego właściciela.
   duplicateLead?: boolean;
   duplicateLeadId?: string;

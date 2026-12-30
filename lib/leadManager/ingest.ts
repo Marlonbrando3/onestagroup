@@ -186,11 +186,13 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
   if (inInbox || existing) {
     const { data: lastAssigned } = await supabaseServer
       .from("crm_contacts")
-      .select("lead_owner,lead_assigned_to,pipeline_owner,lead_assigned_at")
+      .select("lead_owner,lead_assigned_to,pipeline_owner,lead_assigned_at,lead_marked_duplicate")
       .not("lead_assigned_at", "is", null)
       .order("lead_assigned_at", { ascending: false })
       .limit(1);
     let lastEmail = lastAssigned?.[0]?.lead_owner || lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
+    // Ostatni lead okazał się dublem → dopisek „(dubel!)”, żeby było widać, że nie liczy się do kolejki.
+    let lastIsDuplicate = Boolean(lastAssigned?.[0]?.lead_marked_duplicate);
     // Ponowne zgłoszenie (dubel) też liczy się jako przypisany lead – automatycznie u obecnego właściciela.
     const { data: lastDuplicate } = await supabaseServer
       .from("lm_leads")
@@ -211,10 +213,11 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
         .maybeSingle();
       if (dupContact && !dupContact.lead_inbox && dupContact.pipeline_owner) {
         lastEmail = dupContact.lead_owner || dupContact.lead_assigned_to || dupContact.pipeline_owner;
+        lastIsDuplicate = true;
       }
     }
     const lastLabel = lastEmail ? crmUsers.find((user) => user.email === lastEmail)?.label || lastEmail : "";
-    lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}` : "Ostatni lead przypisano: jeszcze nikomu";
+    lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}${lastIsDuplicate ? " (dubel!)" : ""}` : "Ostatni lead przypisano: jeszcze nikomu";
   }
   await Promise.all(
     pushRecipients.map((email) =>

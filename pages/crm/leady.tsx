@@ -137,6 +137,54 @@ function ShowInFunnel({ lead, disabled = false }: { lead: CrmContact; disabled?:
   );
 }
 
+function isDuplicate(lead: CrmContact) {
+  return Boolean(lead.duplicateLead || lead.leadMarkedDuplicate);
+}
+
+// „Dubel”: ręczne oznaczenie leada (i cofnięcie). Powiadomienie o kolejnym leadzie dopisze wtedy „(dubel!)”.
+function DuplicateButton({ lead, busy, onToggle }: { lead: CrmContact; busy: boolean; onToggle: (lead: CrmContact) => void }) {
+  const marked = Boolean(lead.leadMarkedDuplicate);
+  return (
+    <button
+      className={marked ? "marked" : ""}
+      disabled={busy}
+      title={marked ? "Cofnij oznaczenie jako dubel" : "Oznacz ten lead jako dubel"}
+      type="button"
+      onClick={() => onToggle(lead)}
+    >
+      {marked ? "Cofnij dubel" : "Dubel"}
+      <style jsx>{`
+        button {
+          background: rgb(var(--crm-bg-ffffff));
+          border: 1px solid rgb(var(--crm-bd-d5d9de));
+          border-radius: 6px;
+          color: rgb(var(--crm-fg-8a5a00));
+          cursor: pointer;
+          font: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          height: 28px;
+          justify-self: start;
+          margin-top: 3px;
+          padding: 0 10px;
+          white-space: nowrap;
+        }
+        button:hover {
+          border-color: rgb(var(--crm-bd-e0a800));
+        }
+        button:disabled {
+          opacity: 0.6;
+        }
+        @media (max-width: 700px) {
+          button {
+            height: 34px;
+          }
+        }
+      `}</style>
+    </button>
+  );
+}
+
 // Kolor na tej liście: leady Karoliny różowe, pozostałych osób zielone.
 function isKarolina(lead: CrmContact) {
   return Boolean(getCrmUser(ownerOf(lead))?.label.startsWith("Karolina"));
@@ -321,6 +369,30 @@ export default function CrmLeadsPage() {
     }
   }
 
+  // Ręczne oznaczenie leada jako dubel (i cofnięcie).
+  async function toggleDuplicate(lead: CrmContact) {
+    const headers = await authHeaders();
+    if (!headers || busyId) return;
+    setBusyId(lead.id);
+    setError("");
+    try {
+      const response = await fetch("/api/crm/contacts", {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, leadMarkedDuplicate: !lead.leadMarkedDuplicate }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nie udało się oznaczyć dubla.");
+      const { leadMarkedDuplicate } = result.contact;
+      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id ? { ...item, leadMarkedDuplicate } : item));
+      setLeads(leadsCache);
+    } catch (duplicateError: any) {
+      setError(duplicateError?.message || "Nie udało się oznaczyć dubla.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   // Dubel trafia automatycznie do obecnego właściciela – tu tylko potwierdzamy, że go odnotowano (gasi licznik).
   async function acknowledgeDuplicate(lead: CrmContact) {
     const headers = await authHeaders();
@@ -383,7 +455,7 @@ export default function CrmLeadsPage() {
             </h1>
             {lastAssigned ? (
               <p className="lastAssigned">
-                Ostatni lead przypisano: <strong>{getCrmUser(ownerOf(lastAssigned))?.label || ownerOf(lastAssigned)}</strong>
+                Ostatni lead przypisano: <strong>{getCrmUser(ownerOf(lastAssigned))?.label || ownerOf(lastAssigned)}{isDuplicate(lastAssigned) ? " (dubel!)" : ""}</strong>
                 {" "}({lastAssigned.name}, {formatReceived(lastAssigned.leadAssignedAt).date})
               </p>
             ) : !isLoading ? (
@@ -443,11 +515,11 @@ export default function CrmLeadsPage() {
                     const expanded = expandedId === rowKey;
                     return (
                       <tr
-                        className={`${lead.duplicateLead ? "assigned duplicate" : lead.leadInbox ? "pending" : "assigned"} ${expanded ? "open" : ""}`}
+                        className={`${lead.duplicateLead ? "assigned duplicate" : lead.leadInbox ? "pending" : "assigned"} ${lead.leadMarkedDuplicate ? "duplicate" : ""} ${expanded ? "open" : ""}`}
                         key={rowKey}
                       >
                         <td className="dateCell">
-                          {lead.duplicateLead ? <span className="dupBadge">🔁 Dubel</span> : null}
+                          {isDuplicate(lead) ? <span className="dupBadge">🔁 Dubel</span> : null}
                           <strong>{received.date}</strong>
                           <small>{received.ago}</small>
                         </td>
@@ -538,7 +610,10 @@ export default function CrmLeadsPage() {
                                 </button>
                               ) : null}
                             </div>
-                            <ShowInFunnel disabled lead={lead} />
+                            <div className="ownerActions">
+                              <ShowInFunnel disabled lead={lead} />
+                              {isAdmin ? <DuplicateButton busy={busyId === lead.id} lead={lead} onToggle={toggleDuplicate} /> : null}
+                            </div>
                             </div>
                           ) : (
                             <div className="assignedInfo">
@@ -601,6 +676,7 @@ export default function CrmLeadsPage() {
                                     </button>
                                   ) : null}
                                   <ShowInFunnel lead={lead} />
+                                  {isAdmin ? <DuplicateButton busy={busyId === lead.id} lead={lead} onToggle={toggleDuplicate} /> : null}
                                 </div>
                               )}
                             </div>
@@ -944,9 +1020,9 @@ export default function CrmLeadsPage() {
         }
         .dupBadge {
           align-self: flex-start;
-          background: rgb(var(--crm-bg-f7c948));
+          background: #f7c948;
           border-radius: 999px;
-          color: rgb(var(--crm-fg-5c4200));
+          color: #5c4200;
           display: inline-block;
           font-size: 10.5px;
           font-weight: 800;

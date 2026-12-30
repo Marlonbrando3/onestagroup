@@ -122,4 +122,6 @@ create index if not exists crm_contacts_lead_inbox_at_idx on public.crm_contacts
 alter table public.crm_contacts add column if not exists lead_assigned_to text;
 -- Właściciel leada zmieniony ręcznie na liście „Nowe leady” (28.12.2026); NULL = lead_assigned_to; niezależny od lejka.
 alter table public.crm_contacts add column if not exists lead_owner text;
+-- Lead oznaczony ręcznie jako dubel na liście „Nowe leady” (30.12.2026).
+alter table public.crm_contacts add column if not exists lead_marked_duplicate boolean not null default false;
 create index if not exists crm_contacts_lead_assigned_at_idx on public.crm_contacts (lead_assigned_at desc) where lead_assigned_at is not null;

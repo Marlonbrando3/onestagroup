@@ -108,6 +108,7 @@ function mapContact(row: any) {
     leadAssignedBy: row.lead_assigned_by || null,
     leadAssignedTo: row.lead_assigned_to || null,
     leadOwner: row.lead_owner || null,
+    leadMarkedDuplicate: Boolean(row.lead_marked_duplicate),
   };
 }
 
@@ -459,7 +460,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Same flagi / „wysoki potencjał” nie są kontaktem z klientem – nie przesuwamy daty ostatniego kontaktu.
-    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal", "leadOwner"]);
+    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal", "leadOwner", "leadMarkedDuplicate"]);
     const isFlagOnly = Object.keys(req.body || {}).every((key) => flagOnlyKeys.has(key));
     const payload: Record<string, string | number | boolean | string[] | null> = isFlagOnly
       ? {}
@@ -495,6 +496,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const leadOwner = normalizeCrmEmail(req.body.leadOwner);
       if (!getCrmUser(leadOwner)) return res.status(400).json({ error: "Nieznany właściciel." });
       payload.lead_owner = leadOwner;
+    }
+
+    // Przycisk „Dubel” z listy Nowe leady (oznaczenie i cofnięcie).
+    if (typeof req.body?.leadMarkedDuplicate !== "undefined") {
+      if (!crmUser.isAdmin) return res.status(403).json({ error: "Duble oznaczają administratorzy." });
+      payload.lead_marked_duplicate = req.body.leadMarkedDuplicate === true;
     }
 
     // Ponowne włączenie sygnału „klient oglądał prezentację” (gaśnie po wejściu w kartę).
