@@ -124,4 +124,6 @@ alter table public.crm_contacts add column if not exists lead_assigned_to text;
 alter table public.crm_contacts add column if not exists lead_owner text;
 -- Lead oznaczony ręcznie jako dubel na liście „Nowe leady” (30.12.2026).
 alter table public.crm_contacts add column if not exists lead_marked_duplicate boolean not null default false;
+-- „Odebrany dubel”: lead dany właścicielowi w zamian za wcześniejszy dubel (30.12.2026).
+alter table public.crm_contacts add column if not exists lead_duplicate_recovered boolean not null default false;
 create index if not exists crm_contacts_lead_assigned_at_idx on public.crm_contacts (lead_assigned_at desc) where lead_assigned_at is not null;

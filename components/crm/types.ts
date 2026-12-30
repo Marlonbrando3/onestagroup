@@ -53,6 +53,8 @@ export type CrmContact = {
   leadOwner?: string | null;
   // Oznaczony ręcznie jako dubel (przycisk „Dubel” na liście „Nowe leady”)
   leadMarkedDuplicate?: boolean;
+  // „Odebrany dubel”: lead dany w zamian za wcześniejszy dubel (wyklucza się z leadMarkedDuplicate)
+  leadDuplicateRecovered?: boolean;
   // Wiersz listy „Nowe leady” dla ponownego zgłoszenia (dubla) – automatycznie u obecnego właściciela.
   duplicateLead?: boolean;
   duplicateLeadId?: string;

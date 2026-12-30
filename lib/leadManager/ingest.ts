@@ -186,13 +186,17 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
   if (inInbox || existing) {
     const { data: lastAssigned } = await supabaseServer
       .from("crm_contacts")
-      .select("lead_owner,lead_assigned_to,pipeline_owner,lead_assigned_at,lead_marked_duplicate")
+      .select("lead_owner,lead_assigned_to,pipeline_owner,lead_assigned_at,lead_marked_duplicate,lead_duplicate_recovered")
       .not("lead_assigned_at", "is", null)
       .order("lead_assigned_at", { ascending: false })
       .limit(1);
     let lastEmail = lastAssigned?.[0]?.lead_owner || lastAssigned?.[0]?.lead_assigned_to || lastAssigned?.[0]?.pipeline_owner;
-    // Ostatni lead okazał się dublem → dopisek „(dubel!)”, żeby było widać, że nie liczy się do kolejki.
-    let lastIsDuplicate = Boolean(lastAssigned?.[0]?.lead_marked_duplicate);
+    // Dopisek do kolejki: „(dubel!)” – ostatni lead się nie liczy; „(odebrany dubel)” – był w zamian za wcześniejszy dubel.
+    let lastMark = lastAssigned?.[0]?.lead_marked_duplicate
+      ? " (dubel!)"
+      : lastAssigned?.[0]?.lead_duplicate_recovered
+        ? " (odebrany dubel)"
+        : "";
     // Ponowne zgłoszenie (dubel) też liczy się jako przypisany lead – automatycznie u obecnego właściciela.
     const { data: lastDuplicate } = await supabaseServer
       .from("lm_leads")
@@ -213,11 +217,11 @@ export async function ingestLead(input: LmIncomingLead): Promise<LmIngestResult>
         .maybeSingle();
       if (dupContact && !dupContact.lead_inbox && dupContact.pipeline_owner) {
         lastEmail = dupContact.lead_owner || dupContact.lead_assigned_to || dupContact.pipeline_owner;
-        lastIsDuplicate = true;
+        lastMark = " (dubel!)";
       }
     }
     const lastLabel = lastEmail ? crmUsers.find((user) => user.email === lastEmail)?.label || lastEmail : "";
-    lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}${lastIsDuplicate ? " (dubel!)" : ""}` : "Ostatni lead przypisano: jeszcze nikomu";
+    lastAssignedNote = lastLabel ? `Ostatni lead przypisano: ${lastLabel}${lastMark}` : "Ostatni lead przypisano: jeszcze nikomu";
   }
   await Promise.all(
     pushRecipients.map((email) =>

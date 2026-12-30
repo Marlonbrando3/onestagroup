@@ -109,6 +109,7 @@ function mapContact(row: any) {
     leadAssignedTo: row.lead_assigned_to || null,
     leadOwner: row.lead_owner || null,
     leadMarkedDuplicate: Boolean(row.lead_marked_duplicate),
+    leadDuplicateRecovered: Boolean(row.lead_duplicate_recovered),
   };
 }
 
@@ -460,7 +461,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Same flagi / „wysoki potencjał” nie są kontaktem z klientem – nie przesuwamy daty ostatniego kontaktu.
-    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal", "leadOwner", "leadMarkedDuplicate"]);
+    const flagOnlyKeys = new Set(["id", "flagIds", "highPotential", "partnerRegistered", "presentationSignal", "leadOwner", "leadMarkedDuplicate", "leadDuplicateRecovered"]);
     const isFlagOnly = Object.keys(req.body || {}).every((key) => flagOnlyKeys.has(key));
     const payload: Record<string, string | number | boolean | string[] | null> = isFlagOnly
       ? {}
@@ -502,6 +503,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (typeof req.body?.leadMarkedDuplicate !== "undefined") {
       if (!crmUser.isAdmin) return res.status(403).json({ error: "Duble oznaczają administratorzy." });
       payload.lead_marked_duplicate = req.body.leadMarkedDuplicate === true;
+      if (payload.lead_marked_duplicate) payload.lead_duplicate_recovered = false;
+    }
+
+    // „Odebrany dubel”: lead w zamian za wcześniejszy dubel. Jeden lead nie może być jednocześnie dublem i odebranym.
+    if (typeof req.body?.leadDuplicateRecovered !== "undefined") {
+      if (!crmUser.isAdmin) return res.status(403).json({ error: "Duble oznaczają administratorzy." });
+      payload.lead_duplicate_recovered = req.body.leadDuplicateRecovered === true;
+      if (payload.lead_duplicate_recovered) payload.lead_marked_duplicate = false;
     }
 
     // Ponowne włączenie sygnału „klient oglądał prezentację” (gaśnie po wejściu w kartę).

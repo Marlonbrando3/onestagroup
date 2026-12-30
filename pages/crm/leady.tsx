@@ -141,18 +141,37 @@ function isDuplicate(lead: CrmContact) {
   return Boolean(lead.duplicateLead || lead.leadMarkedDuplicate);
 }
 
-// „Dubel”: ręczne oznaczenie leada (i cofnięcie). Powiadomienie o kolejnym leadzie dopisze wtedy „(dubel!)”.
-function DuplicateButton({ lead, busy, onToggle }: { lead: CrmContact; busy: boolean; onToggle: (lead: CrmContact) => void }) {
-  const marked = Boolean(lead.leadMarkedDuplicate);
+// Dopisek przy ostatnio przypisanym leadzie – taki sam jak w powiadomieniu (lib/leadManager/ingest.ts).
+function duplicateMark(lead: CrmContact) {
+  return isDuplicate(lead) ? " (dubel!)" : lead.leadDuplicateRecovered ? " (odebrany dubel)" : "";
+}
+
+type DuplicateField = "leadMarkedDuplicate" | "leadDuplicateRecovered";
+
+// „Dubel” – lead się nie liczy; „Odebrany dubel” – lead dany w zamian. Ręczne oznaczenie i cofnięcie.
+function DuplicateButton({
+  lead,
+  field,
+  busy,
+  onToggle,
+}: {
+  lead: CrmContact;
+  field: DuplicateField;
+  busy: boolean;
+  onToggle: (lead: CrmContact, field: DuplicateField) => void;
+}) {
+  const marked = Boolean(lead[field]);
+  const recovered = field === "leadDuplicateRecovered";
+  const label = recovered ? "Odebrany dubel" : "Dubel";
   return (
     <button
-      className={marked ? "marked" : ""}
+      className={recovered ? "recovered" : ""}
       disabled={busy}
-      title={marked ? "Cofnij oznaczenie jako dubel" : "Oznacz ten lead jako dubel"}
+      title={marked ? "Cofnij oznaczenie" : recovered ? "Ten lead jest w zamian za wcześniejszy dubel" : "Oznacz ten lead jako dubel"}
       type="button"
-      onClick={() => onToggle(lead)}
+      onClick={() => onToggle(lead, field)}
     >
-      {marked ? "Cofnij dubel" : "Dubel"}
+      {marked ? `Cofnij: ${label.toLowerCase()}` : label}
       <style jsx>{`
         button {
           background: rgb(var(--crm-bg-ffffff));
@@ -171,6 +190,12 @@ function DuplicateButton({ lead, busy, onToggle }: { lead: CrmContact; busy: boo
         }
         button:hover {
           border-color: rgb(var(--crm-bd-e0a800));
+        }
+        button.recovered {
+          color: rgb(var(--crm-fg-1f7a48));
+        }
+        button.recovered:hover {
+          border-color: #2f9e62;
         }
         button:disabled {
           opacity: 0.6;
@@ -250,6 +275,15 @@ export default function CrmLeadsPage() {
   const pendingCount = leads.filter((lead) => lead.leadInbox).length;
   const unseenDuplicates = leads.filter((lead) => lead.duplicateLead && !lead.duplicateSeenAt).length;
   // Ostatnio przypisany lead (pierwsze przypisanie) – podpowiedź, komu dać kolejnego.
+  // Bilans dubli Marka i Karoliny (administratorzy): duble przypisane danej osobie minus leady oddane jej w zamian.
+  const duplicateBalance = crmUsers
+    .filter((user) => isCrmAdmin(user.email))
+    .map((user) => {
+      const own = leads.filter((lead) => !lead.leadInbox && !lead.duplicateWaiting && ownerOf(lead) === normalizeCrmEmail(user.email));
+      const duplicates = own.filter(isDuplicate).length;
+      const recovered = own.filter((lead) => !lead.duplicateLead && lead.leadDuplicateRecovered).length;
+      return { email: user.email, name: user.label.split(" ")[0], duplicates, recovered, balance: duplicates - recovered };
+    });
   const lastAssigned = leads
     .filter((lead) => lead.leadAssignedAt)
     .sort((a, b) => Date.parse(b.leadAssignedAt || "") - Date.parse(a.leadAssignedAt || ""))[0];
@@ -369,8 +403,8 @@ export default function CrmLeadsPage() {
     }
   }
 
-  // Ręczne oznaczenie leada jako dubel (i cofnięcie).
-  async function toggleDuplicate(lead: CrmContact) {
+  // Ręczne oznaczenie leada jako dubel / odebrany dubel (i cofnięcie). Oznaczenia się wykluczają – pilnuje tego API.
+  async function toggleDuplicate(lead: CrmContact, field: DuplicateField) {
     const headers = await authHeaders();
     if (!headers || busyId) return;
     setBusyId(lead.id);
@@ -379,12 +413,12 @@ export default function CrmLeadsPage() {
       const response = await fetch("/api/crm/contacts", {
         method: "PATCH",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ id: lead.id, leadMarkedDuplicate: !lead.leadMarkedDuplicate }),
+        body: JSON.stringify({ id: lead.id, [field]: !lead[field] }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nie udało się oznaczyć dubla.");
-      const { leadMarkedDuplicate } = result.contact;
-      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id ? { ...item, leadMarkedDuplicate } : item));
+      const { leadMarkedDuplicate, leadDuplicateRecovered } = result.contact;
+      leadsCache = (leadsCache || leads).map((item) => (item.id === lead.id ? { ...item, leadMarkedDuplicate, leadDuplicateRecovered } : item));
       setLeads(leadsCache);
     } catch (duplicateError: any) {
       setError(duplicateError?.message || "Nie udało się oznaczyć dubla.");
@@ -449,13 +483,24 @@ export default function CrmLeadsPage() {
       <section className="leadsPage">
         <header className="leadsHeader">
           <div>
+            <div className="titleRow">
             <h1>
               Nowe leady <span className="leadsCount">{pendingCount} do przypisania</span>
               {unseenDuplicates ? <span className="leadsCount dup">{unseenDuplicates} {unseenDuplicates === 1 ? "dubel" : "duble"} do potwierdzenia</span> : null}
             </h1>
+            <div className="dupBalance" aria-label="Bilans dubli">
+              <strong>Duble</strong>
+              {duplicateBalance.map((row) => (
+                <span key={row.email} title="Bilans = duble minus odebrane, czyli ile leadów trzeba jeszcze oddać">
+                  <b>{row.name}</b> {row.duplicates} · odebrane {row.recovered} ·{" "}
+                  <em className={row.balance === 0 ? "even" : ""}>bilans {row.balance}</em>
+                </span>
+              ))}
+            </div>
+            </div>
             {lastAssigned ? (
               <p className="lastAssigned">
-                Ostatni lead przypisano: <strong>{getCrmUser(ownerOf(lastAssigned))?.label || ownerOf(lastAssigned)}{isDuplicate(lastAssigned) ? " (dubel!)" : ""}</strong>
+                Ostatni lead przypisano: <strong>{getCrmUser(ownerOf(lastAssigned))?.label || ownerOf(lastAssigned)}{duplicateMark(lastAssigned)}</strong>
                 {" "}({lastAssigned.name}, {formatReceived(lastAssigned.leadAssignedAt).date})
               </p>
             ) : !isLoading ? (
@@ -519,7 +564,11 @@ export default function CrmLeadsPage() {
                         key={rowKey}
                       >
                         <td className="dateCell">
-                          {isDuplicate(lead) ? <span className="dupBadge">🔁 Dubel</span> : null}
+                          {isDuplicate(lead) ? (
+                            <span className="dupBadge">🔁 Dubel</span>
+                          ) : lead.leadDuplicateRecovered ? (
+                            <span className="dupBadge recovered">✓ Odebrany dubel</span>
+                          ) : null}
                           <strong>{received.date}</strong>
                           <small>{received.ago}</small>
                         </td>
@@ -612,7 +661,9 @@ export default function CrmLeadsPage() {
                             </div>
                             <div className="ownerActions">
                               <ShowInFunnel disabled lead={lead} />
-                              {isAdmin ? <DuplicateButton busy={busyId === lead.id} lead={lead} onToggle={toggleDuplicate} /> : null}
+                              {isAdmin ? (
+                                <DuplicateButton busy={busyId === lead.id} field="leadMarkedDuplicate" lead={lead} onToggle={toggleDuplicate} />
+                              ) : null}
                             </div>
                             </div>
                           ) : (
@@ -676,7 +727,12 @@ export default function CrmLeadsPage() {
                                     </button>
                                   ) : null}
                                   <ShowInFunnel lead={lead} />
-                                  {isAdmin ? <DuplicateButton busy={busyId === lead.id} lead={lead} onToggle={toggleDuplicate} /> : null}
+                                  {isAdmin ? (
+                                    <>
+                                      <DuplicateButton busy={busyId === lead.id} field="leadMarkedDuplicate" lead={lead} onToggle={toggleDuplicate} />
+                                      <DuplicateButton busy={busyId === lead.id} field="leadDuplicateRecovered" lead={lead} onToggle={toggleDuplicate} />
+                                    </>
+                                  ) : null}
                                 </div>
                               )}
                             </div>
@@ -1032,6 +1088,36 @@ export default function CrmLeadsPage() {
           text-transform: uppercase;
           white-space: nowrap;
         }
+        .dupBadge.recovered {
+          background: #bfe8cf;
+          color: #14532d;
+        }
+        .titleRow {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 18px;
+        }
+        .dupBalance {
+          align-items: center;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .dupBalance span {
+          background: rgb(var(--crm-bg-fff1c2));
+          border-radius: 999px;
+          color: rgb(var(--crm-fg-8a5a00));
+          font-size: 12.5px;
+          padding: 4px 10px;
+        }
+        .dupBalance em {
+          font-style: normal;
+          font-weight: 700;
+        }
+        .dupBalance em.even {
+          color: rgb(var(--crm-fg-1f7a48));
+        }
         .leadsCount.dup {
           background: rgb(var(--crm-bg-fff1c2));
           color: rgb(var(--crm-fg-8a5a00));
@@ -1300,8 +1386,14 @@ export default function CrmLeadsPage() {
           .leadsTable tbody tr.pending {
             box-shadow: inset 3px 0 0 #3c61c4;
           }
+          .dupBadge.recovered {
+            border-radius: 8px;
+            line-height: 1.25;
+            white-space: normal;
+          }
           .leadsTable .dateCell {
             font-size: 12px;
+            max-width: 108px;
             grid-area: date;
           }
           .leadsTable .nameCell {
